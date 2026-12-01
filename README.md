@@ -645,6 +645,10 @@ signed in. The one retry of a sign-in that failed puts how it failed on its
 approval link, as `cli_prev` with a fixed word such as `timed-out` or
 `exchange-connect`.
 
+When `migrate openai` hands a project off to `onboard`, the step that finds a
+working key makes one more request to your account, named
+`cmd/migrate.openai`, so migrations can be counted.
+
 To turn it off, pass `--telemetry off` to any command, or set
 `ELEVENLABS_TELEMETRY=off` (or `DO_NOT_TRACK=1`) to turn it off everywhere.
 `--telemetry on` turns it back on for one command. Turning it off does not
