@@ -1,0 +1,144 @@
+name: windows-listen-probe
+
+# Diagnostic, not for merge. On a real Windows machine: which loopback
+# addresses the published CLI's sign-in listens on, and whether an approval
+# gets through when it arrives over IPv4, over IPv6, or from a real browser.
+# Every approval sent here is a made-up "declined", so no account is involved.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/windows-listen-probe.yml
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "lts/Krypton"
+
+      - name: Find the published CLI
+        run: |
+          npx -y @elevenlabs/cli@latest --version
+          exe=$(find "$(cygpath -u "$(npm config get cache)")/_npx" -iname 'elevenlabs*.exe' | head -n 1)
+          echo "CLI_EXE=$exe" >> "$GITHUB_ENV"
+
+      - name: Probe
+        run: |
+          set +e
+          work="$RUNNER_TEMP/probe"
+          mkdir -p "$work"
+          n=0
+
+          # Starts a sign-in and reads where it expects the approval.
+          start() {
+            n=$((n + 1))
+            proj=$(mktemp -d)
+            (cd "$proj" && npm init -y > /dev/null)
+            log="$work/$n.err"
+            out="$work/$n.out"
+            (cd "$proj" && ELEVENLABS_ONBOARD_NO_CLIPBOARD=1 exec "$CLI_EXE" onboard init --no-browser > "$out" 2> "$log") &
+            pid=$!
+            url=""
+            for _ in $(seq 1 150); do
+              url=$(grep -o 'URL: https://[^ ]*' "$log" | head -n 1 | cut -c6- | tr -d '\r')
+              [[ -n "$url" ]] && break
+              sleep 0.2
+            done
+            cb=$(node -e 'console.log(new URL(process.argv[1]).searchParams.get("redirect_uri"))' "$url")
+            state=$(node -e 'console.log(new URL(process.argv[1]).searchParams.get("state"))' "$url")
+            port=$(node -e 'console.log(new URL(process.argv[1]).port)' "$cb")
+            denied="error=access_denied&state=$state"
+            echo "sign-in $n expects the approval at $cb"
+          }
+
+          # Waits up to $1 seconds for the sign-in to end and says how it ended.
+          finish() {
+            for _ in $(seq 1 $(($1 * 5))); do
+              kill -0 "$pid" 2> /dev/null || break
+              sleep 0.2
+            done
+            if kill -0 "$pid" 2> /dev/null; then
+              echo "RESULT: STILL WAITING after $1 s. The approval did not get through."
+              kill "$pid" 2> /dev/null
+            else
+              echo "RESULT: got through. Reply: $(tail -n 1 "$out" | jq -c '{next, say: .say[0:70]}' 2> /dev/null)"
+            fi
+            taskkill //F //IM elevenlabs.exe > /dev/null 2>&1
+          }
+
+          echo "::group::1. Which addresses the sign-in listens on"
+          start
+          netstat -ano | grep -i LISTENING | grep -E ":$port "
+          echo "How this machine resolves localhost, in order:"
+          powershell -NoProfile -Command "[System.Net.Dns]::GetHostAddresses('localhost') | ForEach-Object { \$_.IPAddressToString }"
+          for host in 127.0.0.1 ::1; do
+            node -e '
+              const net = require("net");
+              const [host, port] = [process.argv[1], +process.argv[2]];
+              const t = Date.now();
+              const s = net.connect({ host, port });
+              s.on("connect", () => { console.log(`connect to ${host}: OK in ${Date.now() - t} ms`); s.destroy(); });
+              s.on("error", e => console.log(`connect to ${host}: ${e.code} after ${Date.now() - t} ms`));
+            ' "$host" "$port"
+          done
+          echo "::endgroup::"
+
+          echo "::group::2. An approval that arrives over IPv4 (127.0.0.1)"
+          curl -sS -m 20 -o /dev/null -w 'answered %{http_code} in %{time_total}s\n' "${cb/localhost/127.0.0.1}?$denied"
+          finish 10
+          echo "::endgroup::"
+
+          echo "::group::3. An approval that arrives over IPv6 ([::1])"
+          start
+          curl -g -sS -m 20 -o /dev/null -w 'answered %{http_code} in %{time_total}s\n' "${cb/localhost/[::1]}?$denied"
+          finish 10
+          echo "::endgroup::"
+
+          echo "::group::4. An approval sent to the name localhost (curl)"
+          start
+          curl -v -sS -m 20 -o /dev/null "$cb?$denied" 2>&1 | grep -E 'Trying|Connected|refused|Failed|HTTP/' || true
+          finish 10
+          echo "::endgroup::"
+
+          # A real browser, headless, with a profile of its own.
+          browse() {
+            local label=$1 exe=$2
+            shift 2
+            echo "::group::$label"
+            if [[ ! -x "$exe" ]]; then
+              echo "not installed: $exe"
+              echo "::endgroup::"
+              return
+            fi
+            start
+            "$exe" --headless=new --disable-gpu --no-first-run --no-default-browser-check \
+              "--user-data-dir=$(cygpath -w "$(mktemp -d)")" "$@" "$cb?$denied" > /dev/null 2>&1 &
+            finish 30
+            taskkill //F //T //IM "$(basename "$exe")" > /dev/null 2>&1
+            echo "::endgroup::"
+          }
+          chrome="/c/Program Files/Google/Chrome/Application/chrome.exe"
+          edge="/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+          browse "5. Chrome" "$chrome"
+          browse "6. Chrome that reaches localhost over IPv4 only" "$chrome" "--host-resolver-rules=MAP localhost 127.0.0.1"
+          browse "7. Chrome that reaches localhost over IPv6 only" "$chrome" "--host-resolver-rules=MAP localhost [::1]"
+          browse "8. Edge" "$edge"
+
+          echo "::group::9. Firefox"
+          firefox="/c/Program Files/Mozilla Firefox/firefox.exe"
+          if [[ -x "$firefox" ]]; then
+            start
+            "$firefox" -headless -no-remote -profile "$(cygpath -w "$(mktemp -d)")" "$cb?$denied" > /dev/null 2>&1 &
+            finish 40
+            taskkill //F //T //IM firefox.exe > /dev/null 2>&1
+          else
+            echo "not installed: $firefox"
+          fi
+          echo "::endgroup::"
