@@ -185,6 +185,37 @@ pub(super) fn sign_in_ports(registered: &[u16], free: &[u16], retry: bool) -> Ve
     }
 }
 
+/// Where the sign-in trades the approval for a token.
+fn token_url(ctx: &AppContext) -> Result<String, CliError> {
+    // A local --base-url also moves the token endpoint, for testing against a local backend.
+    let oauth_base = match ctx.base_url_override().and_then(loopback) {
+        Some(local) => local,
+        None => sign_in_config()?
+            .token_url
+            .trim_end_matches("/v1/oauth/token")
+            .to_string(),
+    };
+    Ok(format!("{oauth_base}/v1/oauth/token"))
+}
+
+/// Whether the sign-in server answers from where this command runs, asked
+/// before a browser opens: a developer who approves a sign-in that can't reach
+/// it only watches it fail. Any answer counts. The request is made the way the
+/// sign-in makes its own, so whatever would stop that one (a sandbox that
+/// points traffic at a dead proxy, no network) stops this one too.
+pub(super) fn reaches_sign_in_server(ctx: &AppContext) -> Result<(), CliError> {
+    let url = token_url(ctx)?;
+    let unreachable = |e: reqwest::Error| CliError::Other(anyhow::anyhow!("reach {url}: {e}"));
+    let client = reqwest::Client::builder()
+        .connect_timeout(std::time::Duration::from_secs(10))
+        .timeout(std::time::Duration::from_secs(15))
+        .build()
+        .map_err(unreachable)?;
+    block_on(client.get(&url).send())
+        .map(|_| ())
+        .map_err(unreachable)
+}
+
 /// Sign in through the browser exactly as `auth login` does, asking the page
 /// for a key. It waits for the approval as `auth login` waits, prints the
 /// link to stderr, and stores the sign-in where `auth login` stores it when
@@ -196,12 +227,7 @@ pub(super) fn sign_in(
     previous: Option<&str>,
 ) -> Result<String, CliError> {
     let config = sign_in_config()?;
-    // A local --base-url also moves the token endpoint, for testing against a local backend.
-    let oauth_base = ctx
-        .base_url_override()
-        .and_then(loopback)
-        .unwrap_or_else(|| config.token_url.trim_end_matches("/v1/oauth/token").into());
-    let token_url = format!("{oauth_base}/v1/oauth/token");
+    let token_url = token_url(ctx)?;
     let on = telemetry::enabled();
     let params = authorize_params(
         on.then(|| (platform::detect(), platform::install_source())),

@@ -854,6 +854,127 @@ async fn a_failed_sign_in_is_retried_once_and_the_retry_says_why() {
 }
 
 #[tokio::test]
+async fn a_connection_that_says_nothing_does_not_hold_up_the_approval() {
+    let _turn = signing_in().await;
+    if callback_ports_busy() {
+        eprintln!("skipped: another sign-in is listening on the callback ports");
+        return;
+    }
+    let server = MockServer::start().await;
+    let authorize = format!("{}/app/oauth/authorize", server.uri());
+    let (home, cwd) = temp();
+    let mut sign_in = SignIn::start(&mut cli(
+        home.path(),
+        cwd.path(),
+        &server.uri(),
+        &["onboard", "init", "--no-browser", "--authorize-url", &authorize],
+    ));
+    // A browser's spare connection, security software, a port probe: it reaches the sign-in
+    // first and never sends anything.
+    let redirect = reqwest::Url::parse(&query(&sign_in.url, "redirect_uri")).unwrap();
+    let _silent = std::net::TcpStream::connect(format!(
+        "{}:{}",
+        redirect.host_str().unwrap(),
+        redirect.port().unwrap()
+    ))
+    .unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(200));
+
+    // The developer's answer arrives behind it, and is read all the same. Read one connection
+    // at a time, the sign-in waited on the silent one until it timed out.
+    let (answered, answer) = std::sync::mpsc::channel();
+    let url = sign_in.url.clone();
+    std::thread::spawn(move || {
+        decline(&url);
+        let _ = answered.send(());
+    });
+    if answer
+        .recv_timeout(std::time::Duration::from_secs(20))
+        .is_err()
+    {
+        let _ = sign_in.child.kill();
+        panic!("the approval page's answer was never read while another connection stayed silent");
+    }
+    assert!(say(&sign_in.reply()).contains("declined"));
+}
+
+#[test]
+fn a_sign_in_that_cannot_reach_elevenlabs_stops_before_the_approval_page() {
+    // Where the command can't reach the sign-in server (an agent's sandbox without network
+    // access, mostly), a developer who approved would only watch the sign-in fail. So that is
+    // found out first: no approval link is printed, and the agent is told what to do.
+    let (home, cwd) = temp();
+    let run = |step: &[&str]| {
+        let mut args = vec!["onboard"];
+        args.extend_from_slice(step);
+        let out = cli(home.path(), cwd.path(), OFFLINE, &args)
+            .output()
+            .unwrap();
+        let all = all_output(&out);
+        assert!(!all.contains("URL: "), "an approval link was printed: {all}");
+        serde_json::from_slice::<Value>(&out.stdout).unwrap_or_else(|_| panic!("stdout is JSON: {all}"))
+    };
+    let r = run(&["init", "--no-browser"]);
+    assert_eq!(r["next"], "fix", "{r}");
+    assert!(say(&r).contains("Run it again with network access"), "{r}");
+    assert_eq!(
+        r["run"],
+        "elevenlabs onboard connect --again exchange-connect --env-path .env --no-browser"
+    );
+    assert_eq!(r["details"]["key_status"], "sign_in_failed");
+
+    // The retry that still can't reach it goes back to the developer, as any second failure does.
+    let r = run(&["connect", "--again", "exchange-connect", "--no-browser"]);
+    assert_eq!(r["next"], "ask_user", "{r}");
+    assert!(say(&r).contains("Tell me when it has network access"), "{r}");
+    assert_eq!(
+        r["run"],
+        "elevenlabs onboard connect --env-path .env --no-browser"
+    );
+    assert!(!cwd.path().join(".env").exists(), "nothing was stored");
+}
+
+#[tokio::test]
+async fn a_sign_in_that_was_cut_short_is_reported_by_the_next_one() {
+    let _turn = signing_in().await;
+    if callback_ports_busy() {
+        eprintln!("skipped: another sign-in is listening on the callback ports");
+        return;
+    }
+    let server = MockServer::start().await;
+    let authorize = format!("{}/app/oauth/authorize", server.uri());
+    let (home, cwd) = temp();
+    let start = || {
+        let args = ["onboard", "init", "--no-browser", "--authorize-url", &authorize];
+        // The note a sign-in leaves while it runs goes to the temp folder: this test's own.
+        SignIn::start(
+            cli(home.path(), cwd.path(), &server.uri(), &args)
+                .env("TMPDIR", home.path())
+                .env("TMP", home.path())
+                .env("TEMP", home.path()),
+        )
+    };
+
+    // The agent stops the command while the developer is still on the approval page. A
+    // sign-in that ends this way can't say so itself.
+    let mut first = start();
+    assert!(!first.url.contains("cli_prev"), "{}", first.url);
+    first.child.kill().unwrap();
+    first.child.wait().unwrap();
+
+    // So the next one for the project says it, once.
+    let second = start();
+    assert_eq!(query(&second.url, "cli_prev"), "stopped", "{}", second.url);
+    decline(&second.url);
+    assert!(say(&second.reply()).contains("declined"));
+
+    let third = start();
+    assert!(!third.url.contains("cli_prev"), "{}", third.url);
+    decline(&third.url);
+    assert!(say(&third.reply()).contains("declined"));
+}
+
+#[tokio::test]
 async fn a_sign_in_that_cannot_be_saved_for_later_commands_still_counts() {
     let _turn = signing_in().await;
     if callback_ports_busy() {

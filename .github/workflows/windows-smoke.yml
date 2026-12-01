@@ -80,10 +80,20 @@ jobs:
             exit 1
           fi
 
-          # What the approval page does when the developer clicks Deny.
           callback=$(node -p 'new URL(process.argv[1]).searchParams.get("redirect_uri")' "$url")
           state=$(node -p 'new URL(process.argv[1]).searchParams.get("state")' "$url")
-          curl -sS -o /dev/null -w "Callback answered %{http_code}\n" "$callback?error=access_denied&state=$state"
+
+          # A connection that says nothing reaches the sign-in first and stays open, as a
+          # browser's spare connection or security software does. The answer behind it
+          # must still be read: read one at a time, the sign-in waited on the silent one.
+          port=$(node -p 'new URL(process.argv[1]).port' "$callback")
+          node -e 'require("net").connect(+process.argv[1], "localhost"); setTimeout(() => {}, 120000)' "$port" &
+          silent=$!
+          sleep 1
+
+          # What the approval page does when the developer clicks Deny.
+          curl -sS -m 60 -o /dev/null -w "Callback answered %{http_code}\n" "$callback?error=access_denied&state=$state"
+          kill "$silent" 2> /dev/null || true
 
           # The command ends on its reply: one line of JSON, read as an agent reads it.
           for _ in $(seq 1 450); do

@@ -18,6 +18,7 @@ mod manual;
 mod project;
 mod reply;
 mod test_request;
+mod unfinished;
 #[cfg(test)]
 mod tests;
 

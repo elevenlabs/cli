@@ -16,6 +16,7 @@ use super::env_file::{self, API_KEY_ENV};
 use super::manual::{self, NO_BROWSER};
 use super::project::{last4, KeySource, Project};
 use super::reply::{Next, Reply};
+use super::unfinished::Note;
 
 /// How long `auth login`'s flow waits for the approval page.
 const SIGN_IN_MINUTES: u64 = 5;
@@ -43,9 +44,61 @@ pub(super) fn handle(
     // The sign-in and the key's check count as `connect`, whichever step ran them.
     let _scope = api::command_scope("onboard.connect");
     let again = previous(matches).is_some();
-    Ok(sign_in_and_store(matches, ctx, &project)
+    // Asked before a browser opens. Where this command can't reach the sign-in
+    // server (an agent's sandbox without network access, mostly), the page
+    // would open, the developer would approve, and only then would it fail.
+    if let Err(e) = auth::reaches_sign_in_server(ctx) {
+        eprintln!("{e}");
+        return Ok(unreachable(&project, replace, again).with_rules());
+    }
+    // With telemetry on, a note that this sign-in is under way, for the next
+    // one to report if this one is cut short.
+    let (note, left) = if telemetry::enabled() {
+        Note::begin(&std::env::temp_dir(), &project.dir)
+    } else {
+        (None, None)
+    };
+    let reply = sign_in_and_store(matches, ctx, &project, note.as_ref(), left);
+    if let Some(note) = note {
+        note.end();
+    }
+    Ok(reply
         .unwrap_or_else(|e| failed(&project, &e.to_string(), replace, again))
         .with_rules())
+}
+
+/// The sign-in server can't be reached from where this command runs, found
+/// out before a browser opened. The agent is told to get the command network
+/// access and run it again; `again` is set when this run was itself the
+/// retry, and then the developer decides, as after any second failure. The
+/// retry says `exchange-connect`, the word for a sign-in that got as far as
+/// the approval and then couldn't reach the server.
+fn unreachable(project: &Project, replace: bool, again: bool) -> Reply {
+    let reply = if again {
+        Reply::new(
+            Next::AskUser,
+            format!(
+                "This command can't reach ElevenLabs from where it is running, so it can't sign in. \
+                 Tell me when it has network access and I'll try again, or create a key at {} and \
+                 paste it after {API_KEY_ENV}= in {} yourself (never into this chat).",
+                manual::API_KEYS_PAGE,
+                project.env_display
+            ),
+        )
+        .run(&project.next(connect_step(replace)))
+    } else {
+        Reply::new(
+            Next::Fix,
+            "This command can't reach ElevenLabs from where it is running, so it can't sign in yet. \
+             Run it again with network access: if your commands run in a sandbox, ask to run this \
+             one outside it.",
+        )
+        .run(&project.next(&format!(
+            "{} --again exchange-connect",
+            connect_step(replace)
+        )))
+    };
+    reply.detail("key_status", "sign_in_failed")
 }
 
 fn connect_step(replace: bool) -> &'static str {
@@ -189,10 +242,13 @@ pub(super) fn outcome_of(
 }
 
 /// Sign in as `auth login` does, then move the key from the clipboard into the env file.
+/// `left` is how the last sign-in for the project ended when it never finished (see [`Note`]).
 fn sign_in_and_store(
     matches: &clap::ArgMatches,
     ctx: &AppContext,
     project: &Project,
+    note: Option<&Note>,
+    left: Option<&'static str>,
 ) -> Result<Reply, CliError> {
     let client = ctx.http_config().build_client()?;
     // The sign-in itself prints the link. This is for the agent, which reads it
@@ -203,9 +259,17 @@ fn sign_in_and_store(
          running until it finishes, and don't end your turn while it waits: this command is what \
          receives the approval, so stopping it cancels the sign-in."
     );
+    // What the approval link says about the sign-in before this one: how the
+    // one this retries failed, else that the last one was cut short.
     let again = previous(matches);
-    let token = match auth::sign_in(ctx, &authorize_url(matches)?, project.no_browser, again) {
-        Ok(token) => token,
+    let before = again.or(left);
+    let token = match auth::sign_in(ctx, &authorize_url(matches)?, project.no_browser, before) {
+        Ok(token) => {
+            if let Some(note) = note {
+                note.approved();
+            }
+            token
+        }
         Err(error) => {
             // The page may have copied a key before the sign-in failed; nothing
             // can vouch for it now, so it is cleared, not stored.

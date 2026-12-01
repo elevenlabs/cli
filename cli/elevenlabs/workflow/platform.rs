@@ -34,7 +34,13 @@ pub(super) fn agent() -> Option<&'static str> {
 /// forks (Cursor among them) also set `TERM_PROGRAM=vscode`.
 pub(super) fn agent_for(var: &dyn Fn(&str) -> Option<String>) -> Option<&'static str> {
     let set = |name: &str| var(name).is_some_and(|v| !v.trim().is_empty());
-    if set("CODEX_THREAD_ID") || set("CODEX_SANDBOX") || set("CODEX_SANDBOX_NETWORK_DISABLED") {
+    // `SBX_NONET_ACTIVE` is what Codex's Windows sandbox sets where its macOS and
+    // Linux ones set `CODEX_SANDBOX`.
+    if set("CODEX_THREAD_ID")
+        || set("CODEX_SANDBOX")
+        || set("CODEX_SANDBOX_NETWORK_DISABLED")
+        || set("SBX_NONET_ACTIVE")
+    {
         Some("codex")
     } else if set("CURSOR_AGENT") {
         Some("cursor")
@@ -263,7 +269,7 @@ mod tests {
                     .map(|(_, v)| v.to_string())
             }
         };
-        let cases: [(Vars, Option<&str>); 13] = [
+        let cases: [(Vars, Option<&str>); 14] = [
             (&[("CLAUDECODE", "1")], Some("claude-code")),
             (
                 &[("CLAUDECODE", "1"), ("CLAUDE_CODE_ENTRYPOINT", "cli")],
@@ -302,6 +308,8 @@ mod tests {
                 Some("cursor"),
             ),
             (&[("TERM_PROGRAM", "vscode")], Some("vscode")),
+            // Codex's Windows sandbox, which sets none of Codex's other variables.
+            (&[("SBX_NONET_ACTIVE", "1")], Some("codex")),
             (&[("TERM_PROGRAM", "iTerm.app")], None),
             (&[("CLAUDECODE", " ")], None),
         ];

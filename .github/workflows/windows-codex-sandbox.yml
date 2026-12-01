@@ -1,0 +1,116 @@
+name: windows-codex-sandbox
+
+# Runs `onboard init` on Windows inside the sandbox OpenAI's Codex runs an
+# agent's commands in. That sandbox lets a command listen on a local port but
+# points its web traffic at a dead proxy. A sign-in started there used to open
+# the approval page, and fail only after the developer had approved. This
+# checks that the command now stops first, on a reply the agent can act on.
+#
+# Codex is used only for its `sandbox` subcommand: no model is called and
+# nobody is signed in to it. On a pull request it runs the CLI built from the
+# PR; run by hand, the published one.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - cli/elevenlabs/workflow/onboard/**
+      - .github/workflows/windows-codex-sandbox.yml
+
+jobs:
+  onboard:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      # Pinned: the check reads what this version's sandbox sets and allows.
+      CODEX_VERSION: "0.156.1"
+    steps:
+      - name: Checkout repo
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v6
+
+      - name: Cache cargo registry and build artifacts
+        if: github.event_name == 'pull_request'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: cargo-${{ runner.os }}-smoke-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            cargo-${{ runner.os }}-smoke-
+
+      - name: Build the CLI
+        if: github.event_name == 'pull_request'
+        run: |
+          cargo build --bin elevenlabs
+          echo "CLI_EXE=$(cygpath -w "$PWD/target/debug/elevenlabs.exe")" >> "$GITHUB_ENV"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "lts/Krypton"
+
+      - name: Find the published CLI
+        if: github.event_name != 'pull_request'
+        run: |
+          # npx is offline inside the sandbox, so the program it unpacks is run directly.
+          npx -y @elevenlabs/cli@latest --version
+          exe=$(find "$(cygpath -u "$(npm config get cache)")/_npx" -iname 'elevenlabs*.exe' | head -n 1)
+          echo "CLI_EXE=$(cygpath -w "$exe")" >> "$GITHUB_ENV"
+
+      - name: Install Codex
+        run: |
+          npm install -g "@openai/codex@$CODEX_VERSION"
+          codex --version
+
+      - name: Onboard inside Codex's sandbox
+        run: |
+          set -euo pipefail
+          proj=$(mktemp -d)
+          cd "$proj"
+          npm init -y > /dev/null
+          sandboxed() { codex sandbox -P :workspace -C "$(cygpath -w "$proj")" -- "$@"; }
+
+          # What this check is about. If Codex stops blocking the network this
+          # way, the check needs another look rather than a quiet pass.
+          sandboxed cmd //c set > "$RUNNER_TEMP/sandbox-env.txt"
+          if ! grep -q '^HTTPS_PROXY=http://127.0.0.1:9' "$RUNNER_TEMP/sandbox-env.txt"; then
+            echo "::error::Codex's sandbox no longer points web traffic at a dead proxy; this check assumes it does"
+            exit 1
+          fi
+
+          out=$(mktemp)
+          log="$RUNNER_TEMP/onboard-stderr.log"
+          sandboxed "$CLI_EXE" --version
+          sandboxed "$CLI_EXE" onboard init --no-browser > "$out" 2> "$log" || true
+          cat "$log"
+          if grep -q 'URL: https://' "$log"; then
+            echo "::error::The sign-in asked for an approval it could not finish"
+            exit 1
+          fi
+
+          # One line of JSON that tells the agent to get the command network access.
+          reply=$(tail -n 1 "$out")
+          echo "$reply"
+          next=$(jq -r .next <<< "$reply")
+          if [[ "$next" != "fix" ]]; then
+            echo "::error::Expected next=fix, got next=$next"
+            exit 1
+          fi
+          if ! jq -e '.say | contains("network access")' <<< "$reply" > /dev/null; then
+            echo "::error::The reply doesn't say the command needs network access"
+            exit 1
+          fi
+          if ! jq -e '.run | contains("--again exchange-connect")' <<< "$reply" > /dev/null; then
+            echo "::error::The reply doesn't hand the agent the command to run again"
+            exit 1
+          fi
+
+      - name: Show the sign-in's output
+        if: failure()
+        run: cat "$RUNNER_TEMP/onboard-stderr.log" || true
