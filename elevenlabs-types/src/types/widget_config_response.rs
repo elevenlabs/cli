@@ -148,6 +148,9 @@ pub struct WidgetConfigResponse {
     /// Whether voice call transcripts are revealed as the agent speaks
     #[serde(skip_serializing_if = "Option::is_none")]
     pub transcript_speech_sync_enabled: Option<bool>,
+    /// Whether the widget floats over a corner of the page or opens as a full-height side panel
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub layout: Option<WidgetLayout>,
     #[serde(default)]
     pub language: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -228,6 +231,7 @@ pub struct WidgetConfigResponseBuilder {
     end_confirmation_enabled: Option<bool>,
     mobile_fullscreen: Option<bool>,
     transcript_speech_sync_enabled: Option<bool>,
+    layout: Option<WidgetLayout>,
     language: Option<String>,
     supported_language_overrides: Option<Vec<String>>,
     language_presets: Option<HashMap<String, WidgetLanguagePresetResponse>>,
@@ -479,6 +483,11 @@ impl WidgetConfigResponseBuilder {
         self
     }
 
+    pub fn layout(mut self, value: WidgetLayout) -> Self {
+        self.layout = Some(value);
+        self
+    }
+
     pub fn language(mut self, value: impl Into<String>) -> Self {
         self.language = Some(value.into());
         self
@@ -572,6 +581,7 @@ impl WidgetConfigResponseBuilder {
             end_confirmation_enabled: self.end_confirmation_enabled,
             mobile_fullscreen: self.mobile_fullscreen,
             transcript_speech_sync_enabled: self.transcript_speech_sync_enabled,
+            layout: self.layout,
             language: self.language.ok_or_else(|| BuildError::missing_field("language"))?,
             supported_language_overrides: self.supported_language_overrides,
             language_presets: self.language_presets,

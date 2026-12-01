@@ -5,6 +5,7 @@ use super::*;
 #[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum CampaignStatus {
+    Draft,
     Active,
     Paused,
     Stopping,
@@ -20,6 +21,7 @@ pub enum CampaignStatus {
 impl Serialize for CampaignStatus {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         match self {
+            Self::Draft => serializer.serialize_str("draft"),
             Self::Active => serializer.serialize_str("active"),
             Self::Paused => serializer.serialize_str("paused"),
             Self::Stopping => serializer.serialize_str("stopping"),
@@ -36,6 +38,7 @@ impl<'de> Deserialize<'de> for CampaignStatus {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let value = String::deserialize(deserializer)?;
         match value.as_str() {
+            "draft" => Ok(Self::Draft),
             "active" => Ok(Self::Active),
             "paused" => Ok(Self::Paused),
             "stopping" => Ok(Self::Stopping),
@@ -51,6 +54,7 @@ impl<'de> Deserialize<'de> for CampaignStatus {
 impl fmt::Display for CampaignStatus {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::Draft => write!(f, "draft"),
             Self::Active => write!(f, "active"),
             Self::Paused => write!(f, "paused"),
             Self::Stopping => write!(f, "stopping"),

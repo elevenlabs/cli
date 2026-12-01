@@ -23,6 +23,9 @@ pub struct ObjectJsonSchemaPropertyOutput {
     pub properties: Option<HashMap<String, Box<ObjectJsonSchemaPropertyOutputPropertiesValue>>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub required_constraints: Option<RequiredConstraints>,
+    /// Makes the object a map: the LLM may add keys beyond `properties`, and each of their values follows this schema, which the LLM must fill. Only for an LLM-provided nested object; ignored on a tool's top-level schema.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub additional_properties: Option<Box<ObjectJsonSchemaPropertyOutputAdditionalProperties>>,
 }
 
 impl ObjectJsonSchemaPropertyOutput {
@@ -42,6 +45,7 @@ pub struct ObjectJsonSchemaPropertyOutputBuilder {
     required: Option<Vec<String>>,
     properties: Option<HashMap<String, Box<ObjectJsonSchemaPropertyOutputPropertiesValue>>>,
     required_constraints: Option<RequiredConstraints>,
+    additional_properties: Option<Box<ObjectJsonSchemaPropertyOutputAdditionalProperties>>,
 }
 
 impl ObjectJsonSchemaPropertyOutputBuilder {
@@ -85,6 +89,11 @@ impl ObjectJsonSchemaPropertyOutputBuilder {
         self
     }
 
+    pub fn additional_properties(mut self, value: Box<ObjectJsonSchemaPropertyOutputAdditionalProperties>) -> Self {
+        self.additional_properties = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`ObjectJsonSchemaPropertyOutput`].
     pub fn build(self) -> Result<ObjectJsonSchemaPropertyOutput, BuildError> {
         Ok(ObjectJsonSchemaPropertyOutput {
@@ -96,6 +105,7 @@ impl ObjectJsonSchemaPropertyOutputBuilder {
             required: self.required,
             properties: self.properties,
             required_constraints: self.required_constraints,
+            additional_properties: self.additional_properties,
         })
     }
 }

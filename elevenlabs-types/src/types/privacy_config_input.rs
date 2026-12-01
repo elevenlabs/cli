@@ -25,6 +25,9 @@ pub struct PrivacyConfigInput {
     /// Config for PII redaction in the conversation history
     #[serde(skip_serializing_if = "Option::is_none")]
     pub conversation_history_redaction: Option<ConversationHistoryRedactionConfig>,
+    /// Whether this agent remembers returning end users, and how much. Only workspace admins can change these settings, though anyone can turn memories off. Not available in zero retention mode.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_memory: Option<UserMemorySettingsInput>,
 }
 
 impl PrivacyConfigInput {
@@ -43,6 +46,7 @@ pub struct PrivacyConfigInputBuilder {
     apply_to_existing_conversations: Option<bool>,
     zero_retention_mode: Option<bool>,
     conversation_history_redaction: Option<ConversationHistoryRedactionConfig>,
+    user_memory: Option<UserMemorySettingsInput>,
 }
 
 impl PrivacyConfigInputBuilder {
@@ -81,6 +85,11 @@ impl PrivacyConfigInputBuilder {
         self
     }
 
+    pub fn user_memory(mut self, value: UserMemorySettingsInput) -> Self {
+        self.user_memory = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`PrivacyConfigInput`].
     pub fn build(self) -> Result<PrivacyConfigInput, BuildError> {
         Ok(PrivacyConfigInput {
@@ -91,6 +100,7 @@ impl PrivacyConfigInputBuilder {
             apply_to_existing_conversations: self.apply_to_existing_conversations,
             zero_retention_mode: self.zero_retention_mode,
             conversation_history_redaction: self.conversation_history_redaction,
+            user_memory: self.user_memory,
         })
     }
 }

@@ -10,6 +10,8 @@ pub mod staff;
 pub use staff::StaffClient;
 pub mod receptionists;
 pub use receptionists::ReceptionistsClient;
+pub mod pronunciation_rules;
+pub use pronunciation_rules::PronunciationRulesClient;
 pub mod phone_numbers;
 pub use phone_numbers::PhoneNumbersClient2;
 pub mod holidays;
@@ -37,6 +39,7 @@ pub struct ReceptionClient {
     pub products: ProductsClient,
     pub staff: StaffClient,
     pub receptionists: ReceptionistsClient,
+    pub pronunciation_rules: PronunciationRulesClient,
     pub phone_numbers: PhoneNumbersClient2,
     pub holidays: HolidaysClient,
     pub locations: LocationsClient,
@@ -58,6 +61,7 @@ impl ReceptionClient {
             products: ProductsClient::new(config.clone())?,
             staff: StaffClient::new(config.clone())?,
             receptionists: ReceptionistsClient::new(config.clone())?,
+            pronunciation_rules: PronunciationRulesClient::new(config.clone())?,
             phone_numbers: PhoneNumbersClient2::new(config.clone())?,
             holidays: HolidaysClient::new(config.clone())?,
             locations: LocationsClient::new(config.clone())?,

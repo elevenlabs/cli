@@ -10,6 +10,8 @@ pub struct TransferToNumberResultErrorModel {
     pub error: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub details: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub conference_transfer_sip_call_id: Option<String>,
 }
 
 impl TransferToNumberResultErrorModel {
@@ -24,6 +26,7 @@ pub struct TransferToNumberResultErrorModelBuilder {
     status: Option<String>,
     error: Option<String>,
     details: Option<String>,
+    conference_transfer_sip_call_id: Option<String>,
 }
 
 impl TransferToNumberResultErrorModelBuilder {
@@ -42,6 +45,11 @@ impl TransferToNumberResultErrorModelBuilder {
         self
     }
 
+    pub fn conference_transfer_sip_call_id(mut self, value: impl Into<String>) -> Self {
+        self.conference_transfer_sip_call_id = Some(value.into());
+        self
+    }
+
     /// Consumes the builder and constructs a [`TransferToNumberResultErrorModel`].
     /// This method will fail if any of the following fields are not set:
     /// - [`error`](TransferToNumberResultErrorModelBuilder::error)
@@ -50,6 +58,7 @@ impl TransferToNumberResultErrorModelBuilder {
             status: self.status,
             error: self.error.ok_or_else(|| BuildError::missing_field("error"))?,
             details: self.details,
+            conference_transfer_sip_call_id: self.conference_transfer_sip_call_id,
         })
     }
 }
