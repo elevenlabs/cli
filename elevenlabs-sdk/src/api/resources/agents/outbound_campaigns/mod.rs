@@ -63,7 +63,7 @@ impl OutboundCampaignsClient {
     ///         .list(
     ///             &AgentsOutboundCampaignsListQueryRequest {
     ///                 page_size: Some(1),
-    ///                 status: vec![Some(CampaignStatus::Active)],
+    ///                 status: vec![Some(CampaignStatus::Draft)],
     ///                 agent_id: Some("agent_id".to_string()),
     ///                 channel: Some(OutboundChannel::Phone),
     ///                 mode: Some(OutboundCampaignsListRequestMode::Voice),

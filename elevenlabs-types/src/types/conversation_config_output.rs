@@ -10,6 +10,9 @@ pub struct ConversationConfigOutput {
     /// The maximum duration of a conversation in seconds
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_duration_seconds: Option<i64>,
+    /// How many seconds before the maximum duration the agent tells the user the conversation is about to end. Must be less than max_duration_seconds. Null disables the warning.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_duration_warning_seconds: Option<i64>,
     /// The events that will be sent to the client
     #[serde(skip_serializing_if = "Option::is_none")]
     pub client_events: Option<Vec<ClientEvent>>,
@@ -44,6 +47,7 @@ impl ConversationConfigOutput {
 pub struct ConversationConfigOutputBuilder {
     text_only: Option<bool>,
     max_duration_seconds: Option<i64>,
+    max_duration_warning_seconds: Option<i64>,
     client_events: Option<Vec<ClientEvent>>,
     file_input: Option<FileInputConfig>,
     monitoring_enabled: Option<bool>,
@@ -61,6 +65,11 @@ impl ConversationConfigOutputBuilder {
 
     pub fn max_duration_seconds(mut self, value: i64) -> Self {
         self.max_duration_seconds = Some(value);
+        self
+    }
+
+    pub fn max_duration_warning_seconds(mut self, value: i64) -> Self {
+        self.max_duration_warning_seconds = Some(value);
         self
     }
 
@@ -104,6 +113,7 @@ impl ConversationConfigOutputBuilder {
         Ok(ConversationConfigOutput {
             text_only: self.text_only,
             max_duration_seconds: self.max_duration_seconds,
+            max_duration_warning_seconds: self.max_duration_warning_seconds,
             client_events: self.client_events,
             file_input: self.file_input,
             monitoring_enabled: self.monitoring_enabled,

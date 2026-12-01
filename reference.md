@@ -6,6 +6,7 @@ Full command reference for `elevenlabs`.
 
 - [`elevenlabs agents`](#elevenlabs-agents)
 - [`elevenlabs agents agents llm-usage`](#elevenlabs-agents-agents-llm-usage)
+- [`elevenlabs agents agents-users`](#elevenlabs-agents-agents-users)
 - [`elevenlabs agents analysis-items`](#elevenlabs-agents-analysis-items)
 - [`elevenlabs agents analysis-items dependent-agents`](#elevenlabs-agents-analysis-items-dependent-agents)
 - [`elevenlabs agents analytics live-count`](#elevenlabs-agents-analytics-live-count)
@@ -61,6 +62,9 @@ Full command reference for `elevenlabs`.
 - [`elevenlabs agents tools executions`](#elevenlabs-agents-tools-executions)
 - [`elevenlabs agents triage-tickets`](#elevenlabs-agents-triage-tickets)
 - [`elevenlabs agents twilio`](#elevenlabs-agents-twilio)
+- [`elevenlabs agents user-memory`](#elevenlabs-agents-user-memory)
+- [`elevenlabs agents user-memory entities`](#elevenlabs-agents-user-memory-entities)
+- [`elevenlabs agents user-memory facts`](#elevenlabs-agents-user-memory-facts)
 - [`elevenlabs agents users`](#elevenlabs-agents-users)
 - [`elevenlabs agents versions`](#elevenlabs-agents-versions)
 - [`elevenlabs agents whatsapp`](#elevenlabs-agents-whatsapp)
@@ -72,6 +76,10 @@ Full command reference for `elevenlabs`.
 - [`elevenlabs audio-isolation`](#elevenlabs-audio-isolation)
 - [`elevenlabs audio-native`](#elevenlabs-audio-native)
 - [`elevenlabs content-provenance`](#elevenlabs-content-provenance)
+- [`elevenlabs customer-support requesters`](#elevenlabs-customer-support-requesters)
+- [`elevenlabs customer-support sla-policies`](#elevenlabs-customer-support-sla-policies)
+- [`elevenlabs customer-support tags`](#elevenlabs-customer-support-tags)
+- [`elevenlabs customer-support tickets`](#elevenlabs-customer-support-tickets)
 - [`elevenlabs dubbing`](#elevenlabs-dubbing)
 - [`elevenlabs dubbing audio`](#elevenlabs-dubbing-audio)
 - [`elevenlabs dubbing project`](#elevenlabs-dubbing-project)
@@ -114,6 +122,7 @@ Full command reference for `elevenlabs`.
 - [`elevenlabs reception phone-numbers`](#elevenlabs-reception-phone-numbers)
 - [`elevenlabs reception products`](#elevenlabs-reception-products)
 - [`elevenlabs reception products stock`](#elevenlabs-reception-products-stock)
+- [`elevenlabs reception pronunciation-rules`](#elevenlabs-reception-pronunciation-rules)
 - [`elevenlabs reception receptionists`](#elevenlabs-reception-receptionists)
 - [`elevenlabs reception receptionists procedures`](#elevenlabs-reception-receptionists-procedures)
 - [`elevenlabs reception receptionists rules`](#elevenlabs-reception-receptionists-rules)
@@ -357,6 +366,21 @@ Calculates expected number of LLM tokens needed for the specified agent.
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--agent-id` | `string` | Yes |  |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
+### `elevenlabs agents agents-users`
+
+#### `elevenlabs agents agents-users find-by-identity`
+
+The end user an active identity belongs to in the caller's workspace, e.g. the `user_id` your conversation initiation data sent for them. Use the returned `user_id` with Erase User Memory or Export User Memory. Never creates a user or identity.
+
+`POST /v1/convai/users/find-by-identity`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 | `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
@@ -619,7 +643,8 @@ Returns a list of branches an agent has
 | `--agent-id` | `string` | Yes | The id of an agent. This is returned on agent creation. |
 | `--include-archived` | `boolean` | No | Whether archived branches should be included |
 | `--limit` | `integer` | No | How many results at most should be returned |
-| `--include-commit-status` | `boolean` | No | Whether to compute how far each branch has diverged from main (commits_ahead/commits_behind). This walks the version DAG of every branch, so it is slow on agents with long histories and is off by default, leaving those fields null. |
+| `--page` | `integer` | No | Page number, starting at 1. Each page holds up to `limit` branches, and `meta.total` in the response is the number of branches across all pages. |
+| `--include-commit-status` | `boolean` | No | Whether to compute how far each branch has diverged from its base branch: the branch it was created from, or the branch it is kept in sync with while `auto_rebase` is on (commits_ahead/commits_behind). This walks the version DAG of every branch, so it is slow on agents with long histories and is off by default, leaving those fields null. |
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 
 #### `elevenlabs agents branches merge`
@@ -667,7 +692,7 @@ Returns the result of pulling changes from a source branch (defaults to main) in
 
 #### `elevenlabs agents branches rebase`
 
-Pull changes from a source branch (defaults to main) into this branch as a new version. If both branches changed the same field, the rebase returns 409 unless `conflict_resolutions` settles every conflict the rebase preview reports.
+Pull changes from a source branch (defaults to main) into this branch as a new version. If both branches changed the same field, the rebase returns 409 unless `conflict_resolutions` settles every conflict the rebase preview reports. Callers with only propose access can pull into their own branch from its parent branch (their default source).
 
 `POST /v1/convai/agents/{agent_id}/branches/{branch_id}/rebase`
 
@@ -681,7 +706,7 @@ Pull changes from a source branch (defaults to main) into this branch as a new v
 
 #### `elevenlabs agents branches update`
 
-Update agent branch properties such as name, description, archiving status, protection level, and auto-rebase onto main
+Update agent branch properties such as name, description, archiving status, protection level, auto-rebase, and the branch it is kept in sync with
 
 `PATCH /v1/convai/agents/{agent_id}/branches/{branch_id}`
 
@@ -892,6 +917,18 @@ Send input to a conversation, and stream the events of the request as server-sen
 | `--conversation-id` | `string` | Yes | The Conversation ID |
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 | `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `elevenlabs agents conversations stop-turn` `[ALPHA]`
+
+Stop the latest turn of a conversation, and wait until it ends. The turn then has the `interrupted` status, or its own status if it ended before the stop. If the turn does not end in time, the endpoint returns 202 and `in_progress`. This endpoint is in alpha and may change.
+
+`POST /v1/convai/conversations/{conversation_id}/stop`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--conversation-id` | `string` | Yes | The Conversation ID |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | No | Request body as JSON (or use individual body-field flags) |
 
 #### `elevenlabs agents conversations stream-turn-events` `[ALPHA]`
 
@@ -1930,7 +1967,7 @@ Leave a comment on a merge_proposal without recording a review verdict. Unlike r
 
 #### `elevenlabs agents merge-proposals create`
 
-Record a request to merge a source branch into a target branch. Anyone with edit access can open one; merging it later is gated on write access to the target branch, so this is how a change reaches a protected branch the author cannot merge into themselves.
+Create a request to merge a source branch into a target branch. Callers with only propose access can open a proposal from a branch they own into its parent. Merging requires write access to the target branch.
 
 `POST /v1/convai/agents/{agent_id}/merge-proposals`
 
@@ -2229,6 +2266,18 @@ Create or replace the workspace's outbound campaign configuration. Send the `ver
 
 ### `elevenlabs agents outbound-campaigns leads`
 
+#### `elevenlabs agents outbound-campaigns leads create`
+
+Add recipients to an outbound campaign that isn't a draft, stopping, stopped or failed. Recipients whose `id` the campaign already has are skipped, and a `completed` campaign becomes `active` again.
+
+`POST /v1/convai/outbound-campaigns/campaigns/{campaign_id}/leads`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--campaign-id` | `string` | Yes |  |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
 #### `elevenlabs agents outbound-campaigns leads delete`
 
 Remove a lead from an outbound campaign so it is never called again. Returns `202` when a call already placed may still go through.
@@ -2435,6 +2484,20 @@ Remove a procedure from the agent's draft working set. Removing a folder cascade
 | `--procedure-id` | `string` | Yes | The procedure ID |
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 
+#### `elevenlabs agents procedures update-visibility`
+
+Update or clear the visibility of a procedure draft. This is the condition that controls if a procedure is visible to the agent in its procedure menu.
+
+`PATCH /v1/convai/agents/{agent_id}/branches/{branch_id}/procedures/{procedure_id}/visibility`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-id` | `string` | Yes | Agent ID to get the procedure draft from |
+| `--branch-id` | `string` | Yes | Branch ID to get the procedure draft from |
+| `--procedure-id` | `string` | Yes | The procedure ID |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
 ---
 
 ### `elevenlabs agents procedures drafts`
@@ -2637,6 +2700,7 @@ Get all workspace secrets for the user
 | `--page-size` | `string` | No | How many documents to return at maximum. Can not exceed 100. If not provided, returns all secrets. |
 | `--dependency-limit` | `string` | No | Maximum number of dependent resources (tools, agents, phone numbers) to return per secret. Can not exceed 100. |
 | `--search` | `string` | No | If specified, returns only secrets whose names start with this string. |
+| `--include-dependencies` | `boolean` | No | Whether to return the resources that use each secret. If false, used_by is empty and the list returns much faster for workspaces with many secrets. |
 | `--cursor` | `string` | No | Used for fetching next page. Cursor is returned in the response. |
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 
@@ -3220,6 +3284,66 @@ Register a Twilio call and return TwiML to connect the call
 
 ---
 
+### `elevenlabs agents user-memory`
+
+#### `elevenlabs agents user-memory erase`
+
+Erase what this agent remembers about an end user: it stops drawing on their earlier conversations, and what it learned from them is deleted. With `opt_out`, it also stops remembering them in future ones. Other agents' memories of the user are kept. The conversations themselves are not deleted; use the Delete Conversation endpoint for that.
+
+`POST /v1/convai/agents/{agent_id}/user-memory/erase`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-id` | `string` | Yes | The id of an agent. |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `elevenlabs agents user-memory export`
+
+Get a copy of everything this agent remembers about an end user, to answer their request to access or take their data; each agent remembers its users separately. Conversations are not included; use the Get Conversation Details endpoint for those. Someone who reached you under identities that were never linked is a separate user for each.
+
+`POST /v1/convai/agents/{agent_id}/user-memory/export`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-id` | `string` | Yes | The id of an agent. |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
+### `elevenlabs agents user-memory entities`
+
+#### `elevenlabs agents user-memory entities delete`
+
+Delete a person, place or thing this agent remembers from an end user's conversations, together with everything it remembers about it. The agent may learn about it again from later conversations. It still reads the user's recent conversations verbatim, so it can come across it there until those conversations are erased with Erase User Memory or deleted with Delete Conversation.
+
+`DELETE /v1/convai/agents/{agent_id}/user-memory/entities/{entity_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-id` | `string` | Yes | The id of an agent. |
+| `--entity-id` | `string` | Yes | ID of the entity, as listed by Export User Memory. |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+
+---
+
+### `elevenlabs agents user-memory facts`
+
+#### `elevenlabs agents user-memory facts delete`
+
+Delete one thing this agent remembers about an end user, e.g. because it is wrong. Earlier and later values of the same fact are kept and listed separately in Export User Memory. The agent still reads the user's recent conversations verbatim, so it can come across it there until those conversations are erased with Erase User Memory or deleted with Delete Conversation.
+
+`DELETE /v1/convai/agents/{agent_id}/user-memory/facts/{fact_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-id` | `string` | Yes | The id of an agent. |
+| `--fact-id` | `string` | Yes | ID of the fact, as listed by Export User Memory. |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+
+---
+
 ### `elevenlabs agents users`
 
 #### `elevenlabs agents users list`
@@ -3539,6 +3663,210 @@ Check an audio file for an embedded ElevenLabs watermark. This endpoint is in be
 
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
+### `elevenlabs customer-support requesters`
+
+#### `elevenlabs customer-support requesters list` `[ALPHA]`
+
+List active Agents Users for the workspace as support requesters. Requires support read permission.
+
+`GET /v1/support/requesters`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--ids` | `string` | No | Only return requesters with these IDs. |
+| `--page-size` | `integer` | No | Number of requesters to return. |
+| `--cursor` | `string` | No | Used for fetching next page. Cursor is returned in the response. |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+
+#### `elevenlabs customer-support requesters sync-slack` `[ALPHA]`
+
+Import the members of a connected Slack workspace as support requesters. Requires support write permission.
+
+`POST /v1/support/requesters/sync/slack`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
+### `elevenlabs customer-support sla-policies`
+
+#### `elevenlabs customer-support sla-policies create` `[ALPHA]`
+
+Create a ticket SLA policy for the workspace. Requires support write permission.
+
+`POST /v1/support/sla-policies`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `elevenlabs customer-support sla-policies get` `[ALPHA]`
+
+Get a ticket SLA policy for the workspace.
+
+`GET /v1/support/sla-policies/{policy_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--policy-id` | `string` | Yes |  |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+
+#### `elevenlabs customer-support sla-policies list` `[ALPHA]`
+
+List ticket SLA policies for the workspace, newest first.
+
+`GET /v1/support/sla-policies`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--include-archived` | `boolean` | No | Whether to include archived SLA policies. |
+| `--page-size` | `integer` | No | Number of ticket SLA policies to return. |
+| `--cursor` | `string` | No | Used for fetching next page. Cursor is returned in the response. |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+
+#### `elevenlabs customer-support sla-policies update` `[ALPHA]`
+
+Update a ticket SLA policy, including archiving or restoring it. Requires support write permission.
+
+`PATCH /v1/support/sla-policies/{policy_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--policy-id` | `string` | Yes |  |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
+### `elevenlabs customer-support tags`
+
+#### `elevenlabs customer-support tags create` `[ALPHA]`
+
+Create a ticket tag for the workspace. Requires support write permission.
+
+`POST /v1/support/tags`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `elevenlabs customer-support tags list` `[ALPHA]`
+
+List active ticket tags for the workspace, newest first. Requires support read permission.
+
+`GET /v1/support/tags`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--ids` | `string` | No | Only return ticket tags with these IDs. |
+| `--include-archived` | `boolean` | No | Whether to include archived ticket tags. |
+| `--page-size` | `integer` | No | Number of ticket tags to return. |
+| `--cursor` | `string` | No | Used for fetching next page. Cursor is returned in the response. |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+
+#### `elevenlabs customer-support tags update` `[ALPHA]`
+
+Update a ticket tag. Requires support write permission.
+
+`PATCH /v1/support/tags/{tag_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--tag-id` | `string` | Yes |  |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
+### `elevenlabs customer-support tickets`
+
+#### `elevenlabs customer-support tickets create` `[ALPHA]`
+
+Create ticket
+
+`POST /v1/support/tickets`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `elevenlabs customer-support tickets create-message` `[ALPHA]`
+
+Create ticket message
+
+`POST /v1/support/tickets/{ticket_id}/messages`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--ticket-id` | `string` | Yes |  |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `elevenlabs customer-support tickets delete` `[ALPHA]`
+
+Delete ticket
+
+`DELETE /v1/support/tickets/{ticket_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--ticket-id` | `string` | Yes |  |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+
+#### `elevenlabs customer-support tickets get` `[ALPHA]`
+
+Get ticket
+
+`GET /v1/support/tickets/{ticket_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--ticket-id` | `string` | Yes |  |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+
+#### `elevenlabs customer-support tickets list` `[ALPHA]`
+
+List tickets
+
+`GET /v1/support/tickets`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--page-size` | `integer` | No |  |
+| `--cursor` | `string` | No | Used for fetching next page. Cursor is returned in the response. |
+| `--search` | `string` | No |  |
+| `--status` | `string` | No |  |
+| `--priority` | `string` | No |  |
+| `--sla-status` | `string` | No |  |
+| `--deadline-status` | `string` | No |  |
+| `--requester-user-id` | `string` | No |  |
+| `--assignee-id` | `string` | No |  |
+| `--tag-ids` | `string` | No | Only return tickets with any of these tag IDs. |
+| `--unassigned` | `boolean` | No |  |
+| `--sort-by` | `TicketSortBy` | No | The field to sort the results by |
+| `--sort-direction` | `SortDirection` | No | The direction to sort the results |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+
+#### `elevenlabs customer-support tickets update` `[ALPHA]`
+
+Update ticket
+
+`PATCH /v1/support/tickets/{ticket_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--ticket-id` | `string` | Yes |  |
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 | `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
@@ -5370,6 +5698,33 @@ Set the on-hand quantity of a counted product at one location. Rejected with a 4
 
 ---
 
+### `elevenlabs reception pronunciation-rules`
+
+#### `elevenlabs reception pronunciation-rules get`
+
+Get how the receptionists say this business's words on calls.
+
+`GET /v1/reception/pronunciation-rules`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--xi-workspace-id` | `string` | Yes | The customer workspace a reseller's API key acts on. |
+
+#### `elevenlabs reception pronunciation-rules set`
+
+Replace how the receptionists say this business's words on calls. Send the full list; an empty list clears the rules.
+
+`PUT /v1/reception/pronunciation-rules`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--xi-workspace-id` | `string` | Yes | The customer workspace a reseller's API key acts on. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
 ### `elevenlabs reception receptionists`
 
 #### `elevenlabs reception receptionists activate`
@@ -5888,7 +6243,21 @@ List workspaces attributed to the caller's reseller, with cursor-based paginatio
 |------|------|----------|-------------|
 | `--cursor` | `string` | No | Pagination cursor from previous response |
 | `--page-size` | `integer` | No | Number of workspaces per page |
+| `--search` | `string` | No | Case-insensitive substring of the business name |
+| `--sort` | `ResellerWorkspaceSort` | No | Order of the workspaces, newest first by default |
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+
+#### `elevenlabs reception workspaces update`
+
+Update a customer workspace. Only the fields sent are changed.
+
+`PATCH /v1/reception/reseller/workspaces/{workspace_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--workspace-id` | `string` | Yes | ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`. |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
 ---
 
@@ -7627,7 +7996,7 @@ Removes any existing role on a workspace resource from a user, group, or workspa
 
 #### `elevenlabs workspace usage get-usage`
 
-Returns the cost of the workspace's usage over time, for workspaces billed by cost. Usage is bucketed by UTC day. The response is a tabular structure with columns, column_types, column_units, and rows, with one row per group and bucket. `total_cost` is the cost in the workspace's currency and `total_charge_count` the billed quantity. Usage can be grouped or filtered by at most two of `user_id`, `hashed_xi_api_key`, `region`, `reporting_workspace_id`, `billing_group_id`, `product_type`, `surface` and `actor`, and grouping by two of them requires an `eq` or `in` filter on one. `model`, `request_source`, `fiat_charge_type` and `fiat_currency` can always be added. Some id columns also get a display-name column, such as user_label, appended after the existing columns. Workspaces billed in credits should use /v1/workspace/analytics/query/usage-by-product-over-time.
+Returns the base cost of the workspace's usage over time, bucketed by UTC day. The response is a tabular structure with columns, column_types, column_units, and rows, with one row per group and bucket. `total_cost` is the base cost in the workspace's currency (excluding overage surcharges) and `total_charge_count` is the billed quantity. Usage can be grouped or filtered by at most two of `user_id`, `hashed_xi_api_key`, `region`, `reporting_workspace_id`, `billing_group_id`, `product_type`, `surface` and `actor`, and grouping by two of them requires an `eq` or `in` filter on one. `model`, `request_source`, `fiat_charge_type` and `fiat_currency` can always be added. Some id columns also get a display-name column, such as user_label, appended after the existing columns.
 
 `POST /v1/workspace/analytics/usage`
 

@@ -315,4 +315,65 @@ impl ProceduresClient {
             )
             .await
     }
+
+    /// Update or clear the visibility of a procedure draft. This is the condition that controls if a procedure is visible to the agent in its procedure menu.
+    ///
+    /// # Arguments
+    ///
+    /// * `agent_id` - Agent ID to get the procedure draft from
+    /// * `branch_id` - Branch ID to get the procedure draft from
+    /// * `procedure_id` - The procedure ID
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use elevenlabs_sdk::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         ..Default::default()
+    ///     };
+    ///     let client = ElevenlabsClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .agents
+    ///         .procedures
+    ///         .update_visibility(
+    ///             &"agent_3701k3ttaq12ewp8b7qv5rfyszkz".to_string(),
+    ///             &"agtbranch_0901k4aafjxxfxt93gd841r7tv5t".to_string(),
+    ///             &"agtprc_6qbpwdq8n01bxhk44bgjy6f10ck3".to_string(),
+    ///             &UpdateProcedureVisibilityRequestModel {
+    ///                 ..Default::default()
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn update_visibility(
+        &self,
+        agent_id: &str,
+        branch_id: &str,
+        procedure_id: &str,
+        request: &UpdateProcedureVisibilityRequestModel,
+        options: Option<RequestOptions>,
+    ) -> Result<ProcedureDraftResponseModel, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::PATCH,
+                &format!(
+                    "v1/convai/agents/{}/branches/{}/procedures/{}/visibility",
+                    agent_id, branch_id, procedure_id
+                ),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
 }

@@ -18,6 +18,9 @@ pub struct PatchConvAiSettingsRequest {
     pub conversation_embedding_retention_days: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub default_livekit_stack: Option<LivekitStackType>,
+    /// User memory policy applied to the memory of every agent in the workspace with user memories on.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_memory: Option<WorkspaceUserMemorySettings>,
 }
 
 impl PatchConvAiSettingsRequest {
@@ -35,6 +38,7 @@ pub struct PatchConvAiSettingsRequestBuilder {
     rag_retention_period_days: Option<i64>,
     conversation_embedding_retention_days: Option<i64>,
     default_livekit_stack: Option<LivekitStackType>,
+    user_memory: Option<WorkspaceUserMemorySettings>,
 }
 
 impl PatchConvAiSettingsRequestBuilder {
@@ -68,6 +72,11 @@ impl PatchConvAiSettingsRequestBuilder {
         self
     }
 
+    pub fn user_memory(mut self, value: WorkspaceUserMemorySettings) -> Self {
+        self.user_memory = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`PatchConvAiSettingsRequest`].
     pub fn build(self) -> Result<PatchConvAiSettingsRequest, BuildError> {
         Ok(PatchConvAiSettingsRequest {
@@ -77,6 +86,7 @@ impl PatchConvAiSettingsRequestBuilder {
             rag_retention_period_days: self.rag_retention_period_days,
             conversation_embedding_retention_days: self.conversation_embedding_retention_days,
             default_livekit_stack: self.default_livekit_stack,
+            user_memory: self.user_memory,
         })
     }
 }

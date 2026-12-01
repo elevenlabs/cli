@@ -72,6 +72,7 @@ impl SpeechToTextClient {
     ///                 no_verbatim: None,
     ///                 use_speaker_library: None,
     ///                 detect_speaker_roles: None,
+    ///                 infer_speaker_names: None,
     ///                 entity_redaction: None,
     ///                 entity_redaction_mode: None,
     ///                 keyterms: None,

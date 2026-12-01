@@ -20,6 +20,7 @@ impl SecretsClient {
     /// * `page_size` - How many documents to return at maximum. Can not exceed 100. If not provided, returns all secrets.
     /// * `dependency_limit` - Maximum number of dependent resources (tools, agents, phone numbers) to return per secret. Can not exceed 100.
     /// * `search` - If specified, returns only secrets whose names start with this string.
+    /// * `include_dependencies` - Whether to return the resources that use each secret. If false, used_by is empty and the list returns much faster for workspaces with many secrets.
     /// * `cursor` - Used for fetching next page. Cursor is returned in the response.
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
@@ -46,6 +47,7 @@ impl SecretsClient {
     ///                 page_size: Some(1),
     ///                 dependency_limit: Some(1),
     ///                 search: Some("search".to_string()),
+    ///                 include_dependencies: Some(true),
     ///                 cursor: Some("cursor".to_string()),
     ///                 ..Default::default()
     ///             },
@@ -68,6 +70,7 @@ impl SecretsClient {
                     .int("page_size", request.page_size.clone())
                     .int("dependency_limit", request.dependency_limit.clone())
                     .string("search", request.search.clone())
+                    .bool("include_dependencies", request.include_dependencies.clone())
                     .string("cursor", request.cursor.clone())
                     .build(),
                 options,

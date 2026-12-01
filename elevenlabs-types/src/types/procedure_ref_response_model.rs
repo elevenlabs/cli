@@ -2,7 +2,7 @@ pub use crate::prelude::*;
 #[allow(unused_imports)]
 use super::*;
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ProcedureRefResponseModel {
     /// Procedure ID
     #[serde(default)]
@@ -14,8 +14,7 @@ pub struct ProcedureRefResponseModel {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// Procedure type
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub r#type: Option<ProcedureType>,
+    pub r#type: ProcedureType,
     /// When the agent should use this procedure. Empty string means this is a sub-procedure that should only start when another procedure references it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trigger: Option<String>,
@@ -37,6 +36,9 @@ pub struct ProcedureRefResponseModel {
     /// Procedure ID of the folder this procedure is placed in. None means root.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub folder_parent_id: Option<String>,
+    /// The condition that controls if the procedure is visible to the agent in its procedure menu. None means always visible.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub visibility: Option<ProcedureVisibilityOutput>,
 }
 
 impl ProcedureRefResponseModel {
@@ -59,6 +61,7 @@ pub struct ProcedureRefResponseModelBuilder {
     referenced_dynamic_variables: Option<Vec<String>>,
     written_dynamic_variables: Option<Vec<String>>,
     folder_parent_id: Option<String>,
+    visibility: Option<ProcedureVisibilityOutput>,
 }
 
 impl ProcedureRefResponseModelBuilder {
@@ -117,15 +120,21 @@ impl ProcedureRefResponseModelBuilder {
         self
     }
 
+    pub fn visibility(mut self, value: ProcedureVisibilityOutput) -> Self {
+        self.visibility = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`ProcedureRefResponseModel`].
     /// This method will fail if any of the following fields are not set:
     /// - [`procedure_id`](ProcedureRefResponseModelBuilder::procedure_id)
+    /// - [`r#type`](ProcedureRefResponseModelBuilder::r#type)
     pub fn build(self) -> Result<ProcedureRefResponseModel, BuildError> {
         Ok(ProcedureRefResponseModel {
             procedure_id: self.procedure_id.ok_or_else(|| BuildError::missing_field("procedure_id"))?,
             version_id: self.version_id,
             name: self.name,
-            r#type: self.r#type,
+            r#type: self.r#type.ok_or_else(|| BuildError::missing_field("r#type"))?,
             trigger: self.trigger,
             referenced_tool_ids: self.referenced_tool_ids,
             referenced_kb_ids: self.referenced_kb_ids,
@@ -133,6 +142,7 @@ impl ProcedureRefResponseModelBuilder {
             referenced_dynamic_variables: self.referenced_dynamic_variables,
             written_dynamic_variables: self.written_dynamic_variables,
             folder_parent_id: self.folder_parent_id,
+            visibility: self.visibility,
         })
     }
 }
