@@ -41,7 +41,8 @@ jobs:
           set +e -uo pipefail
           npm install -g "@openai/codex@$CODEX_VERSION"
           codex --version
-          # A sandboxed npx can't download, so it only runs what is cached.
+          # A sandboxed npx can't download, so it only runs what is cached. Codex runs an
+          # agent's command through a shell, so the steps below do too (npx is a .cmd file).
           npx -y @elevenlabs/cli@latest --version
           npx -y "@elevenlabs/cli@$OLD_CLI" --version
 
@@ -107,7 +108,7 @@ jobs:
           echo "## The sign-in inside the sandbox" >> "$GITHUB_STEP_SUMMARY"
           out="$RUNNER_TEMP/init-out.txt"; log="$RUNNER_TEMP/init-err.txt"
 
-          sb npx -y @elevenlabs/cli@latest onboard init --no-browser > "$out" 2> "$log" &
+          sb cmd //c "npx -y @elevenlabs/cli@latest onboard init --no-browser" > "$out" 2> "$log" &
           pid=$!
           url=""
           for _ in $(seq 1 300); do
@@ -158,7 +159,7 @@ jobs:
           out="$RUNNER_TEMP/old-out.txt"; log="$RUNNER_TEMP/old-err.txt"
           # The old step handed the sign-in to a background process and came back
           # within half a minute; two minutes is ample.
-          timeout 120 bash -c 'codex sandbox -P :workspace -C "$(cygpath -w "$PROJ")" -- npx -y "@elevenlabs/cli@$OLD_CLI" onboard connect --no-browser' > "$out" 2> "$log"
+          timeout 120 bash -c 'codex sandbox -P :workspace -C "$(cygpath -w "$PROJ")" -- cmd //c "npx -y @elevenlabs/cli@$OLD_CLI onboard connect --no-browser"' > "$out" 2> "$log"
           echo "exit $?"
           echo "::group::Output"
           cat "$log" | head -40; cat "$out" | head -40
