@@ -675,7 +675,8 @@ async fn init_signs_in_as_auth_login_does_and_a_declined_approval_ends_it() {
     );
     // For the agent, while the command waits: ending its turn would stop the sign-in.
     assert!(
-        sign_in.said.contains("Keep this command running until it finishes, and don't end your turn while it waits"),
+        sign_in.said.contains("Keep this command running until it finishes, and don't end your turn while it waits")
+            && sign_in.said.contains("The developer approves in their own browser"),
         "{}",
         sign_in.said
     );
@@ -776,6 +777,34 @@ async fn an_approved_sign_in_without_a_key_on_the_clipboard_leaves_the_key_to_th
         last.contains("cmd/onboard.connect") && last.ends_with("signin/no-key"),
         "{last}"
     );
+}
+
+#[tokio::test]
+async fn an_approval_reaches_the_sign_in_on_either_local_address() {
+    let _turn = signing_in().await;
+    if callback_ports_busy() {
+        eprintln!("skipped: another sign-in is listening on the callback ports");
+        return;
+    }
+    let server = MockServer::start().await;
+    let authorize = format!("{}/app/oauth/authorize", server.uri());
+    // A browser reaches `localhost` over IPv4 or IPv6, and the sign-in's own
+    // listener takes only one of the two.
+    for address in ["127.0.0.1", "::1"] {
+        if std::net::TcpListener::bind((address, 0)).is_err() {
+            continue; // An address this machine doesn't have.
+        }
+        let (home, cwd) = temp();
+        let sign_in = SignIn::start(&mut cli(
+            home.path(),
+            cwd.path(),
+            &server.uri(),
+            &["onboard", "init", "--no-browser", "--authorize-url", &authorize],
+        ));
+        callback_at(address, &sign_in.url, "error=access_denied&error_description=declined");
+        let r = sign_in.reply();
+        assert!(say(&r).contains("declined"), "over {address}: {r}");
+    }
 }
 
 #[tokio::test]
@@ -1301,11 +1330,14 @@ fn approve(url: &str) -> String {
 
 fn callback(url: &str, params: &str) -> String {
     let redirect = reqwest::Url::parse(&query(url, "redirect_uri")).unwrap();
-    let authority = format!(
-        "{}:{}",
-        redirect.host_str().unwrap(),
-        redirect.port().unwrap()
-    );
+    callback_at(redirect.host_str().unwrap(), url, params)
+}
+
+/// The same, with the callback's host dialed at `address`.
+fn callback_at(address: &str, url: &str, params: &str) -> String {
+    let redirect = reqwest::Url::parse(&query(url, "redirect_uri")).unwrap();
+    let port = redirect.port().unwrap();
+    let authority = format!("{}:{port}", redirect.host_str().unwrap());
     let state = query(url, "state");
     let request = format!(
         "GET {}?{params}&state={state} HTTP/1.1\r\nHost: {authority}\r\nConnection: close\r\n\r\n",
@@ -1315,7 +1347,7 @@ fn callback(url: &str, params: &str) -> String {
     // connection or drop it unread. Try again a few times, as a browser's retry would.
     let mut last = None;
     for _ in 0..10 {
-        let sent = std::net::TcpStream::connect(&authority).and_then(|mut stream| {
+        let sent = std::net::TcpStream::connect((address, port)).and_then(|mut stream| {
             stream.write_all(request.as_bytes())?;
             let mut answer = Vec::new();
             std::io::Read::read_to_end(&mut stream, &mut answer)?;

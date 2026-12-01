@@ -238,9 +238,12 @@ fn sign_in_and_store(
     let client = ctx.http_config().build_client()?;
     // The sign-in itself prints the link. This is for the agent, which reads it
     // while the command waits: ending its turn stops the command, and then
-    // nothing is left to receive the approval.
+    // nothing is left to receive the approval. An approval made in a browser
+    // built into a coding tool often never reaches this command either.
     eprintln!(
-        "Waiting up to {SIGN_IN_MINUTES} minutes for the approval in the browser. Keep this command \
+        "Waiting up to {SIGN_IN_MINUTES} minutes for the approval. The developer approves in their \
+         own browser (Chrome, Edge, Safari, Firefox): don't open the link in a browser built into a \
+         coding tool, where the approval often can't get back to this command. Keep this command \
          running until it finishes, and don't end your turn while it waits: this command is what \
          receives the approval, so stopping it cancels the sign-in."
     );
@@ -375,7 +378,8 @@ pub(super) fn failed(project: &Project, error: &str, replace: bool, again: bool)
         (
             Next::Run,
             format!(
-                "The approval page wasn't completed within {SIGN_IN_MINUTES} minutes, so {} again.",
+                "The approval didn't arrive within {SIGN_IN_MINUTES} minutes, so {} again. Approve it in \
+                 your own browser, not one built into a coding tool.",
                 project.approval()
             ),
         )
