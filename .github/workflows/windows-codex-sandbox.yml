@@ -45,6 +45,17 @@ jobs:
           # agent's command through a shell, so the steps below do too (npx is a .cmd file).
           npx -y @elevenlabs/cli@latest --version
           npx -y "@elevenlabs/cli@$OLD_CLI" --version
+          # The two programs npx unpacked, to run directly when npx itself can't.
+          cache=$(cygpath -u "$(npm config get cache)")
+          while IFS= read -r exe; do
+            v=$("$exe" --version 2> /dev/null | tr -d '\r')
+            echo "found $v at $exe"
+            if [[ "$v" == *"$OLD_CLI" ]]; then
+              echo "OLD_EXE=$(cygpath -w "$exe")" >> "$GITHUB_ENV"
+            else
+              echo "NEW_EXE=$(cygpath -w "$exe")" >> "$GITHUB_ENV"
+            fi
+          done < <(find "$cache/_npx" -iname 'elevenlabs*.exe' 2> /dev/null)
 
       - name: How the sandbox is started on this machine
         run: |
@@ -108,7 +119,13 @@ jobs:
           echo "## The sign-in inside the sandbox" >> "$GITHUB_STEP_SUMMARY"
           out="$RUNNER_TEMP/init-out.txt"; log="$RUNNER_TEMP/init-err.txt"
 
-          sb cmd //c "npx -y @elevenlabs/cli@latest onboard init --no-browser" > "$out" 2> "$log" &
+          # Through npx first, as an agent runs it. npx is offline in the sandbox, so
+          # this only gets anywhere when npm finds the CLI in its cache.
+          vianpx=$(sb cmd //c "npx -y @elevenlabs/cli@latest --version" 2>&1 | grep -iE 'elevenlabs [0-9]|error code' | head -n 1 | tr -d '\r')
+          note "Starting the CLI through npx inside the sandbox: **${vianpx:-no output}**"
+
+          # Then the program npx unpacked, which is what runs once npm does find it.
+          sb "$NEW_EXE" onboard init --no-browser > "$out" 2> "$log" &
           pid=$!
           url=""
           for _ in $(seq 1 300); do
@@ -159,7 +176,7 @@ jobs:
           out="$RUNNER_TEMP/old-out.txt"; log="$RUNNER_TEMP/old-err.txt"
           # The old step handed the sign-in to a background process and came back
           # within half a minute; two minutes is ample.
-          timeout 120 bash -c 'codex sandbox -P :workspace -C "$(cygpath -w "$PROJ")" -- cmd //c "npx -y @elevenlabs/cli@$OLD_CLI onboard connect --no-browser"' > "$out" 2> "$log"
+          timeout 120 bash -c 'codex sandbox -P :workspace -C "$(cygpath -w "$PROJ")" -- "$OLD_EXE" onboard connect --no-browser' > "$out" 2> "$log"
           echo "exit $?"
           echo "::group::Output"
           cat "$log" | head -40; cat "$out" | head -40
