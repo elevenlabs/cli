@@ -1,0 +1,173 @@
+name: windows-codex-sandbox
+
+# Runs `onboard` on Windows inside the sandbox OpenAI's Codex runs an agent's
+# commands in, to see what a developer whose coding agent is Codex gets.
+#
+# Codex is used only for its `sandbox` subcommand, which runs one command under
+# the same restrictions; no model is called and nobody is signed in to Codex.
+# The CLI is the published one, through npx, as the ElevenLabs Home prompt has
+# an agent run it.
+#
+# No one is there to approve, so the approval is played the way
+# windows-smoke.yml plays it, with a made-up code: the sign-in server refuses
+# it, or is never reached. Nothing is created on any account.
+#
+# Every step reports what it saw and carries on, so one run shows the whole
+# picture. The job summary has the short version.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/windows-codex-sandbox.yml
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    env:
+      CODEX_VERSION: "0.156.1"
+      OLD_CLI: "1.13.0"
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "lts/Krypton"
+
+      - name: Install Codex, and put both CLIs in npm's cache
+        run: |
+          set -uo pipefail
+          npm install -g "@openai/codex@$CODEX_VERSION"
+          codex --version
+          # A sandboxed npx can't download, so it only runs what is cached.
+          npx -y @elevenlabs/cli@latest --version
+          npx -y "@elevenlabs/cli@$OLD_CLI" --version
+
+      - name: How the sandbox is started on this machine
+        run: |
+          codex sandbox --help || true
+
+      - name: What the sandbox allows
+        run: |
+          set -uo pipefail
+          proj=$(mktemp -d)
+          cd "$proj"
+          npm init -y > /dev/null
+          echo "PROJ=$proj" >> "$GITHUB_ENV"
+          sb() { codex sandbox -P :workspace -C "$(cygpath -w "$proj")" -- "$@"; }
+          note() { echo "- $1" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          echo "## What Codex's Windows sandbox allows" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "::group::Variables the sandbox sets"
+          sb cmd /c set > "$RUNNER_TEMP/sandbox-env.txt" 2> "$RUNNER_TEMP/sandbox-env.err"
+          echo "exit $?"; cat "$RUNNER_TEMP/sandbox-env.err" | head -20
+          vars=$(grep -iE '^((HTTPS?|ALL|NO)_PROXY|NPM_CONFIG_OFFLINE|SBX_[A-Z_]*|CODEX_[A-Z_]*)=' "$RUNNER_TEMP/sandbox-env.txt" | sed -E 's#(CODEX_[A-Z_]*(HOME|ROOT|PATH)[A-Z_]*)=.*#\1=<path>#' | tr '\r\n' '  ')
+          echo "$vars"
+          echo "::endgroup::"
+          note "Variables set inside the sandbox: \`${vars:-none of the ones looked for}\`"
+
+          echo "::group::Writing files"
+          sb cmd /c "echo x> inside-project.txt" > /dev/null 2>&1
+          [[ -f inside-project.txt ]] && w1="allowed" || w1="refused"
+          home_probe="$USERPROFILE\\codex-sandbox-probe.txt"
+          sb cmd /c "echo x> \"$home_probe\"" > /dev/null 2>&1
+          [[ -f "$(cygpath -u "$home_probe")" ]] && w2="allowed" || w2="refused"
+          rm -f inside-project.txt "$(cygpath -u "$home_probe")"
+          echo "in the project: $w1; in the home folder: $w2"
+          echo "::endgroup::"
+          note "Writing a file in the project: **$w1**. In the home folder: **$w2**."
+
+          echo "::group::Reaching the internet"
+          direct=$(sb node -e "fetch('https://api.elevenlabs.io/v1/models').then(r=>console.log('reached, http '+r.status)).catch(e=>console.log('blocked: '+((e.cause&&e.cause.code)||e.message)))" 2>&1 | tail -n 1)
+          viaenv=$(sb curl.exe -sS -m 15 -o NUL -w "reached, http %{http_code}" https://api.elevenlabs.io/v1/models 2>&1 | tail -n 1)
+          echo "ignoring proxy variables (node): $direct"
+          echo "following proxy variables (curl): $viaenv"
+          echo "::endgroup::"
+          note "Reaching api.elevenlabs.io from a program that ignores proxy variables: **$direct**. From one that follows them: **$viaenv**."
+
+          echo "::group::Listening on a local port"
+          sb node -e "const s=require('http').createServer((q,r)=>{console.log('got a request');r.end('ok')});s.on('error',e=>{console.log('cannot listen: '+e.code);process.exit(0)});s.listen(8499,'localhost',()=>console.log('listening'));setTimeout(()=>process.exit(0),12000)" > "$RUNNER_TEMP/listen.txt" 2>&1 &
+          sleep 5
+          outside=$(curl -sS -m 5 -o /dev/null -w "answered, http %{http_code}" http://localhost:8499/ 2>&1 | tail -n 1)
+          wait
+          cat "$RUNNER_TEMP/listen.txt"
+          inside=$(tr '\r\n' '  ' < "$RUNNER_TEMP/listen.txt")
+          echo "from outside the sandbox: $outside"
+          echo "::endgroup::"
+          note "A program in the sandbox listening on localhost: **${inside:-no output}**. A request to it from outside the sandbox: **$outside**."
+
+      - name: The sign-in, inside the sandbox (published CLI)
+        run: |
+          set -uo pipefail
+          cd "$PROJ"
+          sb() { codex sandbox -P :workspace -C "$(cygpath -w "$PROJ")" -- "$@"; }
+          note() { echo "- $1" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          echo "## The sign-in inside the sandbox" >> "$GITHUB_STEP_SUMMARY"
+          out="$RUNNER_TEMP/init-out.txt"; log="$RUNNER_TEMP/init-err.txt"
+
+          sb npx -y @elevenlabs/cli@latest onboard init --no-browser > "$out" 2> "$log" &
+          pid=$!
+          url=""
+          for _ in $(seq 1 300); do
+            url=$(grep -o 'URL: https://[^ ]*' "$log" | head -n 1 | cut -c6- || true)
+            [[ -n "$url" ]] && break
+            kill -0 "$pid" 2> /dev/null || break
+            sleep 0.2
+          done
+          echo "::group::What the command printed before the approval"
+          sed -E 's#https://[^ ]*redirect_uri[^ ]*#<approval link>#' "$log" | head -40
+          echo "::endgroup::"
+
+          if [[ -z "$url" ]]; then
+            note "The command printed **no approval link**: the developer is never asked to approve."
+          else
+            note "The command printed an approval link: the developer is asked to approve."
+            callback=$(node -p 'new URL(process.argv[1]).searchParams.get("redirect_uri")' "$url")
+            state=$(node -p 'new URL(process.argv[1]).searchParams.get("state")' "$url")
+            # What the approval page does after Authorize, with a made-up code.
+            answer=$(curl -sS -m 90 -o /dev/null -w "http %{http_code}, sent on to %{redirect_url}" "$callback?code=made-up-code&state=$state" 2>&1 | tail -n 1 | sed -E 's#(error_description)=[^& ]*#\1=…#')
+            echo "The browser's hand-back to $callback: $answer"
+            note "The browser's hand-back to the command: **$answer**"
+          fi
+
+          for _ in $(seq 1 450); do
+            kill -0 "$pid" 2> /dev/null || break
+            sleep 0.2
+          done
+          kill "$pid" 2> /dev/null || true
+          echo "::group::The command's reply"
+          cat "$out"
+          echo "::endgroup::"
+          reply=$(grep -E '^\{' "$out" | tail -n 1 || true)
+          if [[ -n "$reply" ]]; then
+            note "Reply: next=\`$(jq -r .next <<< "$reply")\`, run=\`$(jq -r '.run // "-"' <<< "$reply")\`"
+            note "Said to the developer: $(jq -r '.say // "-"' <<< "$reply" | cut -c1-300)"
+          else
+            note "The command gave **no reply**. Its output: \`$(tr '\r\n' '  ' < "$out" | cut -c1-300)\`"
+          fi
+
+      - name: The old sign-in, inside the sandbox (CLI before the one-command flow)
+        run: |
+          set -uo pipefail
+          cd "$PROJ"
+          sb() { codex sandbox -P :workspace -C "$(cygpath -w "$PROJ")" -- "$@"; }
+          note() { echo "- $1" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          echo "## The old sign-in step inside the sandbox ($OLD_CLI)" >> "$GITHUB_STEP_SUMMARY"
+          out="$RUNNER_TEMP/old-out.txt"; log="$RUNNER_TEMP/old-err.txt"
+          # The old step handed the sign-in to a background process and came back
+          # within half a minute; two minutes is ample.
+          timeout 120 bash -c 'codex sandbox -P :workspace -C "$(cygpath -w "$PROJ")" -- npx -y "@elevenlabs/cli@$OLD_CLI" onboard connect --no-browser' > "$out" 2> "$log"
+          echo "exit $?"
+          echo "::group::Output"
+          cat "$log" | head -40; cat "$out" | head -40
+          echo "::endgroup::"
+          note "Output: \`$(cat "$out" "$log" | tr '\r\n' '  ' | sed -E 's#https://[^ "]*redirect_uri[^ "]*#<approval link>#g' | cut -c1-500)\`"
+          # A sign-in the old step left waiting in the background would hold the port.
+          taskkill //F //IM elevenlabs.exe > /dev/null 2>&1 || true
+
+      - name: Show everything on failure
+        if: failure()
+        run: |
+          for f in "$RUNNER_TEMP"/*.txt; do echo "== $f"; cat "$f" || true; done
