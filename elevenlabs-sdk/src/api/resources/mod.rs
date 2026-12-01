@@ -31,6 +31,7 @@
 //! - **EnvironmentVariables**
 //! - **Environments**
 //! - **Assets**
+//! - **CustomerSupport**
 //! - **Flows**
 //! - **Productions**
 //! - **Reception**
@@ -45,6 +46,7 @@ pub mod audio_effects;
 pub mod audio_isolation;
 pub mod audio_native;
 pub mod content_provenance;
+pub mod customer_support;
 pub mod dubbing;
 pub mod environment_variables;
 pub mod environments;
@@ -104,6 +106,7 @@ pub struct ApiClient {
     pub environment_variables: EnvironmentVariablesClient,
     pub environments: EnvironmentsClient,
     pub assets: AssetsClient,
+    pub customer_support: CustomerSupportClient,
     pub flows: FlowsClient,
     pub productions: ProductionsClient,
     pub reception: ReceptionClient,
@@ -144,6 +147,7 @@ impl ApiClient {
             environment_variables: EnvironmentVariablesClient::new(config.clone())?,
             environments: EnvironmentsClient::new(config.clone())?,
             assets: AssetsClient::new(config.clone())?,
+            customer_support: CustomerSupportClient::new(config.clone())?,
             flows: FlowsClient::new(config.clone())?,
             productions: ProductionsClient::new(config.clone())?,
             reception: ReceptionClient::new(config.clone())?,
@@ -159,6 +163,7 @@ pub use audio_effects::AudioEffectsClient;
 pub use audio_isolation::AudioIsolationClient;
 pub use audio_native::AudioNativeClient;
 pub use content_provenance::ContentProvenanceClient;
+pub use customer_support::CustomerSupportClient;
 pub use dubbing::DubbingClient;
 pub use environment_variables::EnvironmentVariablesClient;
 pub use environments::EnvironmentsClient;

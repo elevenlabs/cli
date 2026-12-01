@@ -930,6 +930,58 @@ impl ConversationsClient {
             .await
     }
 
+    /// Stop the latest turn of a conversation, and wait until it ends. The turn then has the `interrupted` status, or its own status if it ended before the stop. If the turn does not end in time, the endpoint returns 202 and `in_progress`. This endpoint is in alpha and may change.
+    ///
+    /// # Arguments
+    ///
+    /// * `conversation_id` - The Conversation ID
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use elevenlabs_sdk::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         ..Default::default()
+    ///     };
+    ///     let client = ElevenlabsClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .agents
+    ///         .conversations
+    ///         .stop_turn(
+    ///             &"conversation_id".to_string(),
+    ///             &Some(StopConversationTurnRequest {
+    ///                 ..Default::default()
+    ///             }),
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn stop_turn(
+        &self,
+        conversation_id: &str,
+        request: &Option<StopConversationTurnRequest>,
+        options: Option<RequestOptions>,
+    ) -> Result<ConversationTurn, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::POST,
+                &format!("v1/convai/conversations/{}/stop", conversation_id),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
     /// Stream the events of a turn as server-sent events. Send `Last-Event-ID` to resume after an event. The server keeps events for about an hour. This endpoint is in alpha and may change.
     ///
     /// # Arguments
