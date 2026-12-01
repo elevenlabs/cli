@@ -643,10 +643,11 @@ sign-in's approval link.
 `no-key` or `clipboard-error`: `signin/<outcome>` on one request once it has
 signed in. The one retry of a sign-in that failed puts how it failed on its
 approval link, as `cli_prev` with a fixed word such as `timed-out` or
-`exchange-connect`. A sign-in that is cut short (the command is stopped while
-the approval page is open) can't say so itself, so the next one for the
-project does, as `cli_prev=stopped`. To know, a sign-in keeps a one-word note
-in the temp folder while it runs; the note never leaves the machine.
+`exchange-connect`.
+
+When `migrate openai` hands a project off to `onboard`, the step that finds a
+working key makes one more request to your account, named
+`cmd/migrate.openai`, so migrations can be counted.
 
 To turn it off, pass `--telemetry off` to any command, or set
 `ELEVENLABS_TELEMETRY=off` (or `DO_NOT_TRACK=1`) to turn it off everywhere.

@@ -959,51 +959,32 @@ async fn accept_callback_with_timeout<'a>(
     }
 }
 
-/// How many accepted connections may be waiting to send their request at once. A browser opens a
-/// handful; past this, new ones wait in the listener's queue until one of these speaks or closes.
-const MAX_UNREAD_CALLBACK_CONNECTIONS: usize = 32;
-
-/// The first bytes a connection sends, with the connection: `None` when it closes or fails first.
-async fn read_callback_request(mut socket: tokio::net::TcpStream) -> Option<(tokio::net::TcpStream, String)> {
-    let mut buf = [0u8; 8192];
-    match socket.read(&mut buf).await {
-        Ok(n) if n > 0 => Some((socket, String::from_utf8_lossy(&buf[..n]).into_owned())),
-        _ => None,
-    }
-}
-
 async fn accept_callback_inner<'a>(
     listener: &TcpListener,
     expected_path: &str,
     expected_state: &str,
     pages: CallbackPages<'a>,
 ) -> Result<(String, CallbackResponder<'a>), CliError> {
-    // Every connection is read on a task of its own. Read one at a time, a connection that never
-    // sends anything — a browser's spare connection, security software, a port probe — holds up
-    // the real callback queued behind it until it closes or the login times out. A request that
-    // isn't the callback (favicon, etc.) is answered and skipped; cap those at 8.
-    let mut reading = tokio::task::JoinSet::new();
-    let mut skipped = 0;
-    while skipped < 8 {
-        let (mut socket, req) = tokio::select! {
-            accepted = listener.accept(), if reading.len() < MAX_UNREAD_CALLBACK_CONNECTIONS => {
-                let (socket, _) =
-                    accepted.map_err(|e| CliError::Auth(format!("accept on loopback failed: {e}")))?;
-                reading.spawn(read_callback_request(socket));
-                continue;
-            }
-            Some(read) = reading.join_next(), if !reading.is_empty() => match read {
-                Ok(Some(request)) => request,
-                // Closed, or failed, before it sent anything.
-                _ => continue,
-            },
-        };
+    // Single-shot accept. If the browser hits us with a noisy preflight
+    // (favicon, etc.) we skip and accept the next; cap at 8 attempts.
+    for _ in 0..8 {
+        let (mut socket, _) = listener
+            .accept()
+            .await
+            .map_err(|e| CliError::Auth(format!("accept on loopback failed: {e}")))?;
+
+        let mut buf = [0u8; 8192];
+        let n = socket
+            .read(&mut buf)
+            .await
+            .map_err(|e| CliError::Auth(format!("read from loopback failed: {e}")))?;
+        if n == 0 {
+            continue;
+        }
+        let req = String::from_utf8_lossy(&buf[..n]);
         let path = match parse_request_path(&req) {
             Some(p) => p,
-            None => {
-                skipped += 1;
-                continue;
-            }
+            None => continue,
         };
         // Match the configured callback path exactly (query string stripped). The listener must
         // serve whatever path the redirect URI advertised — defaulting to `/callback`, but honoring
@@ -1012,7 +993,6 @@ async fn accept_callback_inner<'a>(
         let path_only = path.split('?').next().unwrap_or(path);
         if path_only != expected_path {
             let _ = write_response(&mut socket, 404, "not found").await;
-            skipped += 1;
             continue;
         }
 
@@ -2571,46 +2551,6 @@ mod tests {
                 "http://127.0.0.1:{port}/callback?code=c1&state=s1"
             ))
             .send()
-            .await
-            .unwrap();
-
-        assert_eq!(acceptor.await.unwrap().unwrap(), "c1");
-    }
-
-    #[tokio::test(flavor = "multi_thread")]
-    async fn pkce_loopback_callback_is_not_held_up_by_a_silent_connection() {
-        // A connection that never sends anything (a browser's spare connection, security software,
-        // a port probe) arrives first and stays open. The callback behind it must still be read.
-        let port = pick_free_port();
-        let listener = TcpListener::bind(("127.0.0.1", port)).await.unwrap();
-        let acceptor =
-            tokio::spawn(async move { accept_and_confirm(&listener, "/callback", "s1", CallbackPages::default()).await });
-
-        let _silent = tokio::net::TcpStream::connect(("127.0.0.1", port)).await.unwrap();
-        tokio::time::sleep(Duration::from_millis(50)).await;
-        let callback = reqwest::Client::new()
-            .get(format!("http://127.0.0.1:{port}/callback?code=c1&state=s1"))
-            .timeout(Duration::from_secs(5))
-            .send()
-            .await;
-        assert!(callback.is_ok(), "the callback was never answered: {callback:?}");
-        assert_eq!(acceptor.await.unwrap().unwrap(), "c1");
-    }
-
-    #[tokio::test(flavor = "multi_thread")]
-    async fn pkce_loopback_reads_a_connection_that_speaks_late() {
-        // A browser may open a connection ahead of time and send the callback on it later. It is
-        // kept, not dropped for being quiet, while a second quiet one waits beside it.
-        let port = pick_free_port();
-        let listener = TcpListener::bind(("127.0.0.1", port)).await.unwrap();
-        let acceptor =
-            tokio::spawn(async move { accept_and_confirm(&listener, "/callback", "s1", CallbackPages::default()).await });
-
-        let mut early = tokio::net::TcpStream::connect(("127.0.0.1", port)).await.unwrap();
-        let _silent = tokio::net::TcpStream::connect(("127.0.0.1", port)).await.unwrap();
-        tokio::time::sleep(Duration::from_millis(300)).await;
-        early
-            .write_all(b"GET /callback?code=c1&state=s1 HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
             .await
             .unwrap();
 

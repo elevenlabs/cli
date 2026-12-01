@@ -16,7 +16,6 @@ use super::env_file::{self, API_KEY_ENV};
 use super::manual::{self, NO_BROWSER};
 use super::project::{last4, KeySource, Project};
 use super::reply::{Next, Reply};
-use super::unfinished::Note;
 
 /// How long `auth login`'s flow waits for the approval page.
 const SIGN_IN_MINUTES: u64 = 5;
@@ -51,18 +50,7 @@ pub(super) fn handle(
         eprintln!("{e}");
         return Ok(unreachable(&project, replace, again).with_rules());
     }
-    // With telemetry on, a note that this sign-in is under way, for the next
-    // one to report if this one is cut short.
-    let (note, left) = if telemetry::enabled() {
-        Note::begin(&std::env::temp_dir(), &project.dir)
-    } else {
-        (None, None)
-    };
-    let reply = sign_in_and_store(matches, ctx, &project, note.as_ref(), left);
-    if let Some(note) = note {
-        note.end();
-    }
-    Ok(reply
+    Ok(sign_in_and_store(matches, ctx, &project)
         .unwrap_or_else(|e| failed(&project, &e.to_string(), replace, again))
         .with_rules())
 }
@@ -242,13 +230,10 @@ pub(super) fn outcome_of(
 }
 
 /// Sign in as `auth login` does, then move the key from the clipboard into the env file.
-/// `left` is how the last sign-in for the project ended when it never finished (see [`Note`]).
 fn sign_in_and_store(
     matches: &clap::ArgMatches,
     ctx: &AppContext,
     project: &Project,
-    note: Option<&Note>,
-    left: Option<&'static str>,
 ) -> Result<Reply, CliError> {
     let client = ctx.http_config().build_client()?;
     // The sign-in itself prints the link. This is for the agent, which reads it
@@ -259,17 +244,9 @@ fn sign_in_and_store(
          running until it finishes, and don't end your turn while it waits: this command is what \
          receives the approval, so stopping it cancels the sign-in."
     );
-    // What the approval link says about the sign-in before this one: how the
-    // one this retries failed, else that the last one was cut short.
     let again = previous(matches);
-    let before = again.or(left);
-    let token = match auth::sign_in(ctx, &authorize_url(matches)?, project.no_browser, before) {
-        Ok(token) => {
-            if let Some(note) = note {
-                note.approved();
-            }
-            token
-        }
+    let token = match auth::sign_in(ctx, &authorize_url(matches)?, project.no_browser, again) {
+        Ok(token) => token,
         Err(error) => {
             // The page may have copied a key before the sign-in failed; nothing
             // can vouch for it now, so it is cleared, not stored.

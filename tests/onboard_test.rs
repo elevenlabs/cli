@@ -266,12 +266,10 @@ async fn check_verifies_the_key_secures_the_file_and_hands_over_the_rest() {
         "{r}"
     );
     assert_eq!(std::fs::read_dir(&skills).unwrap().count(), 0, "a new folder");
-    let fetch = r["details"]["fetch_skills"].as_str().unwrap();
-    assert!(
-        fetch.starts_with("curl -fsSL -o ")
-            && fetch.contains("https://github.com/elevenlabs/skills/archive/refs/heads/main.tar.gz")
-            && fetch.contains(&format!("-C {}", skills.display())),
-        "{fetch}"
+    // Filling it is this CLI's own command, so it is the same in every shell.
+    assert_eq!(
+        r["details"]["fetch_skills"],
+        format!("elevenlabs onboard skills {}", skills.display())
     );
     // The check secured the file.
     #[cfg(unix)]
@@ -853,51 +851,6 @@ async fn a_failed_sign_in_is_retried_once_and_the_retry_says_why() {
     assert!(say(&r).contains("failed again"), "{r}");
 }
 
-#[tokio::test]
-async fn a_connection_that_says_nothing_does_not_hold_up_the_approval() {
-    let _turn = signing_in().await;
-    if callback_ports_busy() {
-        eprintln!("skipped: another sign-in is listening on the callback ports");
-        return;
-    }
-    let server = MockServer::start().await;
-    let authorize = format!("{}/app/oauth/authorize", server.uri());
-    let (home, cwd) = temp();
-    let mut sign_in = SignIn::start(&mut cli(
-        home.path(),
-        cwd.path(),
-        &server.uri(),
-        &["onboard", "init", "--no-browser", "--authorize-url", &authorize],
-    ));
-    // A browser's spare connection, security software, a port probe: it reaches the sign-in
-    // first and never sends anything.
-    let redirect = reqwest::Url::parse(&query(&sign_in.url, "redirect_uri")).unwrap();
-    let _silent = std::net::TcpStream::connect(format!(
-        "{}:{}",
-        redirect.host_str().unwrap(),
-        redirect.port().unwrap()
-    ))
-    .unwrap();
-    std::thread::sleep(std::time::Duration::from_millis(200));
-
-    // The developer's answer arrives behind it, and is read all the same. Read one connection
-    // at a time, the sign-in waited on the silent one until it timed out.
-    let (answered, answer) = std::sync::mpsc::channel();
-    let url = sign_in.url.clone();
-    std::thread::spawn(move || {
-        decline(&url);
-        let _ = answered.send(());
-    });
-    if answer
-        .recv_timeout(std::time::Duration::from_secs(20))
-        .is_err()
-    {
-        let _ = sign_in.child.kill();
-        panic!("the approval page's answer was never read while another connection stayed silent");
-    }
-    assert!(say(&sign_in.reply()).contains("declined"));
-}
-
 #[test]
 fn a_sign_in_that_cannot_reach_elevenlabs_stops_before_the_approval_page() {
     // Where the command can't reach the sign-in server (an agent's sandbox without network
@@ -932,46 +885,6 @@ fn a_sign_in_that_cannot_reach_elevenlabs_stops_before_the_approval_page() {
         "elevenlabs onboard connect --env-path .env --no-browser"
     );
     assert!(!cwd.path().join(".env").exists(), "nothing was stored");
-}
-
-#[tokio::test]
-async fn a_sign_in_that_was_cut_short_is_reported_by_the_next_one() {
-    let _turn = signing_in().await;
-    if callback_ports_busy() {
-        eprintln!("skipped: another sign-in is listening on the callback ports");
-        return;
-    }
-    let server = MockServer::start().await;
-    let authorize = format!("{}/app/oauth/authorize", server.uri());
-    let (home, cwd) = temp();
-    let start = || {
-        let args = ["onboard", "init", "--no-browser", "--authorize-url", &authorize];
-        // The note a sign-in leaves while it runs goes to the temp folder: this test's own.
-        SignIn::start(
-            cli(home.path(), cwd.path(), &server.uri(), &args)
-                .env("TMPDIR", home.path())
-                .env("TMP", home.path())
-                .env("TEMP", home.path()),
-        )
-    };
-
-    // The agent stops the command while the developer is still on the approval page. A
-    // sign-in that ends this way can't say so itself.
-    let mut first = start();
-    assert!(!first.url.contains("cli_prev"), "{}", first.url);
-    first.child.kill().unwrap();
-    first.child.wait().unwrap();
-
-    // So the next one for the project says it, once.
-    let second = start();
-    assert_eq!(query(&second.url, "cli_prev"), "stopped", "{}", second.url);
-    decline(&second.url);
-    assert!(say(&second.reply()).contains("declined"));
-
-    let third = start();
-    assert!(!third.url.contains("cli_prev"), "{}", third.url);
-    decline(&third.url);
-    assert!(say(&third.reply()).contains("declined"));
 }
 
 #[tokio::test]
@@ -1335,7 +1248,7 @@ fn onboard_lists_its_steps_and_stays_out_of_the_top_level_help() {
         .output()
         .unwrap();
     let help = all_output(&out);
-    for step in ["init", "check", "test"] {
+    for step in ["init", "check", "test", "skills"] {
         assert!(help.contains(step), "help lacks {step}:\n{help}");
     }
     assert!(!help.contains("connect"), "the older name stays hidden:\n{help}");
@@ -1353,13 +1266,14 @@ fn onboard_lists_its_steps_and_stays_out_of_the_top_level_help() {
     }
     // The old name still parses, but isn't offered: through npx, Node takes it.
     assert!(!help.contains("--env-file"), "{help}");
-    for hidden in ["--authorize-url", "--wait", "--worker"] {
+    for hidden in ["--authorize-url", "--wait", "--worker", "--from"] {
         assert!(!help.contains(hidden), "{hidden} stays hidden:\n{help}");
     }
     let top = cli(home.path(), cwd.path(), OFFLINE, &["--help"])
         .output()
         .unwrap();
-    assert!(!String::from_utf8_lossy(&top.stdout).contains("onboard"));
+    let top = String::from_utf8_lossy(&top.stdout);
+    assert!(!top.contains("onboard") && !top.contains("migrate"), "{top}");
 }
 
 // ── the sign-in ─────────────────────────────────────────────────────

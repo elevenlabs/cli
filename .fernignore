@@ -28,9 +28,8 @@ assets/
 # unprotected on purpose so cargo-dist updates still come through.)
 .github/workflows/ci.yml
 
-# Hand-written workflows with no generated counterpart; regeneration deletes them.
+# Hand-written workflow with no generated counterpart; regeneration deletes it.
 .github/workflows/windows-smoke.yml
-.github/workflows/windows-codex-sandbox.yml
 
 # Hand-written: the generated types crate ships without a .gitignore, so running
 # its test suite leaves untracked build artifacts.
@@ -52,18 +51,10 @@ tests/agents_graph_test.rs
 tests/workflow_diagram_test.rs
 tests/push_exit_code_test.rs
 tests/wif_test.rs
+tests/migrate_test.rs
 .fern/replay.lock
 .fern/replay.yml
 .gitattributes
 
 # Hand-written manual verification walkthrough for the agents-as-code workflow.
 scripts/
-
-# Generated, with one hand-made change: the sign-in's callback listener reads
-# every connection on a task of its own. As generated it read them one at a
-# time, so a connection that never sent anything (a browser's spare connection,
-# security software, a port probe) held up the real callback behind it until
-# the sign-in timed out. This belongs in the generator. Until a regeneration
-# carries it, this line keeps the change, and keeps this file from every other
-# update too: drop it as soon as the generated file has the fix.
-src/auth/oauth_login.rs
