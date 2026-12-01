@@ -590,6 +590,25 @@ fn a_reply_names_the_next_step_and_the_command() {
 }
 
 #[test]
+fn a_retried_sign_in_keeps_the_migration_mark() {
+    use super::connect::failed;
+    let dir = tempfile::tempdir().unwrap();
+    let mut p = project(dir.path());
+    p.no_browser = true;
+    p.from = Some("openai".into());
+    let timed_out = "Timed out waiting for the OAuth callback after 300s.";
+    // The retry, and the step after a second failure, both go on carrying `--from`.
+    assert_eq!(
+        failed(&p, timed_out, false, false).to_value()["run"],
+        "elevenlabs onboard connect --again timed-out --env-path .env --no-browser --from openai"
+    );
+    assert_eq!(
+        failed(&p, timed_out, false, true).to_value()["run"],
+        "elevenlabs onboard connect --env-path .env --no-browser --from openai"
+    );
+}
+
+#[test]
 fn a_failed_sign_in_says_what_to_do_and_keeps_its_flags() {
     use super::connect::failed;
     let dir = tempfile::tempdir().unwrap();
