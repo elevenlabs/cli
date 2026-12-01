@@ -7,10 +7,15 @@ use super::*;
 /// Present only for a workspace the reseller actually sells to: untiered and
 /// trial workspaces have no subscription to change or end, and are assigned to
 /// instead.
-#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
 pub struct ResellerWorkspaceSubscription {
     #[serde(default)]
     pub tier_id: String,
+    /// Price frozen at grant for the current billing cadence, not the live catalog price.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::option")]
+    pub subscription_price_usd: Option<f64>,
     /// Cadence being billed. None only for a subscription mid-provisioning.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub billing_period: Option<ResellerWorkspaceSubscriptionBillingPeriod>,
@@ -38,6 +43,7 @@ impl ResellerWorkspaceSubscription {
 #[non_exhaustive]
 pub struct ResellerWorkspaceSubscriptionBuilder {
     tier_id: Option<String>,
+    subscription_price_usd: Option<f64>,
     billing_period: Option<ResellerWorkspaceSubscriptionBillingPeriod>,
     billing_period_end_unix: Option<i64>,
     cancel_at_unix: Option<i64>,
@@ -48,6 +54,11 @@ pub struct ResellerWorkspaceSubscriptionBuilder {
 impl ResellerWorkspaceSubscriptionBuilder {
     pub fn tier_id(mut self, value: impl Into<String>) -> Self {
         self.tier_id = Some(value.into());
+        self
+    }
+
+    pub fn subscription_price_usd(mut self, value: f64) -> Self {
+        self.subscription_price_usd = Some(value);
         self
     }
 
@@ -83,6 +94,7 @@ impl ResellerWorkspaceSubscriptionBuilder {
     pub fn build(self) -> Result<ResellerWorkspaceSubscription, BuildError> {
         Ok(ResellerWorkspaceSubscription {
             tier_id: self.tier_id.ok_or_else(|| BuildError::missing_field("tier_id"))?,
+            subscription_price_usd: self.subscription_price_usd,
             billing_period: self.billing_period,
             billing_period_end_unix: self.billing_period_end_unix.ok_or_else(|| BuildError::missing_field("billing_period_end_unix"))?,
             cancel_at_unix: self.cancel_at_unix,

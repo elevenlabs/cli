@@ -19,6 +19,8 @@ impl WorkspacesClient {
     ///
     /// * `cursor` - Pagination cursor from previous response
     /// * `page_size` - Number of workspaces per page
+    /// * `search` - Case-insensitive substring of the business name
+    /// * `sort` - Order of the workspaces, newest first by default
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns
@@ -43,6 +45,8 @@ impl WorkspacesClient {
     ///             &ReceptionWorkspacesListQueryRequest {
     ///                 cursor: Some("cursor".to_string()),
     ///                 page_size: Some(1),
+    ///                 search: Some("search".to_string()),
+    ///                 sort: Some(ResellerWorkspaceSort::Newest),
     ///                 ..Default::default()
     ///             },
     ///             None,
@@ -63,6 +67,8 @@ impl WorkspacesClient {
                 QueryBuilder::new()
                     .string("cursor", request.cursor.clone())
                     .int("page_size", request.page_size.clone())
+                    .string("search", request.search.clone())
+                    .serialize("sort", request.sort.clone())
                     .build(),
                 options,
             )
@@ -102,6 +108,7 @@ impl WorkspacesClient {
     ///                 phone_number: None,
     ///                 members: None,
     ///                 complete_onboarding: None,
+    ///                 metadata: None,
     ///                 idempotency_key: None,
     ///             },
     ///             None,
@@ -118,6 +125,58 @@ impl WorkspacesClient {
             .execute_request(
                 Method::POST,
                 "v1/reception/reseller/workspaces",
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Update a customer workspace. Only the fields sent are changed.
+    ///
+    /// # Arguments
+    ///
+    /// * `workspace_id` - ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use elevenlabs_sdk::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         ..Default::default()
+    ///     };
+    ///     let client = ElevenlabsClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .reception
+    ///         .workspaces
+    ///         .update(
+    ///             &"3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93".to_string(),
+    ///             &UpdateResellerWorkspaceRequest {
+    ///                 ..Default::default()
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn update(
+        &self,
+        workspace_id: &str,
+        request: &UpdateResellerWorkspaceRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<ResellerWorkspaceSummary, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::PATCH,
+                &format!("v1/reception/reseller/workspaces/{}", workspace_id),
                 Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
                 None,
                 options,

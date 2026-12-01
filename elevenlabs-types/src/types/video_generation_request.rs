@@ -139,6 +139,17 @@ pub enum VideoGenerationRequest {
             audio_guidance_scale: Option<f64>,
         },
 
+        #[serde(rename = "creatify-aurora-2")]
+        #[non_exhaustive]
+        CreatifyAurora2 {
+            #[serde(skip_serializing_if = "Option::is_none")]
+            webhook: Option<WebhookTarget>,
+            image: ImageReference,
+            audio: AudioReference,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            resolution: Option<CreatifyAurora2RequestResolution>,
+        },
+
         #[serde(rename = "veo-3.1-fast-generate-001")]
         #[non_exhaustive]
         Veo31FastGenerate001 {
@@ -223,6 +234,10 @@ impl VideoGenerationRequest {
 
     pub fn creatify_aurora(image: ImageReference, audio: AudioReference) -> Self {
         Self::CreatifyAurora { webhook: None, image, audio, resolution: None, guidance_scale: None, audio_guidance_scale: None }
+    }
+
+    pub fn creatify_aurora2(image: ImageReference, audio: AudioReference) -> Self {
+        Self::CreatifyAurora2 { webhook: None, image, audio, resolution: None }
     }
 
     pub fn veo31fast_generate001(prompt: String) -> Self {
@@ -419,6 +434,14 @@ impl VideoGenerationRequest {
 
     pub fn creatify_aurora_with_audio_guidance_scale(webhook: Option<WebhookTarget>, image: ImageReference, audio: AudioReference, resolution: Option<CreatifyAuroraRequestResolution>, guidance_scale: Option<f64>, audio_guidance_scale: f64) -> Self {
         Self::CreatifyAurora { webhook, image, audio, resolution, guidance_scale, audio_guidance_scale: Some(audio_guidance_scale) }
+    }
+
+    pub fn creatify_aurora2_with_webhook(webhook: WebhookTarget, image: ImageReference, audio: AudioReference, resolution: Option<CreatifyAurora2RequestResolution>) -> Self {
+        Self::CreatifyAurora2 { webhook: Some(webhook), image, audio, resolution }
+    }
+
+    pub fn creatify_aurora2_with_resolution(webhook: Option<WebhookTarget>, image: ImageReference, audio: AudioReference, resolution: CreatifyAurora2RequestResolution) -> Self {
+        Self::CreatifyAurora2 { webhook, image, audio, resolution: Some(resolution) }
     }
 
     pub fn veo31fast_generate001_with_webhook(webhook: WebhookTarget, prompt: String, negative_prompt: Option<String>, seed: Option<i64>, enhance_prompt: Option<bool>, duration_secs: Option<i64>, aspect_ratio: Option<Veo31FastRequestAspectRatio>, resolution: Option<Veo31FastRequestResolution>, generate_audio: Option<bool>, start_frame: Option<ImageReference>, end_frame: Option<ImageReference>, images: Option<Vec<VeoImageReference>>) -> Self {

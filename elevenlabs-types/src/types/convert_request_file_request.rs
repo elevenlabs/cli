@@ -63,6 +63,8 @@ pub struct ConvertRequest3 {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detect_speaker_roles: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub infer_speaker_names: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub entity_redaction: Option<SpeechToTextConvertRequestEntityRedaction>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entity_redaction_mode: Option<String>,
@@ -222,6 +224,12 @@ impl ConvertRequest3 {
         }
     }
 
+    if let Some(ref value) = self.infer_speaker_names {
+        if let Ok(json_str) = serde_json::to_string(value) {
+            form = form.text("infer_speaker_names", json_str);
+        }
+    }
+
     if let Some(ref value) = self.entity_redaction {
         if let Ok(json_str) = serde_json::to_string(value) {
             form = form.text("entity_redaction", json_str);
@@ -277,6 +285,7 @@ pub struct ConvertRequest3Builder {
     no_verbatim: Option<bool>,
     use_speaker_library: Option<bool>,
     detect_speaker_roles: Option<bool>,
+    infer_speaker_names: Option<bool>,
     entity_redaction: Option<SpeechToTextConvertRequestEntityRedaction>,
     entity_redaction_mode: Option<String>,
     keyterms: Option<Vec<String>>,
@@ -415,6 +424,11 @@ impl ConvertRequest3Builder {
         self
     }
 
+    pub fn infer_speaker_names(mut self, value: bool) -> Self {
+        self.infer_speaker_names = Some(value);
+        self
+    }
+
     pub fn entity_redaction(mut self, value: SpeechToTextConvertRequestEntityRedaction) -> Self {
         self.entity_redaction = Some(value);
         self
@@ -471,6 +485,7 @@ impl ConvertRequest3Builder {
             no_verbatim: self.no_verbatim,
             use_speaker_library: self.use_speaker_library,
             detect_speaker_roles: self.detect_speaker_roles,
+            infer_speaker_names: self.infer_speaker_names,
             entity_redaction: self.entity_redaction,
             entity_redaction_mode: self.entity_redaction_mode,
             keyterms: self.keyterms,

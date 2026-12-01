@@ -261,6 +261,12 @@ pub fn client(ctx: &AppContext) -> elevenlabs_sdk::api::ApiClient {
                 http_client: http_client.clone(),
                 drafts: elevenlabs_sdk::api::resources::agents::procedures::DraftsClient2 { http_client: http_client.clone() },
             },
+            user_memory: elevenlabs_sdk::api::resources::agents::UserMemoryClient {
+                http_client: http_client.clone(),
+                facts: elevenlabs_sdk::api::resources::agents::user_memory::FactsClient { http_client: http_client.clone() },
+                entities: elevenlabs_sdk::api::resources::agents::user_memory::EntitiesClient { http_client: http_client.clone() },
+            },
+            agents_users: elevenlabs_sdk::api::resources::agents::AgentsUsersClient { http_client: http_client.clone() },
             realtime: elevenlabs_sdk::api::resources::agents::RealtimeClient { http_client: http_client.clone() },
             agents: elevenlabs_sdk::api::resources::agents::AgentsClient2 {
                 http_client: http_client.clone(),
@@ -279,6 +285,13 @@ pub fn client(ctx: &AppContext) -> elevenlabs_sdk::api::ApiClient {
         environment_variables: elevenlabs_sdk::api::EnvironmentVariablesClient { http_client: http_client.clone() },
         environments: elevenlabs_sdk::api::EnvironmentsClient { http_client: http_client.clone() },
         assets: elevenlabs_sdk::api::AssetsClient { http_client: http_client.clone() },
+        customer_support: elevenlabs_sdk::api::CustomerSupportClient {
+            http_client: http_client.clone(),
+            requesters: elevenlabs_sdk::api::resources::customer_support::RequestersClient { http_client: http_client.clone() },
+            tags: elevenlabs_sdk::api::resources::customer_support::TagsClient2 { http_client: http_client.clone() },
+            sla_policies: elevenlabs_sdk::api::resources::customer_support::SlaPoliciesClient { http_client: http_client.clone() },
+            tickets: elevenlabs_sdk::api::resources::customer_support::TicketsClient { http_client: http_client.clone() },
+        },
         flows: elevenlabs_sdk::api::FlowsClient {
             http_client: http_client.clone(),
             video: elevenlabs_sdk::api::resources::flows::VideoClient { http_client: http_client.clone() },
@@ -314,6 +327,7 @@ pub fn client(ctx: &AppContext) -> elevenlabs_sdk::api::ApiClient {
                 procedures: elevenlabs_sdk::api::resources::reception::receptionists::ProceduresClient2 { http_client: http_client.clone() },
                 transfer_rules: elevenlabs_sdk::api::resources::reception::receptionists::TransferRulesClient { http_client: http_client.clone() },
             },
+            pronunciation_rules: elevenlabs_sdk::api::resources::reception::PronunciationRulesClient { http_client: http_client.clone() },
             phone_numbers: elevenlabs_sdk::api::resources::reception::PhoneNumbersClient2 { http_client: http_client.clone() },
             holidays: elevenlabs_sdk::api::resources::reception::HolidaysClient { http_client: http_client.clone() },
             locations: elevenlabs_sdk::api::resources::reception::LocationsClient { http_client: http_client.clone() },

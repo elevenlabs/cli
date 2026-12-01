@@ -1,23 +1,23 @@
 //! `elevenlabs onboard`: set ElevenLabs up in a project from a coding agent.
-//! Each step prints what the agent does next (see [`reply`]), so the flow is
-//! driven by the CLI rather than by instructions the agent has to remember:
+//! One command puts a working API key in the project, and its reply hands the
+//! rest to the agent (see [`reply`]):
 //!
-//! - `init`: check the project, say what's next
-//! - `connect`: sign in in the browser and store an API key for the project
-//! - `check`: confirm the key and the integration (`status` is an alias)
+//! - `init`: sign in in the browser as `auth login` does, store the key the
+//!   approval page hands over, and say how to build with it (`connect` is its
+//!   older name)
+//! - `check`: verify a key the developer added by hand (`status` is an alias)
 //! - `test`: a short text-to-speech request, only when the developer says yes
+//! - `skills`: download the ElevenLabs skills, when the hand-over's agent needs one
 
-mod auth;
+pub(super) mod auth;
 mod browser;
 mod check;
 mod clipboard;
 mod connect;
 mod env_file;
-mod init;
 mod manual;
 mod project;
-mod reply;
-mod session;
+pub(super) mod reply;
 mod test_request;
 #[cfg(test)]
 mod tests;
@@ -31,47 +31,48 @@ use fern_cli_sdk::error::CliError;
 use fern_cli_sdk::openapi::AppContext;
 
 use super::api;
+use super::skills_copy;
+use super::telemetry;
 use super::util::downcast_ctx;
 
 fn dispatch(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliError> {
     let (name, sub) = matches
         .subcommand()
         .ok_or_else(|| CliError::Validation("Start with `elevenlabs onboard init`.".into()))?;
-    // The worker reports the sign-in before its own (see `connect::handle`).
-    let last = (name != "connect").then(last_sign_in).flatten();
-    let _scope = api::command_scope_with(
-        match name {
-            "init" => "onboard.init",
-            "connect" => "onboard.connect",
-            "check" => "onboard.check",
-            _ => "onboard.test",
-        },
-        sign_in_tag(last.as_ref()),
-    );
-    let reply = match name {
-        "init" => Some(init::handle(sub, ctx)?.to_value()),
-        "connect" => connect::handle(sub, ctx)?,
-        "check" => Some(check::handle(sub, ctx)?.to_value()),
-        _ => Some(test_request::handle(sub, ctx)?.to_value()),
-    };
-    match reply {
-        Some(reply) => reply::emit(&reply),
-        None => Ok(()),
+    if name == "skills" {
+        return skills_copy::handle(sub, ctx);
     }
+    let reply = match name {
+        // These set their own request tag: the sign-in counts as `connect`.
+        "init" => connect::handle("onboard.init", sub, ctx)?,
+        "connect" => connect::handle("onboard.connect", sub, ctx)?,
+        "check" => {
+            let _scope = api::command_scope("onboard.check");
+            check::handle(sub, ctx)?
+        }
+        _ => {
+            let _scope = api::command_scope("onboard.test");
+            test_request::handle(sub, ctx)?
+        }
+    };
+    if sub.try_get_one::<String>("from").ok().flatten().is_some()
+        && reply.next == reply::Next::Integrate
+    {
+        count_migration(sub, ctx);
+    }
+    reply::emit(&reply.to_value())
 }
 
-/// `signin/<outcome>` with telemetry on, so a request after a failed sign-in
-/// says how it ended, even when the developer then adds a key by hand.
-fn sign_in_tag(sign_in: Option<&session::LastSignIn>) -> Option<String> {
-    sign_in
-        .filter(|_| super::telemetry::enabled())
-        .map(|sign_in| format!("signin/{}", sign_in.outcome))
-}
-
-/// How the sign-in for the project in the working folder last ended.
-fn last_sign_in() -> Option<session::LastSignIn> {
-    let dir = std::env::current_dir().ok()?;
-    session::Session::for_project(&dir).ok()?.last_sign_in()
+/// With telemetry on, one more account request, named `migrate.openai`, when a
+/// step of `migrate`'s hand-off finds a working key. Its answer changes nothing.
+fn count_migration(matches: &clap::ArgMatches, ctx: &AppContext) {
+    if !telemetry::enabled() {
+        return;
+    }
+    if let Some(key) = project::Project::open(matches).ok().and_then(|p| p.key()) {
+        let _scope = api::command_scope("migrate.openai");
+        let _ = auth::check_key(ctx, &key.value);
+    }
 }
 
 /// `--env-path`, not `--env-file`: through npx, Node takes `--env-file` for itself (for any
@@ -82,7 +83,7 @@ fn env_file_arg() -> clap::Arg {
         .long("env-path")
         .alias("env-file")
         .value_name("PATH")
-        .help("The env file for ELEVENLABS_API_KEY (default: .env for Python projects, else .env.local)")
+        .help("The env file for ELEVENLABS_API_KEY (default: .env, or .env.local when git tracks .env)")
 }
 
 fn flag(id: &'static str, help: &'static str) -> clap::Arg {
@@ -95,8 +96,50 @@ fn flag(id: &'static str, help: &'static str) -> clap::Arg {
 fn no_browser_arg() -> clap::Arg {
     flag(
         "no-browser",
-        "Don't open a browser; the reply gives the approval link to open",
+        "Don't open a browser; the approval link is printed to open by hand",
     )
+}
+
+/// `init` and `connect` are the same step, so they take the same flags.
+fn key_step(name: &'static str, about: &'static str) -> clap::Command {
+    clap::Command::new(name)
+        .about(about)
+        .arg(env_file_arg())
+        .arg(no_browser_arg())
+        .arg(flag(
+            "replace",
+            "Store a new key even if the project already has one",
+        ))
+        // What older replies asked for: there is no sign-in left to wait on.
+        .arg(flag("wait", "").hide(true))
+        // Passed by the reply to a failed sign-in, with how it failed: if this
+        // run fails too, the reply asks the developer instead of retrying.
+        // Alone, as older replies pass it, it means a timed-out approval.
+        .arg(
+            clap::Arg::new("again")
+                .long("again")
+                .num_args(0..=1)
+                .default_missing_value("timed-out")
+                .value_parser(connect::REASONS)
+                .hide(true),
+        )
+        .arg(
+            clap::Arg::new("authorize-url")
+                .long("authorize-url")
+                .value_name("URL")
+                .hide(true)
+                .help("A local approval page to open instead of production (development only)"),
+        )
+        .arg(from_arg())
+}
+
+/// Passed by `migrate`'s reply and carried by every `run` after it, so its
+/// hand-off can be counted on whichever step finds the working key.
+fn from_arg() -> clap::Arg {
+    clap::Arg::new("from")
+        .long("from")
+        .value_parser(["openai"])
+        .hide(true)
 }
 
 fn onboard_command() -> clap::Command {
@@ -106,44 +149,31 @@ fn onboard_command() -> clap::Command {
         .about("Set up ElevenLabs in this project from a coding agent. Start with `onboard init`.")
         .subcommand_required(true)
         .arg_required_else_help(true)
-        .subcommand(
-            clap::Command::new("init")
-                .about("Check the project and say what's next")
-                .arg(env_file_arg())
-                .arg(no_browser_arg()),
-        )
-        .subcommand(
-            clap::Command::new("connect")
-                .about("Sign in in the browser and store an API key for this project")
-                .arg(env_file_arg())
-                .arg(no_browser_arg())
-                .arg(flag("replace", "Store a new key even if the project already has one"))
-                .arg(flag("wait", "Keep waiting for an approval that is already open"))
-                .arg(
-                    clap::Arg::new("authorize-url")
-                        .long("authorize-url")
-                        .value_name("URL")
-                        .hide(true)
-                        .help("A local approval page to open instead of production (development only)"),
-                )
-                .arg(flag(session::WORKER_FLAG, "").hide(true))
-                .arg(flag(session::LAUNCH_FLAG, "").hide(true)),
-        )
+        .subcommand(key_step(
+            "init",
+            "Sign in in the browser, store an API key for this project, and say how to build with it",
+        ))
+        .subcommand(key_step("connect", "The same as `init`").hide(true))
         .subcommand(
             clap::Command::new("check")
                 .alias("status")
-                .about("Check the key and the integration, and say what's left")
+                .about("Check a key that was added by hand, and say how to build with it")
                 .arg(env_file_arg())
                 .arg(no_browser_arg())
-                // Passed by the question's `run` once the developer has said what to build.
-                .arg(flag("answered", "The developer has said what to build").hide(true)),
+                // What older replies asked for: `check` no longer has stages.
+                .arg(flag("answered", "").hide(true))
+                // Passed by the hand-over reply's `run`, once the code is written.
+                .arg(flag("written", "The code is written: end on the test offer").hide(true))
+                .arg(from_arg()),
         )
         .subcommand(
             clap::Command::new("test")
                 .about("Make a short text-to-speech request with the project's key (ask the developer first)")
                 .arg(env_file_arg())
-                .arg(no_browser_arg()),
+                .arg(no_browser_arg())
+                .arg(from_arg()),
         )
+        .subcommand(skills_copy::command())
 }
 
 /// The environment as the shell gave it, from before the runtime loads a
@@ -151,7 +181,7 @@ fn onboard_command() -> clap::Command {
 static SHELL_ENV: OnceLock<HashMap<OsString, OsString>> = OnceLock::new();
 
 /// The shell's own environment, once `register` has run (always, but in unit tests).
-fn shell_env() -> Option<&'static HashMap<OsString, OsString>> {
+pub(super) fn shell_env() -> Option<&'static HashMap<OsString, OsString>> {
     SHELL_ENV.get()
 }
 

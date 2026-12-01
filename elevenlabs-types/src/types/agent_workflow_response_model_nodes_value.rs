@@ -59,6 +59,30 @@ pub enum AgentWorkflowResponseModelNodesValue {
             provider_configs: Vec<WorkflowPhoneNumberNodeModelOutputProviderConfigsItem>,
         },
 
+        #[serde(rename = "say")]
+        #[non_exhaustive]
+        Say {
+            #[serde(default)]
+            position: PositionOutput,
+            #[serde(default)]
+            edge_order: Vec<String>,
+            #[serde(default)]
+            conversation_config: ConversationalConfigApiModelWorkflowOverrideOutput,
+            #[serde(default)]
+            additional_prompt: String,
+            #[serde(default)]
+            additional_knowledge_base: Vec<KnowledgeBaseLocator>,
+            #[serde(default)]
+            additional_tool_ids: Vec<String>,
+            #[serde(default)]
+            label: String,
+            message: WorkflowSayNodeModelOutputMessage,
+            #[serde(default)]
+            wait_for_speech_completion: bool,
+            #[serde(default)]
+            wait_for_user_response: bool,
+        },
+
         #[serde(rename = "standalone_agent")]
         #[non_exhaustive]
         StandaloneAgent {
@@ -115,30 +139,6 @@ pub enum AgentWorkflowResponseModelNodesValue {
             tools: Vec<WorkflowToolLocator>,
         },
 
-        #[serde(rename = "say")]
-        #[non_exhaustive]
-        Say {
-            #[serde(default)]
-            position: PositionOutput,
-            #[serde(default)]
-            edge_order: Vec<String>,
-            #[serde(default)]
-            conversation_config: ConversationalConfigApiModelWorkflowOverrideOutput,
-            #[serde(default)]
-            additional_prompt: String,
-            #[serde(default)]
-            additional_knowledge_base: Vec<KnowledgeBaseLocator>,
-            #[serde(default)]
-            additional_tool_ids: Vec<String>,
-            #[serde(default)]
-            label: String,
-            message: WorkflowSayNodeModelOutputMessage,
-            #[serde(default)]
-            wait_for_speech_completion: bool,
-            #[serde(default)]
-            wait_for_user_response: bool,
-        },
-
         #[serde(rename = "update_state")]
         #[non_exhaustive]
         UpdateState {
@@ -172,6 +172,10 @@ impl AgentWorkflowResponseModelNodesValue {
         Self::PhoneNumber { custom_sip_headers, transfer_destination, transfer_type, sip_refer_play_dialtone, uui: None, post_dial_digits: None, position, edge_order, provider_configs }
     }
 
+    pub fn say(position: PositionOutput, edge_order: Vec<String>, conversation_config: ConversationalConfigApiModelWorkflowOverrideOutput, additional_prompt: String, additional_knowledge_base: Vec<KnowledgeBaseLocator>, additional_tool_ids: Vec<String>, label: String, message: WorkflowSayNodeModelOutputMessage, wait_for_speech_completion: bool, wait_for_user_response: bool) -> Self {
+        Self::Say { position, edge_order, conversation_config, additional_prompt, additional_knowledge_base, additional_tool_ids, label, message, wait_for_speech_completion, wait_for_user_response }
+    }
+
     pub fn standalone_agent(position: PositionOutput, edge_order: Vec<String>, delay_ms: i64, enable_transferred_agent_first_message: bool, preserve_client_tts_overrides: bool, preserve_voice_settings: bool) -> Self {
         Self::StandaloneAgent { position, edge_order, agent_id: None, branch_id: None, node_id: None, delay_ms, transfer_message: None, enable_transferred_agent_first_message, preserve_client_tts_overrides, preserve_voice_settings }
     }
@@ -186,10 +190,6 @@ impl AgentWorkflowResponseModelNodesValue {
 
     pub fn tool(position: PositionOutput, edge_order: Vec<String>, tools: Vec<WorkflowToolLocator>) -> Self {
         Self::Tool { position, edge_order, tools }
-    }
-
-    pub fn say(position: PositionOutput, edge_order: Vec<String>, conversation_config: ConversationalConfigApiModelWorkflowOverrideOutput, additional_prompt: String, additional_knowledge_base: Vec<KnowledgeBaseLocator>, additional_tool_ids: Vec<String>, label: String, message: WorkflowSayNodeModelOutputMessage, wait_for_speech_completion: bool, wait_for_user_response: bool) -> Self {
-        Self::Say { position, edge_order, conversation_config, additional_prompt, additional_knowledge_base, additional_tool_ids, label, message, wait_for_speech_completion, wait_for_user_response }
     }
 
     pub fn update_state(position: PositionOutput, edge_order: Vec<String>, label: String, updates: Vec<WorkflowStateUpdateOutput>) -> Self {
