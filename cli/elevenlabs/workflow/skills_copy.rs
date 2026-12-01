@@ -100,13 +100,13 @@ pub(super) fn fetch(ctx: &AppContext, dir: &Path) -> Result<Vec<String>, String>
     Ok(skills_in(&files))
 }
 
-/// `name`'s guide in a copy `fetch` made.
-pub(super) fn guide(dir: &Path, name: &str) -> Result<PathBuf, String> {
-    let guide = dir.join(name).join("SKILL.md");
+/// The guide at `parts` (its folders, then its file) in a copy `fetch` made.
+pub(super) fn guide(dir: &Path, parts: &[&str]) -> Result<PathBuf, String> {
+    let guide = parts.iter().fold(dir.to_path_buf(), |path, part| path.join(part));
     if guide.is_file() {
         Ok(guide)
     } else {
-        Err(format!("the ElevenLabs skills have no `{name}` skill yet"))
+        Err(format!("the ElevenLabs skills have no `{}` yet", parts.join("/")))
     }
 }
 

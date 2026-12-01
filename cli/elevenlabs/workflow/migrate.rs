@@ -1,6 +1,6 @@
 //! `elevenlabs migrate openai`: move a project's OpenAI speech code to
-//! ElevenLabs, from a coding agent. The know-how is the `migrate-from-openai`
-//! skill; this command only hands it over, so no one installs skills first.
+//! ElevenLabs, from a coding agent. The know-how is the OpenAI guide of the
+//! `migration` skill; this command only hands it over, so no one installs skills first.
 //! It doesn't sign in, touch a key or read the project: the skill ends by
 //! offering `onboard init`, which does the first two.
 
@@ -12,7 +12,8 @@ use super::onboard::reply::{self, Next, Reply};
 use super::skills_copy;
 use super::util::downcast_ctx;
 
-const SKILL: &str = "migrate-from-openai";
+/// The `migration` skill holds one guide for each provider; this is OpenAI's.
+const GUIDE: [&str; 3] = ["migration", "openai", "guide.md"];
 
 /// The reply for `migrate openai`: the skill to follow, in a copy of the
 /// skills outside the project, or what to tell the developer when it couldn't
@@ -20,7 +21,7 @@ const SKILL: &str = "migrate-from-openai";
 /// download stops here.
 fn openai(ctx: &AppContext) -> Result<Reply, CliError> {
     let dir = skills_copy::new_dir()?;
-    let guide = skills_copy::fetch(ctx, &dir).and_then(|_| skills_copy::guide(&dir, SKILL));
+    let guide = skills_copy::fetch(ctx, &dir).and_then(|_| skills_copy::guide(&dir, &GUIDE));
     Ok(match guide {
         Ok(guide) => Reply::new(
             Next::FollowGuide,

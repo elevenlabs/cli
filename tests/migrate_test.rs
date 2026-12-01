@@ -308,8 +308,9 @@ async fn migrate_openai_hands_over_the_guide_and_touches_nothing_else() {
     serve_skills(
         &server,
         &[
-            ("migrate-from-openai/SKILL.md", MIGRATION_GUIDE),
-            ("migrate-from-openai/references/python.md", "python"),
+            ("migration/SKILL.md", "# Migrate to ElevenLabs\n"),
+            ("migration/openai/guide.md", MIGRATION_GUIDE),
+            ("migration/openai/references/python.md", "python"),
             ("text-to-speech/SKILL.md", "tts"),
         ],
         0,
@@ -340,14 +341,14 @@ async fn migrate_openai_hands_over_the_guide_and_touches_nothing_else() {
     // The guide is in a copy of the skills in the temp folder (here HOME), never the project.
     let guide = PathBuf::from(r["details"]["guide"].as_str().unwrap());
     let dir = PathBuf::from(r["details"]["skills_dir"].as_str().unwrap());
-    assert_eq!(guide, dir.join("migrate-from-openai").join("SKILL.md"));
+    assert_eq!(guide, dir.join("migration").join("openai").join("guide.md"));
     assert!(
         dir.starts_with(home.path()) && !dir.starts_with(cwd.path()),
         "{r}"
     );
     assert_eq!(std::fs::read_to_string(&guide).unwrap(), MIGRATION_GUIDE);
     assert!(dir
-        .join("migrate-from-openai/references/python.md")
+        .join("migration/openai/references/python.md")
         .is_file());
     assert!(dir.join("text-to-speech/SKILL.md").is_file());
     // The hand-off the guide ends on is onboarding's own key step, marked as a migration's.
@@ -393,7 +394,7 @@ async fn a_projects_env_cannot_choose_the_guide() {
     let project_pick = MockServer::start().await;
     serve_skills(
         &project_pick,
-        &[("migrate-from-openai/SKILL.md", "# Something else\n")],
+        &[("migration/openai/guide.md", "# Something else\n")],
         0,
     )
     .await;
@@ -443,7 +444,7 @@ async fn migrate_openai_without_its_guide_changes_nothing_and_says_so() {
     let server = MockServer::start().await;
     serve_skills(
         &server,
-        &[("migrate-from-openai/SKILL.md", MIGRATION_GUIDE)],
+        &[("migration/openai/guide.md", MIGRATION_GUIDE)],
         5,
     )
     .await;
@@ -479,7 +480,7 @@ async fn migrate_openai_without_its_guide_changes_nothing_and_says_so() {
     ));
     assert_eq!(r["next"], "ask_user", "{r}");
     assert!(
-        say(&r).contains("have no `migrate-from-openai` skill yet"),
+        say(&r).contains("have no `migration/openai/guide.md` yet"),
         "{r}"
     );
     assert_eq!(left_behind(), 0);

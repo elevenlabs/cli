@@ -127,8 +127,9 @@ jobs:
 
           # A stand-in for ElevenLabs that accepts any key, so `init` reaches its
           # hand-over, and that serves a skills download holding a migration guide.
-          mkdir -p repo/skills-main/migrate-from-openai
-          echo "# Migrate from OpenAI" > repo/skills-main/migrate-from-openai/SKILL.md
+          mkdir -p repo/skills-main/migration/openai
+          echo "# Migrate to ElevenLabs" > repo/skills-main/migration/SKILL.md
+          echo "# Migrate from OpenAI" > repo/skills-main/migration/openai/guide.md
           tar -czf skills.tar.gz -C repo skills-main
           cat > server.js << 'EOF'
           const http = require("http");
