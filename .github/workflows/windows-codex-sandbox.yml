@@ -38,7 +38,7 @@ jobs:
 
       - name: Install Codex, and put both CLIs in npm's cache
         run: |
-          set -uo pipefail
+          set +e -uo pipefail
           npm install -g "@openai/codex@$CODEX_VERSION"
           codex --version
           # A sandboxed npx can't download, so it only runs what is cached.
@@ -51,7 +51,7 @@ jobs:
 
       - name: What the sandbox allows
         run: |
-          set -uo pipefail
+          set +e -uo pipefail
           proj=$(mktemp -d)
           cd "$proj"
           npm init -y > /dev/null
@@ -61,7 +61,7 @@ jobs:
           echo "## What Codex's Windows sandbox allows" >> "$GITHUB_STEP_SUMMARY"
 
           echo "::group::Variables the sandbox sets"
-          sb cmd /c set > "$RUNNER_TEMP/sandbox-env.txt" 2> "$RUNNER_TEMP/sandbox-env.err"
+          sb cmd //c set > "$RUNNER_TEMP/sandbox-env.txt" 2> "$RUNNER_TEMP/sandbox-env.err"
           echo "exit $?"; cat "$RUNNER_TEMP/sandbox-env.err" | head -20
           vars=$(grep -iE '^((HTTPS?|ALL|NO)_PROXY|NPM_CONFIG_OFFLINE|SBX_[A-Z_]*|CODEX_[A-Z_]*)=' "$RUNNER_TEMP/sandbox-env.txt" | sed -E 's#(CODEX_[A-Z_]*(HOME|ROOT|PATH)[A-Z_]*)=.*#\1=<path>#' | tr '\r\n' '  ')
           echo "$vars"
@@ -69,10 +69,10 @@ jobs:
           note "Variables set inside the sandbox: \`${vars:-none of the ones looked for}\`"
 
           echo "::group::Writing files"
-          sb cmd /c "echo x> inside-project.txt" > /dev/null 2>&1
+          sb cmd //c "echo x> inside-project.txt" > /dev/null 2>&1
           [[ -f inside-project.txt ]] && w1="allowed" || w1="refused"
           home_probe="$USERPROFILE\\codex-sandbox-probe.txt"
-          sb cmd /c "echo x> \"$home_probe\"" > /dev/null 2>&1
+          sb cmd //c "echo x> \"$home_probe\"" > /dev/null 2>&1
           [[ -f "$(cygpath -u "$home_probe")" ]] && w2="allowed" || w2="refused"
           rm -f inside-project.txt "$(cygpath -u "$home_probe")"
           echo "in the project: $w1; in the home folder: $w2"
@@ -100,7 +100,7 @@ jobs:
 
       - name: The sign-in, inside the sandbox (published CLI)
         run: |
-          set -uo pipefail
+          set +e -uo pipefail
           cd "$PROJ"
           sb() { codex sandbox -P :workspace -C "$(cygpath -w "$PROJ")" -- "$@"; }
           note() { echo "- $1" | tee -a "$GITHUB_STEP_SUMMARY"; }
@@ -150,7 +150,7 @@ jobs:
 
       - name: The old sign-in, inside the sandbox (CLI before the one-command flow)
         run: |
-          set -uo pipefail
+          set +e -uo pipefail
           cd "$PROJ"
           sb() { codex sandbox -P :workspace -C "$(cygpath -w "$PROJ")" -- "$@"; }
           note() { echo "- $1" | tee -a "$GITHUB_STEP_SUMMARY"; }
