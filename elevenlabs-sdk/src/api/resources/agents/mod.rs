@@ -64,6 +64,10 @@ pub mod outbound_campaigns;
 pub use outbound_campaigns::OutboundCampaignsClient;
 pub mod procedures;
 pub use procedures::ProceduresClient;
+pub mod user_memory;
+pub use user_memory::UserMemoryClient;
+pub mod agents_users;
+pub use agents_users::AgentsUsersClient;
 pub mod realtime;
 pub use realtime::RealtimeClient;
 pub mod agents;
@@ -105,6 +109,8 @@ pub struct AgentsClient {
     pub merge_proposals: MergeProposalsClient,
     pub outbound_campaigns: OutboundCampaignsClient,
     pub procedures: ProceduresClient,
+    pub user_memory: UserMemoryClient,
+    pub agents_users: AgentsUsersClient,
     pub realtime: RealtimeClient,
     pub agents: AgentsClient2,
     pub analytics: AnalyticsClient,
@@ -146,6 +152,8 @@ impl AgentsClient {
             merge_proposals: MergeProposalsClient::new(config.clone())?,
             outbound_campaigns: OutboundCampaignsClient::new(config.clone())?,
             procedures: ProceduresClient::new(config.clone())?,
+            user_memory: UserMemoryClient::new(config.clone())?,
+            agents_users: AgentsUsersClient::new(config.clone())?,
             realtime: RealtimeClient::new(config.clone())?,
             agents: AgentsClient2::new(config.clone())?,
             analytics: AnalyticsClient::new(config.clone())?,

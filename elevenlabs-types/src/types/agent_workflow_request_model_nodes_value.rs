@@ -62,6 +62,30 @@ pub enum AgentWorkflowRequestModelNodesValue {
             provider_configs: Option<Vec<WorkflowPhoneNumberNodeModelInputProviderConfigsItem>>,
         },
 
+        #[serde(rename = "say")]
+        #[non_exhaustive]
+        Say {
+            #[serde(skip_serializing_if = "Option::is_none")]
+            position: Option<PositionInput>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            edge_order: Option<Vec<String>>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            additional_prompt: Option<String>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            additional_tool_ids: Option<Vec<String>>,
+            #[serde(default)]
+            label: String,
+            message: WorkflowSayNodeModelInputMessage,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            wait_for_speech_completion: Option<bool>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            wait_for_user_response: Option<bool>,
+        },
+
         #[serde(rename = "standalone_agent")]
         #[non_exhaustive]
         StandaloneAgent {
@@ -118,30 +142,6 @@ pub enum AgentWorkflowRequestModelNodesValue {
             tools: Option<Vec<WorkflowToolLocator>>,
         },
 
-        #[serde(rename = "say")]
-        #[non_exhaustive]
-        Say {
-            #[serde(skip_serializing_if = "Option::is_none")]
-            position: Option<PositionInput>,
-            #[serde(skip_serializing_if = "Option::is_none")]
-            edge_order: Option<Vec<String>>,
-            #[serde(skip_serializing_if = "Option::is_none")]
-            conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>,
-            #[serde(skip_serializing_if = "Option::is_none")]
-            additional_prompt: Option<String>,
-            #[serde(skip_serializing_if = "Option::is_none")]
-            additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>,
-            #[serde(skip_serializing_if = "Option::is_none")]
-            additional_tool_ids: Option<Vec<String>>,
-            #[serde(default)]
-            label: String,
-            message: WorkflowSayNodeModelInputMessage,
-            #[serde(skip_serializing_if = "Option::is_none")]
-            wait_for_speech_completion: Option<bool>,
-            #[serde(skip_serializing_if = "Option::is_none")]
-            wait_for_user_response: Option<bool>,
-        },
-
         #[serde(rename = "update_state")]
         #[non_exhaustive]
         UpdateState {
@@ -175,6 +175,10 @@ impl AgentWorkflowRequestModelNodesValue {
         Self::PhoneNumber { custom_sip_headers: None, transfer_destination, transfer_type: None, sip_refer_play_dialtone: None, uui: None, post_dial_digits: None, position: None, edge_order: None, provider_configs: None }
     }
 
+    pub fn say(label: String, message: WorkflowSayNodeModelInputMessage) -> Self {
+        Self::Say { position: None, edge_order: None, conversation_config: None, additional_prompt: None, additional_knowledge_base: None, additional_tool_ids: None, label, message, wait_for_speech_completion: None, wait_for_user_response: None }
+    }
+
     pub fn standalone_agent() -> Self {
         Self::StandaloneAgent { position: None, edge_order: None, agent_id: None, branch_id: None, node_id: None, delay_ms: None, transfer_message: None, enable_transferred_agent_first_message: None, preserve_client_tts_overrides: None, preserve_voice_settings: None }
     }
@@ -189,10 +193,6 @@ impl AgentWorkflowRequestModelNodesValue {
 
     pub fn tool() -> Self {
         Self::Tool { position: None, edge_order: None, tools: None }
-    }
-
-    pub fn say(label: String, message: WorkflowSayNodeModelInputMessage) -> Self {
-        Self::Say { position: None, edge_order: None, conversation_config: None, additional_prompt: None, additional_knowledge_base: None, additional_tool_ids: None, label, message, wait_for_speech_completion: None, wait_for_user_response: None }
     }
 
     pub fn update_state(label: String, updates: Vec<WorkflowStateUpdateInput>) -> Self {
@@ -275,6 +275,38 @@ impl AgentWorkflowRequestModelNodesValue {
         Self::PhoneNumber { custom_sip_headers, transfer_destination, transfer_type, sip_refer_play_dialtone, uui, post_dial_digits, position, edge_order, provider_configs: Some(provider_configs) }
     }
 
+    pub fn say_with_position(position: PositionInput, edge_order: Option<Vec<String>>, conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>, additional_prompt: Option<String>, additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>, additional_tool_ids: Option<Vec<String>>, label: String, message: WorkflowSayNodeModelInputMessage, wait_for_speech_completion: Option<bool>, wait_for_user_response: Option<bool>) -> Self {
+        Self::Say { position: Some(position), edge_order, conversation_config, additional_prompt, additional_knowledge_base, additional_tool_ids, label, message, wait_for_speech_completion, wait_for_user_response }
+    }
+
+    pub fn say_with_edge_order(position: Option<PositionInput>, edge_order: Vec<String>, conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>, additional_prompt: Option<String>, additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>, additional_tool_ids: Option<Vec<String>>, label: String, message: WorkflowSayNodeModelInputMessage, wait_for_speech_completion: Option<bool>, wait_for_user_response: Option<bool>) -> Self {
+        Self::Say { position, edge_order: Some(edge_order), conversation_config, additional_prompt, additional_knowledge_base, additional_tool_ids, label, message, wait_for_speech_completion, wait_for_user_response }
+    }
+
+    pub fn say_with_conversation_config(position: Option<PositionInput>, edge_order: Option<Vec<String>>, conversation_config: ConversationalConfigApiModelWorkflowOverrideInput, additional_prompt: Option<String>, additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>, additional_tool_ids: Option<Vec<String>>, label: String, message: WorkflowSayNodeModelInputMessage, wait_for_speech_completion: Option<bool>, wait_for_user_response: Option<bool>) -> Self {
+        Self::Say { position, edge_order, conversation_config: Some(conversation_config), additional_prompt, additional_knowledge_base, additional_tool_ids, label, message, wait_for_speech_completion, wait_for_user_response }
+    }
+
+    pub fn say_with_additional_prompt(position: Option<PositionInput>, edge_order: Option<Vec<String>>, conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>, additional_prompt: String, additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>, additional_tool_ids: Option<Vec<String>>, label: String, message: WorkflowSayNodeModelInputMessage, wait_for_speech_completion: Option<bool>, wait_for_user_response: Option<bool>) -> Self {
+        Self::Say { position, edge_order, conversation_config, additional_prompt: Some(additional_prompt), additional_knowledge_base, additional_tool_ids, label, message, wait_for_speech_completion, wait_for_user_response }
+    }
+
+    pub fn say_with_additional_knowledge_base(position: Option<PositionInput>, edge_order: Option<Vec<String>>, conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>, additional_prompt: Option<String>, additional_knowledge_base: Vec<KnowledgeBaseLocator>, additional_tool_ids: Option<Vec<String>>, label: String, message: WorkflowSayNodeModelInputMessage, wait_for_speech_completion: Option<bool>, wait_for_user_response: Option<bool>) -> Self {
+        Self::Say { position, edge_order, conversation_config, additional_prompt, additional_knowledge_base: Some(additional_knowledge_base), additional_tool_ids, label, message, wait_for_speech_completion, wait_for_user_response }
+    }
+
+    pub fn say_with_additional_tool_ids(position: Option<PositionInput>, edge_order: Option<Vec<String>>, conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>, additional_prompt: Option<String>, additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>, additional_tool_ids: Vec<String>, label: String, message: WorkflowSayNodeModelInputMessage, wait_for_speech_completion: Option<bool>, wait_for_user_response: Option<bool>) -> Self {
+        Self::Say { position, edge_order, conversation_config, additional_prompt, additional_knowledge_base, additional_tool_ids: Some(additional_tool_ids), label, message, wait_for_speech_completion, wait_for_user_response }
+    }
+
+    pub fn say_with_wait_for_speech_completion(position: Option<PositionInput>, edge_order: Option<Vec<String>>, conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>, additional_prompt: Option<String>, additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>, additional_tool_ids: Option<Vec<String>>, label: String, message: WorkflowSayNodeModelInputMessage, wait_for_speech_completion: bool, wait_for_user_response: Option<bool>) -> Self {
+        Self::Say { position, edge_order, conversation_config, additional_prompt, additional_knowledge_base, additional_tool_ids, label, message, wait_for_speech_completion: Some(wait_for_speech_completion), wait_for_user_response }
+    }
+
+    pub fn say_with_wait_for_user_response(position: Option<PositionInput>, edge_order: Option<Vec<String>>, conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>, additional_prompt: Option<String>, additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>, additional_tool_ids: Option<Vec<String>>, label: String, message: WorkflowSayNodeModelInputMessage, wait_for_speech_completion: Option<bool>, wait_for_user_response: bool) -> Self {
+        Self::Say { position, edge_order, conversation_config, additional_prompt, additional_knowledge_base, additional_tool_ids, label, message, wait_for_speech_completion, wait_for_user_response: Some(wait_for_user_response) }
+    }
+
     pub fn standalone_agent_with_position(position: PositionInput, edge_order: Option<Vec<String>>, agent_id: Option<String>, branch_id: Option<String>, node_id: Option<String>, delay_ms: Option<i64>, transfer_message: Option<String>, enable_transferred_agent_first_message: Option<bool>, preserve_client_tts_overrides: Option<bool>, preserve_voice_settings: Option<bool>) -> Self {
         Self::StandaloneAgent { position: Some(position), edge_order, agent_id, branch_id, node_id, delay_ms, transfer_message, enable_transferred_agent_first_message, preserve_client_tts_overrides, preserve_voice_settings }
     }
@@ -341,38 +373,6 @@ impl AgentWorkflowRequestModelNodesValue {
 
     pub fn tool_with_tools(position: Option<PositionInput>, edge_order: Option<Vec<String>>, tools: Vec<WorkflowToolLocator>) -> Self {
         Self::Tool { position, edge_order, tools: Some(tools) }
-    }
-
-    pub fn say_with_position(position: PositionInput, edge_order: Option<Vec<String>>, conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>, additional_prompt: Option<String>, additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>, additional_tool_ids: Option<Vec<String>>, label: String, message: WorkflowSayNodeModelInputMessage, wait_for_speech_completion: Option<bool>, wait_for_user_response: Option<bool>) -> Self {
-        Self::Say { position: Some(position), edge_order, conversation_config, additional_prompt, additional_knowledge_base, additional_tool_ids, label, message, wait_for_speech_completion, wait_for_user_response }
-    }
-
-    pub fn say_with_edge_order(position: Option<PositionInput>, edge_order: Vec<String>, conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>, additional_prompt: Option<String>, additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>, additional_tool_ids: Option<Vec<String>>, label: String, message: WorkflowSayNodeModelInputMessage, wait_for_speech_completion: Option<bool>, wait_for_user_response: Option<bool>) -> Self {
-        Self::Say { position, edge_order: Some(edge_order), conversation_config, additional_prompt, additional_knowledge_base, additional_tool_ids, label, message, wait_for_speech_completion, wait_for_user_response }
-    }
-
-    pub fn say_with_conversation_config(position: Option<PositionInput>, edge_order: Option<Vec<String>>, conversation_config: ConversationalConfigApiModelWorkflowOverrideInput, additional_prompt: Option<String>, additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>, additional_tool_ids: Option<Vec<String>>, label: String, message: WorkflowSayNodeModelInputMessage, wait_for_speech_completion: Option<bool>, wait_for_user_response: Option<bool>) -> Self {
-        Self::Say { position, edge_order, conversation_config: Some(conversation_config), additional_prompt, additional_knowledge_base, additional_tool_ids, label, message, wait_for_speech_completion, wait_for_user_response }
-    }
-
-    pub fn say_with_additional_prompt(position: Option<PositionInput>, edge_order: Option<Vec<String>>, conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>, additional_prompt: String, additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>, additional_tool_ids: Option<Vec<String>>, label: String, message: WorkflowSayNodeModelInputMessage, wait_for_speech_completion: Option<bool>, wait_for_user_response: Option<bool>) -> Self {
-        Self::Say { position, edge_order, conversation_config, additional_prompt: Some(additional_prompt), additional_knowledge_base, additional_tool_ids, label, message, wait_for_speech_completion, wait_for_user_response }
-    }
-
-    pub fn say_with_additional_knowledge_base(position: Option<PositionInput>, edge_order: Option<Vec<String>>, conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>, additional_prompt: Option<String>, additional_knowledge_base: Vec<KnowledgeBaseLocator>, additional_tool_ids: Option<Vec<String>>, label: String, message: WorkflowSayNodeModelInputMessage, wait_for_speech_completion: Option<bool>, wait_for_user_response: Option<bool>) -> Self {
-        Self::Say { position, edge_order, conversation_config, additional_prompt, additional_knowledge_base: Some(additional_knowledge_base), additional_tool_ids, label, message, wait_for_speech_completion, wait_for_user_response }
-    }
-
-    pub fn say_with_additional_tool_ids(position: Option<PositionInput>, edge_order: Option<Vec<String>>, conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>, additional_prompt: Option<String>, additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>, additional_tool_ids: Vec<String>, label: String, message: WorkflowSayNodeModelInputMessage, wait_for_speech_completion: Option<bool>, wait_for_user_response: Option<bool>) -> Self {
-        Self::Say { position, edge_order, conversation_config, additional_prompt, additional_knowledge_base, additional_tool_ids: Some(additional_tool_ids), label, message, wait_for_speech_completion, wait_for_user_response }
-    }
-
-    pub fn say_with_wait_for_speech_completion(position: Option<PositionInput>, edge_order: Option<Vec<String>>, conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>, additional_prompt: Option<String>, additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>, additional_tool_ids: Option<Vec<String>>, label: String, message: WorkflowSayNodeModelInputMessage, wait_for_speech_completion: bool, wait_for_user_response: Option<bool>) -> Self {
-        Self::Say { position, edge_order, conversation_config, additional_prompt, additional_knowledge_base, additional_tool_ids, label, message, wait_for_speech_completion: Some(wait_for_speech_completion), wait_for_user_response }
-    }
-
-    pub fn say_with_wait_for_user_response(position: Option<PositionInput>, edge_order: Option<Vec<String>>, conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>, additional_prompt: Option<String>, additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>, additional_tool_ids: Option<Vec<String>>, label: String, message: WorkflowSayNodeModelInputMessage, wait_for_speech_completion: Option<bool>, wait_for_user_response: bool) -> Self {
-        Self::Say { position, edge_order, conversation_config, additional_prompt, additional_knowledge_base, additional_tool_ids, label, message, wait_for_speech_completion, wait_for_user_response: Some(wait_for_user_response) }
     }
 
     pub fn update_state_with_position(position: PositionInput, edge_order: Option<Vec<String>>, label: String, updates: Vec<WorkflowStateUpdateInput>) -> Self {

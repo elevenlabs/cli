@@ -9,6 +9,8 @@ pub enum SipTransferOutputConfig {
         #[serde(rename = "sip_cold_conference_transfer")]
         #[non_exhaustive]
         SipColdConferenceTransfer {
+            #[serde(default)]
+            custom_sip_headers: Vec<SipColdConferenceTransferConfigOutputCustomSipHeadersItem>,
             transfer_destination: SipColdConferenceTransferConfigOutputTransferDestination,
         },
 
@@ -32,8 +34,8 @@ pub enum SipTransferOutputConfig {
 }
 
 impl SipTransferOutputConfig {
-    pub fn sip_cold_conference_transfer(transfer_destination: SipColdConferenceTransferConfigOutputTransferDestination) -> Self {
-        Self::SipColdConferenceTransfer { transfer_destination }
+    pub fn sip_cold_conference_transfer(custom_sip_headers: Vec<SipColdConferenceTransferConfigOutputCustomSipHeadersItem>, transfer_destination: SipColdConferenceTransferConfigOutputTransferDestination) -> Self {
+        Self::SipColdConferenceTransfer { custom_sip_headers, transfer_destination }
     }
 
     pub fn sip_cold_refer_transfer(custom_sip_headers: Vec<SipColdReferTransferConfigOutputCustomSipHeadersItem>, transfer_destination: SipColdReferTransferConfigOutputTransferDestination, play_dialtone: bool) -> Self {

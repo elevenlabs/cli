@@ -2,7 +2,7 @@ pub use crate::prelude::*;
 #[allow(unused_imports)]
 use super::*;
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ProcedureListItemResponseModel {
     /// Procedure ID
     #[serde(default)]
@@ -14,14 +14,10 @@ pub struct ProcedureListItemResponseModel {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// Procedure type
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub r#type: Option<ProcedureType>,
+    pub r#type: ProcedureType,
     /// When the agent should use this procedure. Empty string means this is a sub-procedure that should only start when another procedure references it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trigger: Option<String>,
-    /// True when the procedure has unpublished draft changes on this branch (a newly created or edited procedure not yet published). When true, the name, type, and trigger reflect that draft.
-    #[serde(default)]
-    pub has_draft: bool,
     /// Tool IDs referenced in the procedure content
     #[serde(skip_serializing_if = "Option::is_none")]
     pub referenced_tool_ids: Option<Vec<String>>,
@@ -40,6 +36,12 @@ pub struct ProcedureListItemResponseModel {
     /// Procedure ID of the folder this procedure is placed in. None means root.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub folder_parent_id: Option<String>,
+    /// The condition that controls if the procedure is visible to the agent in its procedure menu. None means always visible.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub visibility: Option<ProcedureVisibilityOutput>,
+    /// True when the procedure has unpublished draft changes on this branch (a newly created or edited procedure not yet published). When true, the name, type, and trigger reflect that draft.
+    #[serde(default)]
+    pub has_draft: bool,
 }
 
 impl ProcedureListItemResponseModel {
@@ -56,13 +58,14 @@ pub struct ProcedureListItemResponseModelBuilder {
     name: Option<String>,
     r#type: Option<ProcedureType>,
     trigger: Option<String>,
-    has_draft: Option<bool>,
     referenced_tool_ids: Option<Vec<String>>,
     referenced_kb_ids: Option<Vec<String>>,
     referenced_procedure_ids: Option<Vec<String>>,
     referenced_dynamic_variables: Option<Vec<String>>,
     written_dynamic_variables: Option<Vec<String>>,
     folder_parent_id: Option<String>,
+    visibility: Option<ProcedureVisibilityOutput>,
+    has_draft: Option<bool>,
 }
 
 impl ProcedureListItemResponseModelBuilder {
@@ -88,11 +91,6 @@ impl ProcedureListItemResponseModelBuilder {
 
     pub fn trigger(mut self, value: impl Into<String>) -> Self {
         self.trigger = Some(value.into());
-        self
-    }
-
-    pub fn has_draft(mut self, value: bool) -> Self {
-        self.has_draft = Some(value);
         self
     }
 
@@ -126,24 +124,36 @@ impl ProcedureListItemResponseModelBuilder {
         self
     }
 
+    pub fn visibility(mut self, value: ProcedureVisibilityOutput) -> Self {
+        self.visibility = Some(value);
+        self
+    }
+
+    pub fn has_draft(mut self, value: bool) -> Self {
+        self.has_draft = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`ProcedureListItemResponseModel`].
     /// This method will fail if any of the following fields are not set:
     /// - [`procedure_id`](ProcedureListItemResponseModelBuilder::procedure_id)
+    /// - [`r#type`](ProcedureListItemResponseModelBuilder::r#type)
     /// - [`has_draft`](ProcedureListItemResponseModelBuilder::has_draft)
     pub fn build(self) -> Result<ProcedureListItemResponseModel, BuildError> {
         Ok(ProcedureListItemResponseModel {
             procedure_id: self.procedure_id.ok_or_else(|| BuildError::missing_field("procedure_id"))?,
             version_id: self.version_id,
             name: self.name,
-            r#type: self.r#type,
+            r#type: self.r#type.ok_or_else(|| BuildError::missing_field("r#type"))?,
             trigger: self.trigger,
-            has_draft: self.has_draft.ok_or_else(|| BuildError::missing_field("has_draft"))?,
             referenced_tool_ids: self.referenced_tool_ids,
             referenced_kb_ids: self.referenced_kb_ids,
             referenced_procedure_ids: self.referenced_procedure_ids,
             referenced_dynamic_variables: self.referenced_dynamic_variables,
             written_dynamic_variables: self.written_dynamic_variables,
             folder_parent_id: self.folder_parent_id,
+            visibility: self.visibility,
+            has_draft: self.has_draft.ok_or_else(|| BuildError::missing_field("has_draft"))?,
         })
     }
 }

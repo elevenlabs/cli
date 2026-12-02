@@ -83,6 +83,63 @@ impl LeadsClient {
             .await
     }
 
+    /// Add recipients to an outbound campaign that isn't a draft, stopping, stopped or failed. Recipients whose `id` the campaign already has are skipped, and a `completed` campaign becomes `active` again.
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use elevenlabs_sdk::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         ..Default::default()
+    ///     };
+    ///     let client = ElevenlabsClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .agents
+    ///         .outbound_campaigns
+    ///         .leads
+    ///         .create(
+    ///             &"campaign_id".to_string(),
+    ///             &AddLeadsRequest {
+    ///                 recipients: vec![SubmitCampaignRecipient {
+    ///                     ..Default::default()
+    ///                 }],
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn create(
+        &self,
+        campaign_id: &str,
+        request: &AddLeadsRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<AddLeadsResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::POST,
+                &format!(
+                    "v1/convai/outbound-campaigns/campaigns/{}/leads",
+                    campaign_id
+                ),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
     /// Get one lead of an outbound campaign.
     ///
     /// # Arguments

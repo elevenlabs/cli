@@ -2,7 +2,7 @@ pub use crate::prelude::*;
 #[allow(unused_imports)]
 use super::*;
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
 pub struct CreateProcedureRequestModel {
     /// Procedure name
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -19,6 +19,9 @@ pub struct CreateProcedureRequestModel {
     /// Procedure ID of the folder to create this procedure in, or null for root.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub folder_parent_id: Option<String>,
+    /// The condition that controls if the procedure is visible to the agent in its procedure menu. None means always visible.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub visibility: Option<ProcedureVisibilityInput>,
 }
 
 impl CreateProcedureRequestModel {
@@ -35,6 +38,7 @@ pub struct CreateProcedureRequestModelBuilder {
     r#type: Option<ProcedureType>,
     trigger: Option<String>,
     folder_parent_id: Option<String>,
+    visibility: Option<ProcedureVisibilityInput>,
 }
 
 impl CreateProcedureRequestModelBuilder {
@@ -63,6 +67,11 @@ impl CreateProcedureRequestModelBuilder {
         self
     }
 
+    pub fn visibility(mut self, value: ProcedureVisibilityInput) -> Self {
+        self.visibility = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`CreateProcedureRequestModel`].
     pub fn build(self) -> Result<CreateProcedureRequestModel, BuildError> {
         Ok(CreateProcedureRequestModel {
@@ -71,6 +80,7 @@ impl CreateProcedureRequestModelBuilder {
             r#type: self.r#type,
             trigger: self.trigger,
             folder_parent_id: self.folder_parent_id,
+            visibility: self.visibility,
         })
     }
 }

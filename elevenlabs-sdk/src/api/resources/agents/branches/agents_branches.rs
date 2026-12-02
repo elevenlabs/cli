@@ -20,7 +20,8 @@ impl BranchesClient {
     /// * `agent_id` - The id of an agent. This is returned on agent creation.
     /// * `include_archived` - Whether archived branches should be included
     /// * `limit` - How many results at most should be returned
-    /// * `include_commit_status` - Whether to compute how far each branch has diverged from main (commits_ahead/commits_behind). This walks the version DAG of every branch, so it is slow on agents with long histories and is off by default, leaving those fields null.
+    /// * `page` - Page number, starting at 1. Each page holds up to `limit` branches, and `meta.total` in the response is the number of branches across all pages.
+    /// * `include_commit_status` - Whether to compute how far each branch has diverged from its base branch: the branch it was created from, or the branch it is kept in sync with while `auto_rebase` is on (commits_ahead/commits_behind). This walks the version DAG of every branch, so it is slow on agents with long histories and is off by default, leaving those fields null.
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns
@@ -46,6 +47,7 @@ impl BranchesClient {
     ///             &AgentsBranchesListQueryRequest {
     ///                 include_archived: Some(true),
     ///                 limit: Some(1),
+    ///                 page: Some(1),
     ///                 include_commit_status: Some(true),
     ///                 ..Default::default()
     ///             },
@@ -68,6 +70,7 @@ impl BranchesClient {
                 QueryBuilder::new()
                     .bool("include_archived", request.include_archived.clone())
                     .int("limit", request.limit.clone())
+                    .int("page", request.page.clone())
                     .bool(
                         "include_commit_status",
                         request.include_commit_status.clone(),
@@ -187,7 +190,7 @@ impl BranchesClient {
             .await
     }
 
-    /// Update agent branch properties such as name, description, archiving status, protection level, and auto-rebase onto main
+    /// Update agent branch properties such as name, description, archiving status, protection level, auto-rebase, and the branch it is kept in sync with
     ///
     /// # Arguments
     ///
@@ -441,7 +444,7 @@ impl BranchesClient {
             .await
     }
 
-    /// Pull changes from a source branch (defaults to main) into this branch as a new version. If both branches changed the same field, the rebase returns 409 unless `conflict_resolutions` settles every conflict the rebase preview reports.
+    /// Pull changes from a source branch (defaults to main) into this branch as a new version. If both branches changed the same field, the rebase returns 409 unless `conflict_resolutions` settles every conflict the rebase preview reports. Callers with only propose access can pull into their own branch from its parent branch (their default source).
     ///
     /// # Arguments
     ///

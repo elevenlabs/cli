@@ -9,6 +9,8 @@ pub enum SipTransferInputConfig {
         #[serde(rename = "sip_cold_conference_transfer")]
         #[non_exhaustive]
         SipColdConferenceTransfer {
+            #[serde(skip_serializing_if = "Option::is_none")]
+            custom_sip_headers: Option<Vec<SipColdConferenceTransferConfigInputCustomSipHeadersItem>>,
             transfer_destination: SipColdConferenceTransferConfigInputTransferDestination,
         },
 
@@ -33,11 +35,15 @@ pub enum SipTransferInputConfig {
 
 impl SipTransferInputConfig {
     pub fn sip_cold_conference_transfer(transfer_destination: SipColdConferenceTransferConfigInputTransferDestination) -> Self {
-        Self::SipColdConferenceTransfer { transfer_destination }
+        Self::SipColdConferenceTransfer { custom_sip_headers: None, transfer_destination }
     }
 
     pub fn sip_cold_refer_transfer(transfer_destination: SipColdReferTransferConfigInputTransferDestination) -> Self {
         Self::SipColdReferTransfer { custom_sip_headers: None, transfer_destination, uui: None, play_dialtone: None }
+    }
+
+    pub fn sip_cold_conference_transfer_with_custom_sip_headers(custom_sip_headers: Vec<SipColdConferenceTransferConfigInputCustomSipHeadersItem>, transfer_destination: SipColdConferenceTransferConfigInputTransferDestination) -> Self {
+        Self::SipColdConferenceTransfer { custom_sip_headers: Some(custom_sip_headers), transfer_destination }
     }
 
     pub fn sip_cold_refer_transfer_with_custom_sip_headers(custom_sip_headers: Vec<SipColdReferTransferConfigInputCustomSipHeadersItem>, transfer_destination: SipColdReferTransferConfigInputTransferDestination, uui: Option<UuiTransferConfig>, play_dialtone: Option<bool>) -> Self {

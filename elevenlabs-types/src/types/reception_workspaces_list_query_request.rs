@@ -11,6 +11,12 @@ pub struct ReceptionWorkspacesListQueryRequest {
     /// Number of workspaces per page
     #[serde(skip_serializing_if = "Option::is_none")]
     pub page_size: Option<i64>,
+    /// Case-insensitive substring of the business name
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub search: Option<String>,
+    /// Order of the workspaces, newest first by default
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sort: Option<ResellerWorkspaceSort>,
 }
 
 impl ReceptionWorkspacesListQueryRequest {
@@ -24,6 +30,8 @@ impl ReceptionWorkspacesListQueryRequest {
 pub struct ReceptionWorkspacesListQueryRequestBuilder {
     cursor: Option<String>,
     page_size: Option<i64>,
+    search: Option<String>,
+    sort: Option<ResellerWorkspaceSort>,
 }
 
 impl ReceptionWorkspacesListQueryRequestBuilder {
@@ -37,11 +45,23 @@ impl ReceptionWorkspacesListQueryRequestBuilder {
         self
     }
 
+    pub fn search(mut self, value: impl Into<String>) -> Self {
+        self.search = Some(value.into());
+        self
+    }
+
+    pub fn sort(mut self, value: ResellerWorkspaceSort) -> Self {
+        self.sort = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`ReceptionWorkspacesListQueryRequest`].
     pub fn build(self) -> Result<ReceptionWorkspacesListQueryRequest, BuildError> {
         Ok(ReceptionWorkspacesListQueryRequest {
             cursor: self.cursor,
             page_size: self.page_size,
+            search: self.search,
+            sort: self.sort,
         })
     }
 }

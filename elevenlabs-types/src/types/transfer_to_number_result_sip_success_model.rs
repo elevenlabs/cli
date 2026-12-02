@@ -12,6 +12,8 @@ pub struct TransferToNumberResultSipSuccessModel {
     pub reason: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub conference_transfer_sip_call_id: Option<String>,
 }
 
 impl TransferToNumberResultSipSuccessModel {
@@ -27,6 +29,7 @@ pub struct TransferToNumberResultSipSuccessModelBuilder {
     transfer_number: Option<String>,
     reason: Option<String>,
     note: Option<String>,
+    conference_transfer_sip_call_id: Option<String>,
 }
 
 impl TransferToNumberResultSipSuccessModelBuilder {
@@ -50,6 +53,11 @@ impl TransferToNumberResultSipSuccessModelBuilder {
         self
     }
 
+    pub fn conference_transfer_sip_call_id(mut self, value: impl Into<String>) -> Self {
+        self.conference_transfer_sip_call_id = Some(value.into());
+        self
+    }
+
     /// Consumes the builder and constructs a [`TransferToNumberResultSipSuccessModel`].
     /// This method will fail if any of the following fields are not set:
     /// - [`transfer_number`](TransferToNumberResultSipSuccessModelBuilder::transfer_number)
@@ -59,6 +67,7 @@ impl TransferToNumberResultSipSuccessModelBuilder {
             transfer_number: self.transfer_number.ok_or_else(|| BuildError::missing_field("transfer_number"))?,
             reason: self.reason,
             note: self.note,
+            conference_transfer_sip_call_id: self.conference_transfer_sip_call_id,
         })
     }
 }

@@ -172,6 +172,8 @@ pub enum ImageGenerationRequest {
             aspect_ratio: Option<GptImage25FlareRequestAspectRatio>,
             #[serde(skip_serializing_if = "Option::is_none")]
             resolution: Option<GptImage25FlareRequestResolution>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            background: Option<GptImage25FlareRequestBackground>,
         },
 
         #[serde(rename = "gpt-image-2.5-sunburst")]
@@ -191,6 +193,8 @@ pub enum ImageGenerationRequest {
             aspect_ratio: Option<GptImage25SunburstRequestAspectRatio>,
             #[serde(skip_serializing_if = "Option::is_none")]
             resolution: Option<GptImage25SunburstRequestResolution>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            background: Option<GptImage25SunburstRequestBackground>,
         },
 
         /// Catch-all variant for unrecognized discriminant values.
@@ -238,11 +242,11 @@ impl ImageGenerationRequest {
     }
 
     pub fn gpt_image25flare(prompt: String) -> Self {
-        Self::GptImage25Flare { webhook: None, prompt, images: None, mask: None, quality: None, aspect_ratio: None, resolution: None }
+        Self::GptImage25Flare { webhook: None, prompt, images: None, mask: None, quality: None, aspect_ratio: None, resolution: None, background: None }
     }
 
     pub fn gpt_image25sunburst(prompt: String) -> Self {
-        Self::GptImage25Sunburst { webhook: None, prompt, images: None, mask: None, quality: None, aspect_ratio: None, resolution: None }
+        Self::GptImage25Sunburst { webhook: None, prompt, images: None, mask: None, quality: None, aspect_ratio: None, resolution: None, background: None }
     }
 
     pub fn bytedance_seedream5lite_with_webhook(webhook: WebhookTarget, prompt: String, images: Option<Vec<ImageReference>>, aspect_ratio: Option<BytedanceSeedream5LiteRequestAspectRatio>, seed: Option<i64>, resolution: Option<BytedanceSeedream5LiteRequestResolution>) -> Self {
@@ -417,52 +421,60 @@ impl ImageGenerationRequest {
         Self::GptImage2 { webhook, prompt, images, mask, quality, aspect_ratio, resolution: Some(resolution) }
     }
 
-    pub fn gpt_image25flare_with_webhook(webhook: WebhookTarget, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: Option<GptImage25FlareRequestQuality>, aspect_ratio: Option<GptImage25FlareRequestAspectRatio>, resolution: Option<GptImage25FlareRequestResolution>) -> Self {
-        Self::GptImage25Flare { webhook: Some(webhook), prompt, images, mask, quality, aspect_ratio, resolution }
+    pub fn gpt_image25flare_with_webhook(webhook: WebhookTarget, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: Option<GptImage25FlareRequestQuality>, aspect_ratio: Option<GptImage25FlareRequestAspectRatio>, resolution: Option<GptImage25FlareRequestResolution>, background: Option<GptImage25FlareRequestBackground>) -> Self {
+        Self::GptImage25Flare { webhook: Some(webhook), prompt, images, mask, quality, aspect_ratio, resolution, background }
     }
 
-    pub fn gpt_image25flare_with_images(webhook: Option<WebhookTarget>, prompt: String, images: Vec<ImageReference>, mask: Option<ImageReference>, quality: Option<GptImage25FlareRequestQuality>, aspect_ratio: Option<GptImage25FlareRequestAspectRatio>, resolution: Option<GptImage25FlareRequestResolution>) -> Self {
-        Self::GptImage25Flare { webhook, prompt, images: Some(images), mask, quality, aspect_ratio, resolution }
+    pub fn gpt_image25flare_with_images(webhook: Option<WebhookTarget>, prompt: String, images: Vec<ImageReference>, mask: Option<ImageReference>, quality: Option<GptImage25FlareRequestQuality>, aspect_ratio: Option<GptImage25FlareRequestAspectRatio>, resolution: Option<GptImage25FlareRequestResolution>, background: Option<GptImage25FlareRequestBackground>) -> Self {
+        Self::GptImage25Flare { webhook, prompt, images: Some(images), mask, quality, aspect_ratio, resolution, background }
     }
 
-    pub fn gpt_image25flare_with_mask(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: ImageReference, quality: Option<GptImage25FlareRequestQuality>, aspect_ratio: Option<GptImage25FlareRequestAspectRatio>, resolution: Option<GptImage25FlareRequestResolution>) -> Self {
-        Self::GptImage25Flare { webhook, prompt, images, mask: Some(mask), quality, aspect_ratio, resolution }
+    pub fn gpt_image25flare_with_mask(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: ImageReference, quality: Option<GptImage25FlareRequestQuality>, aspect_ratio: Option<GptImage25FlareRequestAspectRatio>, resolution: Option<GptImage25FlareRequestResolution>, background: Option<GptImage25FlareRequestBackground>) -> Self {
+        Self::GptImage25Flare { webhook, prompt, images, mask: Some(mask), quality, aspect_ratio, resolution, background }
     }
 
-    pub fn gpt_image25flare_with_quality(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: GptImage25FlareRequestQuality, aspect_ratio: Option<GptImage25FlareRequestAspectRatio>, resolution: Option<GptImage25FlareRequestResolution>) -> Self {
-        Self::GptImage25Flare { webhook, prompt, images, mask, quality: Some(quality), aspect_ratio, resolution }
+    pub fn gpt_image25flare_with_quality(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: GptImage25FlareRequestQuality, aspect_ratio: Option<GptImage25FlareRequestAspectRatio>, resolution: Option<GptImage25FlareRequestResolution>, background: Option<GptImage25FlareRequestBackground>) -> Self {
+        Self::GptImage25Flare { webhook, prompt, images, mask, quality: Some(quality), aspect_ratio, resolution, background }
     }
 
-    pub fn gpt_image25flare_with_aspect_ratio(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: Option<GptImage25FlareRequestQuality>, aspect_ratio: GptImage25FlareRequestAspectRatio, resolution: Option<GptImage25FlareRequestResolution>) -> Self {
-        Self::GptImage25Flare { webhook, prompt, images, mask, quality, aspect_ratio: Some(aspect_ratio), resolution }
+    pub fn gpt_image25flare_with_aspect_ratio(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: Option<GptImage25FlareRequestQuality>, aspect_ratio: GptImage25FlareRequestAspectRatio, resolution: Option<GptImage25FlareRequestResolution>, background: Option<GptImage25FlareRequestBackground>) -> Self {
+        Self::GptImage25Flare { webhook, prompt, images, mask, quality, aspect_ratio: Some(aspect_ratio), resolution, background }
     }
 
-    pub fn gpt_image25flare_with_resolution(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: Option<GptImage25FlareRequestQuality>, aspect_ratio: Option<GptImage25FlareRequestAspectRatio>, resolution: GptImage25FlareRequestResolution) -> Self {
-        Self::GptImage25Flare { webhook, prompt, images, mask, quality, aspect_ratio, resolution: Some(resolution) }
+    pub fn gpt_image25flare_with_resolution(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: Option<GptImage25FlareRequestQuality>, aspect_ratio: Option<GptImage25FlareRequestAspectRatio>, resolution: GptImage25FlareRequestResolution, background: Option<GptImage25FlareRequestBackground>) -> Self {
+        Self::GptImage25Flare { webhook, prompt, images, mask, quality, aspect_ratio, resolution: Some(resolution), background }
     }
 
-    pub fn gpt_image25sunburst_with_webhook(webhook: WebhookTarget, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: Option<GptImage25SunburstRequestQuality>, aspect_ratio: Option<GptImage25SunburstRequestAspectRatio>, resolution: Option<GptImage25SunburstRequestResolution>) -> Self {
-        Self::GptImage25Sunburst { webhook: Some(webhook), prompt, images, mask, quality, aspect_ratio, resolution }
+    pub fn gpt_image25flare_with_background(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: Option<GptImage25FlareRequestQuality>, aspect_ratio: Option<GptImage25FlareRequestAspectRatio>, resolution: Option<GptImage25FlareRequestResolution>, background: GptImage25FlareRequestBackground) -> Self {
+        Self::GptImage25Flare { webhook, prompt, images, mask, quality, aspect_ratio, resolution, background: Some(background) }
     }
 
-    pub fn gpt_image25sunburst_with_images(webhook: Option<WebhookTarget>, prompt: String, images: Vec<ImageReference>, mask: Option<ImageReference>, quality: Option<GptImage25SunburstRequestQuality>, aspect_ratio: Option<GptImage25SunburstRequestAspectRatio>, resolution: Option<GptImage25SunburstRequestResolution>) -> Self {
-        Self::GptImage25Sunburst { webhook, prompt, images: Some(images), mask, quality, aspect_ratio, resolution }
+    pub fn gpt_image25sunburst_with_webhook(webhook: WebhookTarget, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: Option<GptImage25SunburstRequestQuality>, aspect_ratio: Option<GptImage25SunburstRequestAspectRatio>, resolution: Option<GptImage25SunburstRequestResolution>, background: Option<GptImage25SunburstRequestBackground>) -> Self {
+        Self::GptImage25Sunburst { webhook: Some(webhook), prompt, images, mask, quality, aspect_ratio, resolution, background }
     }
 
-    pub fn gpt_image25sunburst_with_mask(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: ImageReference, quality: Option<GptImage25SunburstRequestQuality>, aspect_ratio: Option<GptImage25SunburstRequestAspectRatio>, resolution: Option<GptImage25SunburstRequestResolution>) -> Self {
-        Self::GptImage25Sunburst { webhook, prompt, images, mask: Some(mask), quality, aspect_ratio, resolution }
+    pub fn gpt_image25sunburst_with_images(webhook: Option<WebhookTarget>, prompt: String, images: Vec<ImageReference>, mask: Option<ImageReference>, quality: Option<GptImage25SunburstRequestQuality>, aspect_ratio: Option<GptImage25SunburstRequestAspectRatio>, resolution: Option<GptImage25SunburstRequestResolution>, background: Option<GptImage25SunburstRequestBackground>) -> Self {
+        Self::GptImage25Sunburst { webhook, prompt, images: Some(images), mask, quality, aspect_ratio, resolution, background }
     }
 
-    pub fn gpt_image25sunburst_with_quality(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: GptImage25SunburstRequestQuality, aspect_ratio: Option<GptImage25SunburstRequestAspectRatio>, resolution: Option<GptImage25SunburstRequestResolution>) -> Self {
-        Self::GptImage25Sunburst { webhook, prompt, images, mask, quality: Some(quality), aspect_ratio, resolution }
+    pub fn gpt_image25sunburst_with_mask(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: ImageReference, quality: Option<GptImage25SunburstRequestQuality>, aspect_ratio: Option<GptImage25SunburstRequestAspectRatio>, resolution: Option<GptImage25SunburstRequestResolution>, background: Option<GptImage25SunburstRequestBackground>) -> Self {
+        Self::GptImage25Sunburst { webhook, prompt, images, mask: Some(mask), quality, aspect_ratio, resolution, background }
     }
 
-    pub fn gpt_image25sunburst_with_aspect_ratio(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: Option<GptImage25SunburstRequestQuality>, aspect_ratio: GptImage25SunburstRequestAspectRatio, resolution: Option<GptImage25SunburstRequestResolution>) -> Self {
-        Self::GptImage25Sunburst { webhook, prompt, images, mask, quality, aspect_ratio: Some(aspect_ratio), resolution }
+    pub fn gpt_image25sunburst_with_quality(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: GptImage25SunburstRequestQuality, aspect_ratio: Option<GptImage25SunburstRequestAspectRatio>, resolution: Option<GptImage25SunburstRequestResolution>, background: Option<GptImage25SunburstRequestBackground>) -> Self {
+        Self::GptImage25Sunburst { webhook, prompt, images, mask, quality: Some(quality), aspect_ratio, resolution, background }
     }
 
-    pub fn gpt_image25sunburst_with_resolution(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: Option<GptImage25SunburstRequestQuality>, aspect_ratio: Option<GptImage25SunburstRequestAspectRatio>, resolution: GptImage25SunburstRequestResolution) -> Self {
-        Self::GptImage25Sunburst { webhook, prompt, images, mask, quality, aspect_ratio, resolution: Some(resolution) }
+    pub fn gpt_image25sunburst_with_aspect_ratio(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: Option<GptImage25SunburstRequestQuality>, aspect_ratio: GptImage25SunburstRequestAspectRatio, resolution: Option<GptImage25SunburstRequestResolution>, background: Option<GptImage25SunburstRequestBackground>) -> Self {
+        Self::GptImage25Sunburst { webhook, prompt, images, mask, quality, aspect_ratio: Some(aspect_ratio), resolution, background }
+    }
+
+    pub fn gpt_image25sunburst_with_resolution(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: Option<GptImage25SunburstRequestQuality>, aspect_ratio: Option<GptImage25SunburstRequestAspectRatio>, resolution: GptImage25SunburstRequestResolution, background: Option<GptImage25SunburstRequestBackground>) -> Self {
+        Self::GptImage25Sunburst { webhook, prompt, images, mask, quality, aspect_ratio, resolution: Some(resolution), background }
+    }
+
+    pub fn gpt_image25sunburst_with_background(webhook: Option<WebhookTarget>, prompt: String, images: Option<Vec<ImageReference>>, mask: Option<ImageReference>, quality: Option<GptImage25SunburstRequestQuality>, aspect_ratio: Option<GptImage25SunburstRequestAspectRatio>, resolution: Option<GptImage25SunburstRequestResolution>, background: GptImage25SunburstRequestBackground) -> Self {
+        Self::GptImage25Sunburst { webhook, prompt, images, mask, quality, aspect_ratio, resolution, background: Some(background) }
     }
 
     pub fn unknown(value: serde_json::Value) -> Self {
