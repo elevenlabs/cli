@@ -54,6 +54,11 @@ jobs:
           cargo build --bin elevenlabs
           cygpath -w "$PWD/target/debug" >> "$GITHUB_PATH"
 
+      # PROBE, not for merge.
+      - name: "PROBE: does the browser get its answer at every request size?"
+        if: github.event_name == 'pull_request'
+        run: cargo test --test onboard_test probe_ -- --ignored --nocapture
+
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:

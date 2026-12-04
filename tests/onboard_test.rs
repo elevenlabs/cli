@@ -1375,3 +1375,122 @@ fn callback_ports_busy() -> bool {
         .iter()
         .any(|p| std::net::TcpStream::connect(("localhost", *p)).is_ok())
 }
+
+// ── PROBE, not for merge ────────────────────────────────────────────
+// Does the browser get the sign-in's answer whatever the size of its request (a developer's
+// browser sends its `localhost` cookies along), on each local address? It prints what it
+// finds and asserts nothing. Run by hand:
+// `cargo test --test onboard_test probe_ -- --ignored --nocapture`.
+
+/// The browser's callback carrying `cookie` bytes of cookies, dialed at `address` and sent in
+/// one write. Returns what came back and how the connection ended.
+fn probe_send(address: &str, url: &str, params: &str, cookie: usize) -> (Vec<u8>, String) {
+    let redirect = reqwest::Url::parse(&query(url, "redirect_uri")).unwrap();
+    let port = redirect.port().unwrap();
+    let request = format!(
+        "GET {}?{params}&state={} HTTP/1.1\r\nHost: localhost:{port}\r\nConnection: keep-alive\r\nCookie: pad={}\r\n\r\n",
+        redirect.path(),
+        query(url, "state"),
+        "a".repeat(cookie)
+    );
+    let mut answer = Vec::new();
+    let ended = std::net::TcpStream::connect((address, port)).and_then(|mut stream| {
+        stream.set_read_timeout(Some(Duration::from_secs(20)))?;
+        stream.write_all(request.as_bytes())?;
+        std::io::Read::read_to_end(&mut stream, &mut answer).map(|_| ())
+    });
+    let ended = match ended {
+        Ok(()) => "closed".to_string(),
+        Err(e) => format!("{:?}", e.kind()),
+    };
+    (answer, ended)
+}
+
+/// One sign-in, answered once: "answered" when the browser got its redirect.
+fn probe_once(server: &str, address: &str, params: &str, cookie: usize) -> String {
+    let (home, cwd) = temp();
+    let authorize = format!("{server}/app/oauth/authorize");
+    let mut sign_in = SignIn::start(&mut cli(
+        home.path(),
+        cwd.path(),
+        server,
+        &["onboard", "init", "--no-browser", "--authorize-url", &authorize],
+    ));
+    let ended_within = |child: &mut std::process::Child, seconds: u64| {
+        for _ in 0..seconds * 10 {
+            if child.try_wait().unwrap().is_some() {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        false
+    };
+    let mut outcome = "never reached the sign-in".to_string();
+    for _ in 0..10 {
+        std::thread::sleep(Duration::from_millis(300));
+        let (answer, ended) = probe_send(address, &sign_in.url, params, cookie);
+        if String::from_utf8_lossy(&answer).contains("Location: ") {
+            outcome = "answered".to_string();
+            break;
+        }
+        // Nothing usable came back. The sign-in ends once a callback reaches it, so if it has
+        // ended, the request arrived and the answer was lost on the way back.
+        if ended_within(&mut sign_in.child, 5) {
+            outcome = format!("LOST ({} bytes back, then {ended})", answer.len());
+            break;
+        }
+    }
+    if !ended_within(&mut sign_in.child, 20) {
+        let _ = sign_in.child.kill();
+        outcome.push_str(", and the sign-in had to be stopped");
+    }
+    let _ = sign_in.child.wait();
+    outcome
+}
+
+#[tokio::test]
+#[ignore = "probe: prints what it finds and asserts nothing"]
+async fn probe_the_browser_gets_its_answer_at_every_request_size() {
+    let _turn = signing_in().await;
+    if callback_ports_busy() {
+        println!("PROBE skipped: another sign-in is listening on the callback ports");
+        return;
+    }
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/v1/oauth/token"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "access_token": "token",
+            "token_type": "Bearer",
+            "expires_in": 3600,
+            "refresh_token": "refresh"
+        })))
+        .mount(&server)
+        .await;
+    println!("PROBE on {}", std::env::consts::OS);
+    for address in ["::1", "127.0.0.1"] {
+        if std::net::TcpListener::bind((address, 0)).is_err() {
+            println!("PROBE {address}: not an address of this machine");
+            continue;
+        }
+        for (what, params) in [
+            ("declined", "error=access_denied&error_description=declined"),
+            ("approved", "code=approved"),
+        ] {
+            for cookie in [0, 3000, 5000, 9000, 20000] {
+                let mut answered = 0;
+                let mut others = Vec::new();
+                for _ in 0..5 {
+                    match probe_once(&server.uri(), address, params, cookie).as_str() {
+                        "answered" => answered += 1,
+                        other => others.push(other.to_string()),
+                    }
+                }
+                println!(
+                    "PROBE {address:<9} {what:<8} cookies {cookie:>5} bytes: answered {answered}/5 {}",
+                    others.join(" | ")
+                );
+            }
+        }
+    }
+}
