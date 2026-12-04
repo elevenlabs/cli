@@ -185,54 +185,6 @@ pub(super) fn sign_in_ports(registered: &[u16], free: &[u16], retry: bool) -> Ve
     }
 }
 
-/// The sign-in's listener takes one loopback address of its port, the first
-/// `localhost` resolves to. A browser that reaches `localhost` on the other is
-/// refused, and the sign-in waits for an approval that was already given.
-/// This listens on the other address and passes what arrives to the sign-in.
-fn answer_on_other_address(host: &str, port: u16) {
-    use std::io::{copy, Read, Write};
-    use std::net::{Shutdown, TcpStream, ToSocketAddrs};
-    // The address the sign-in is about to take: the first one it can.
-    let taken = (host, port)
-        .to_socket_addrs()
-        .ok()
-        .and_then(|mut found| found.find(|a| TcpListener::bind(a).is_ok()));
-    let Some(taken) = taken.filter(|a| a.ip().is_loopback()) else {
-        return;
-    };
-    let other: IpAddr = match taken.ip() {
-        IpAddr::V6(_) => Ipv4Addr::LOCALHOST.into(),
-        IpAddr::V4(_) => Ipv6Addr::LOCALHOST.into(),
-    };
-    let Ok(listener) = TcpListener::bind((other, port)) else {
-        return;
-    };
-    std::thread::spawn(move || {
-        for mut browser in listener.incoming().flatten() {
-            std::thread::spawn(move || {
-                // Nothing reaches the sign-in until the browser has spoken: a
-                // connection that stays silent would hold up its listener.
-                let mut first = [0u8; 4096];
-                let Ok(read @ 1..) = browser.read(&mut first) else {
-                    return;
-                };
-                let Ok(mut sign_in) = TcpStream::connect(taken) else {
-                    return;
-                };
-                let (Ok(mut rest), Ok(mut onward)) = (browser.try_clone(), sign_in.try_clone())
-                else {
-                    return;
-                };
-                if onward.write_all(&first[..read]).is_ok() {
-                    std::thread::spawn(move || copy(&mut rest, &mut onward));
-                    let _ = copy(&mut sign_in, &mut browser);
-                }
-                let _ = browser.shutdown(Shutdown::Both);
-            });
-        }
-    });
-}
-
 /// Where the sign-in trades the approval for a token.
 fn token_url(ctx: &AppContext) -> Result<String, CliError> {
     // A local --base-url also moves the token endpoint, for testing against a local backend.
@@ -287,9 +239,6 @@ pub(super) fn sign_in(
         &ports_free_on_both(&config.redirect_ports),
         previous.is_some(),
     );
-    if let [port] = ports[..] {
-        answer_on_other_address(&config.redirect_host, port);
-    }
     // `auth login` saves through the active store; onboard's stands in front of it.
     let store = Arc::new(KeepsUnsaved::over(active_store()));
     set_active_store(store.clone());
