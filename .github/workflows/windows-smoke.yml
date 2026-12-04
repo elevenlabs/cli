@@ -86,12 +86,10 @@ jobs:
             exit 1
           fi
 
-          # What the approval page does when the developer clicks Deny, sent over
-          # IPv4: the sign-in's own listener takes localhost's first address,
-          # which is the IPv6 one here, and must answer on the other too.
+          # What the approval page does when the developer clicks Deny.
           callback=$(node -p 'new URL(process.argv[1]).searchParams.get("redirect_uri")' "$url")
           state=$(node -p 'new URL(process.argv[1]).searchParams.get("state")' "$url")
-          curl -sS -o /dev/null -w "Callback answered %{http_code}\n" "${callback/localhost/127.0.0.1}?error=access_denied&state=$state"
+          curl -sS -o /dev/null -w "Callback answered %{http_code}\n" "$callback?error=access_denied&state=$state"
 
           # The command ends on its reply: one line of JSON, read as an agent reads it.
           for _ in $(seq 1 450); do
