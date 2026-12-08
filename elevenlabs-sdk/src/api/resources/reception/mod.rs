@@ -28,8 +28,14 @@ pub mod subscriptions;
 pub use subscriptions::SubscriptionsClient;
 pub mod tiers;
 pub use tiers::TiersClient;
+pub mod email_branding;
+pub use email_branding::EmailBrandingClient;
+pub mod welcome_email;
+pub use welcome_email::WelcomeEmailClient;
 pub mod billing;
 pub use billing::BillingClient;
+pub mod bulk_operations;
+pub use bulk_operations::BulkOperationsClient;
 pub mod team;
 pub use team::TeamClient;
 pub struct ReceptionClient {
@@ -48,7 +54,10 @@ pub struct ReceptionClient {
     pub workspaces: WorkspacesClient,
     pub subscriptions: SubscriptionsClient,
     pub tiers: TiersClient,
+    pub email_branding: EmailBrandingClient,
+    pub welcome_email: WelcomeEmailClient,
     pub billing: BillingClient,
+    pub bulk_operations: BulkOperationsClient,
     pub team: TeamClient,
 }
 
@@ -70,7 +79,10 @@ impl ReceptionClient {
             workspaces: WorkspacesClient::new(config.clone())?,
             subscriptions: SubscriptionsClient::new(config.clone())?,
             tiers: TiersClient::new(config.clone())?,
+            email_branding: EmailBrandingClient::new(config.clone())?,
+            welcome_email: WelcomeEmailClient::new(config.clone())?,
             billing: BillingClient::new(config.clone())?,
+            bulk_operations: BulkOperationsClient::new(config.clone())?,
             team: TeamClient::new(config.clone())?,
         })
     }

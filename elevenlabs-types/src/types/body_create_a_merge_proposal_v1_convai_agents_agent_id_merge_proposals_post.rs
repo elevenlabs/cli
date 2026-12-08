@@ -21,6 +21,9 @@ pub struct BodyCreateAMergeProposalV1ConvaiAgentsAgentIdMergeProposalsPost {
     pub requested_reviewer_user_ids: Option<Vec<String>>,
     /// Issue of this agent that the merge_proposal resolves. Merging it resolves the issue if still open.
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub issue_id: Option<String>,
+    /// Deprecated: use `issue_id`.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub triage_ticket_id: Option<String>,
 }
 
@@ -38,6 +41,7 @@ pub struct BodyCreateAMergeProposalV1ConvaiAgentsAgentIdMergeProposalsPostBuilde
     title: Option<String>,
     description: Option<String>,
     requested_reviewer_user_ids: Option<Vec<String>>,
+    issue_id: Option<String>,
     triage_ticket_id: Option<String>,
 }
 
@@ -67,6 +71,11 @@ impl BodyCreateAMergeProposalV1ConvaiAgentsAgentIdMergeProposalsPostBuilder {
         self
     }
 
+    pub fn issue_id(mut self, value: impl Into<String>) -> Self {
+        self.issue_id = Some(value.into());
+        self
+    }
+
     pub fn triage_ticket_id(mut self, value: impl Into<String>) -> Self {
         self.triage_ticket_id = Some(value.into());
         self
@@ -84,6 +93,7 @@ impl BodyCreateAMergeProposalV1ConvaiAgentsAgentIdMergeProposalsPostBuilder {
             title: self.title.ok_or_else(|| BuildError::missing_field("title"))?,
             description: self.description,
             requested_reviewer_user_ids: self.requested_reviewer_user_ids,
+            issue_id: self.issue_id,
             triage_ticket_id: self.triage_ticket_id,
         })
     }

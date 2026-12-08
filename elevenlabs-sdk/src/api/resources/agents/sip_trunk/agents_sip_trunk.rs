@@ -44,6 +44,7 @@ impl SipTrunkClient {
     ///                 to_number: "to_number".to_string(),
     ///                 conversation_initiation_client_data: None,
     ///                 telephony_call_config: None,
+    ///                 r#async: None,
     ///             },
     ///             None,
     ///         )

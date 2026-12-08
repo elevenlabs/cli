@@ -166,6 +166,24 @@ pub enum ConversationHistoryTranscriptSystemToolResultCommonModelInputResult {
             data: TransferToNumberResultTwilioSuccessModel,
         },
 
+        #[serde(rename = "update_state_error")]
+        #[non_exhaustive]
+        UpdateStateError {
+            #[serde(skip_serializing_if = "Option::is_none")]
+            status: Option<String>,
+            #[serde(default)]
+            error: String,
+        },
+
+        #[serde(rename = "update_state_success")]
+        #[non_exhaustive]
+        UpdateStateSuccess {
+            #[serde(skip_serializing_if = "Option::is_none")]
+            status: Option<String>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            updates: Option<HashMap<String, serde_json::Value>>,
+        },
+
         #[serde(rename = "voicemail_detection_success")]
         #[non_exhaustive]
         VoicemailDetectionSuccess {
@@ -261,6 +279,14 @@ impl ConversationHistoryTranscriptSystemToolResultCommonModelInputResult {
         Self::TransferToNumberTwilioSuccess { data }
     }
 
+    pub fn update_state_error(error: String) -> Self {
+        Self::UpdateStateError { status: None, error }
+    }
+
+    pub fn update_state_success() -> Self {
+        Self::UpdateStateSuccess { status: None, updates: None }
+    }
+
     pub fn voicemail_detection_success(data: VoiceMailDetectionResultSuccessModel) -> Self {
         Self::VoicemailDetectionSuccess { data }
     }
@@ -295,6 +321,18 @@ impl ConversationHistoryTranscriptSystemToolResultCommonModelInputResult {
 
     pub fn transfer_to_agent_success_with_preserve_voice_settings(status: Option<String>, from_agent: String, to_agent: String, to_node: Option<String>, condition: String, delay_ms: Option<i64>, transfer_message: Option<String>, enable_transferred_agent_first_message: Option<bool>, branch_info: Option<TransferToAgentToolResultSuccessModelInputBranchInfo>, preserve_client_tts_overrides: Option<bool>, preserve_voice_settings: bool) -> Self {
         Self::TransferToAgentSuccess { status, from_agent, to_agent, to_node, condition, delay_ms, transfer_message, enable_transferred_agent_first_message, branch_info, preserve_client_tts_overrides, preserve_voice_settings: Some(preserve_voice_settings) }
+    }
+
+    pub fn update_state_error_with_status(status: String, error: String) -> Self {
+        Self::UpdateStateError { status: Some(status), error }
+    }
+
+    pub fn update_state_success_with_status(status: String, updates: Option<HashMap<String, serde_json::Value>>) -> Self {
+        Self::UpdateStateSuccess { status: Some(status), updates }
+    }
+
+    pub fn update_state_success_with_updates(status: Option<String>, updates: HashMap<String, serde_json::Value>) -> Self {
+        Self::UpdateStateSuccess { status, updates: Some(updates) }
     }
 
     pub fn unknown(value: serde_json::Value) -> Self {

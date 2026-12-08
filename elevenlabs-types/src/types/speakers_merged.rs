@@ -9,6 +9,9 @@ use super::*;
 pub struct SpeakersMerged {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub message_type: Option<String>,
+    /// Zero-based audio channel index, present on multichannel sessions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub channel_index: Option<i64>,
     #[serde(default)]
     pub from_speaker_id: String,
     #[serde(default)]
@@ -25,6 +28,7 @@ impl SpeakersMerged {
 #[non_exhaustive]
 pub struct SpeakersMergedBuilder {
     message_type: Option<String>,
+    channel_index: Option<i64>,
     from_speaker_id: Option<String>,
     to_speaker_id: Option<String>,
 }
@@ -32,6 +36,11 @@ pub struct SpeakersMergedBuilder {
 impl SpeakersMergedBuilder {
     pub fn message_type(mut self, value: impl Into<String>) -> Self {
         self.message_type = Some(value.into());
+        self
+    }
+
+    pub fn channel_index(mut self, value: i64) -> Self {
+        self.channel_index = Some(value);
         self
     }
 
@@ -52,6 +61,7 @@ impl SpeakersMergedBuilder {
     pub fn build(self) -> Result<SpeakersMerged, BuildError> {
         Ok(SpeakersMerged {
             message_type: self.message_type,
+            channel_index: self.channel_index,
             from_speaker_id: self.from_speaker_id.ok_or_else(|| BuildError::missing_field("from_speaker_id"))?,
             to_speaker_id: self.to_speaker_id.ok_or_else(|| BuildError::missing_field("to_speaker_id"))?,
         })

@@ -20,6 +20,9 @@ pub struct ReceptionProcedureResponse {
     /// When the procedure was created, as a Unix timestamp in seconds.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub created_at_unix: Option<UnixTimestamp>,
+    /// When the procedure was last edited, as a Unix timestamp in seconds; unset until its first edit.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub updated_at_unix: Option<UnixTimestamp>,
     /// Set when the procedure was copied from an integration's template; null for procedures you create.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_key: Option<String>,
@@ -42,6 +45,7 @@ pub struct ReceptionProcedureResponseBuilder {
     body: Option<String>,
     id: Option<String>,
     created_at_unix: Option<UnixTimestamp>,
+    updated_at_unix: Option<UnixTimestamp>,
     source_key: Option<String>,
     missing_tools: Option<Vec<String>>,
 }
@@ -72,6 +76,11 @@ impl ReceptionProcedureResponseBuilder {
         self
     }
 
+    pub fn updated_at_unix(mut self, value: UnixTimestamp) -> Self {
+        self.updated_at_unix = Some(value);
+        self
+    }
+
     pub fn source_key(mut self, value: impl Into<String>) -> Self {
         self.source_key = Some(value.into());
         self
@@ -93,6 +102,7 @@ impl ReceptionProcedureResponseBuilder {
             body: self.body,
             id: self.id,
             created_at_unix: self.created_at_unix,
+            updated_at_unix: self.updated_at_unix,
             source_key: self.source_key,
             missing_tools: self.missing_tools,
         })

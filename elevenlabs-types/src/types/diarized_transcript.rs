@@ -8,6 +8,9 @@ use super::*;
 pub struct DiarizedTranscript {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub message_type: Option<String>,
+    /// Zero-based audio channel index, present on multichannel sessions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub channel_index: Option<i64>,
     /// The segment_index of the committed_transcript the words are of.
     #[serde(default)]
     pub segment_index: i64,
@@ -29,6 +32,7 @@ impl DiarizedTranscript {
 #[non_exhaustive]
 pub struct DiarizedTranscriptBuilder {
     message_type: Option<String>,
+    channel_index: Option<i64>,
     segment_index: Option<i64>,
     text: Option<String>,
     words: Option<Vec<DiarizedTranscriptWordsItem>>,
@@ -37,6 +41,11 @@ pub struct DiarizedTranscriptBuilder {
 impl DiarizedTranscriptBuilder {
     pub fn message_type(mut self, value: impl Into<String>) -> Self {
         self.message_type = Some(value.into());
+        self
+    }
+
+    pub fn channel_index(mut self, value: i64) -> Self {
+        self.channel_index = Some(value);
         self
     }
 
@@ -63,6 +72,7 @@ impl DiarizedTranscriptBuilder {
     pub fn build(self) -> Result<DiarizedTranscript, BuildError> {
         Ok(DiarizedTranscript {
             message_type: self.message_type,
+            channel_index: self.channel_index,
             segment_index: self.segment_index.ok_or_else(|| BuildError::missing_field("segment_index"))?,
             text: self.text.ok_or_else(|| BuildError::missing_field("text"))?,
             words: self.words.ok_or_else(|| BuildError::missing_field("words"))?,

@@ -7,6 +7,9 @@ pub struct BuiltInToolsWorkflowOverrideOutput {
     /// The transfer to agent tool
     #[serde(skip_serializing_if = "Option::is_none")]
     pub transfer_to_agent: Option<SystemToolConfigOutput>,
+    /// The update state tool
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub update_state: Option<SystemToolConfigOutput>,
     /// The end call tool
     #[serde(skip_serializing_if = "Option::is_none")]
     pub end_call: Option<SystemToolConfigOutput>,
@@ -37,6 +40,7 @@ impl BuiltInToolsWorkflowOverrideOutput {
 #[non_exhaustive]
 pub struct BuiltInToolsWorkflowOverrideOutputBuilder {
     transfer_to_agent: Option<SystemToolConfigOutput>,
+    update_state: Option<SystemToolConfigOutput>,
     end_call: Option<SystemToolConfigOutput>,
     language_detection: Option<SystemToolConfigOutput>,
     transfer_to_number: Option<SystemToolConfigOutput>,
@@ -48,6 +52,11 @@ pub struct BuiltInToolsWorkflowOverrideOutputBuilder {
 impl BuiltInToolsWorkflowOverrideOutputBuilder {
     pub fn transfer_to_agent(mut self, value: SystemToolConfigOutput) -> Self {
         self.transfer_to_agent = Some(value);
+        self
+    }
+
+    pub fn update_state(mut self, value: SystemToolConfigOutput) -> Self {
+        self.update_state = Some(value);
         self
     }
 
@@ -85,6 +94,7 @@ impl BuiltInToolsWorkflowOverrideOutputBuilder {
     pub fn build(self) -> Result<BuiltInToolsWorkflowOverrideOutput, BuildError> {
         Ok(BuiltInToolsWorkflowOverrideOutput {
             transfer_to_agent: self.transfer_to_agent,
+            update_state: self.update_state,
             end_call: self.end_call,
             language_detection: self.language_detection,
             transfer_to_number: self.transfer_to_number,

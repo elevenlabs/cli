@@ -528,7 +528,7 @@ checksum = "75b325c5dbd37f80359721ad39aca5a29fb04c89279657cffdda8736d0c0b9d2"
 
 [[package]]
 name = "elevenlabs-cli"
-version = "1.16.1"
+version = "1.17.0"
 dependencies = [
  "anyhow",
  "arboard",
@@ -582,7 +582,7 @@ dependencies = [
 
 [[package]]
 name = "elevenlabs_sdk"
-version = "1.16.0"
+version = "1.17.0"
 dependencies = [
  "base64",
  "bytes",
@@ -600,7 +600,7 @@ dependencies = [
 
 [[package]]
 name = "elevenlabs_types"
-version = "1.16.0"
+version = "1.17.0"
 dependencies = [
  "base64",
  "chrono",
@@ -2279,9 +2279,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.150"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e8014e44b4736ed0538adeecded0fce2a272f22dc9578a7eb6b2d9993c74cfb9"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",

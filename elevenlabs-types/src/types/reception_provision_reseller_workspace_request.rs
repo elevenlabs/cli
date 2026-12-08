@@ -9,6 +9,12 @@ pub struct ReceptionProvisionResellerWorkspaceRequest {
     /// The business's vertical, used with `complete_onboarding`. Without it, onboarding picks the vertical as usual.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub vertical: Option<ReceptionVertical>,
+    /// The country the business starts in, as a two-letter ISO 3166-1 code (`GB` for the United Kingdom, not `UK`). For a country Reception has a language for, the receptionist starts in its most common one unless `language` is given, and the business's own prices use the country's currency. A `phone_number` has to be from this country. The owner can change it in sign-up.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub business_country: Option<CountryCode>,
+    /// The language the receptionist starts in, as one of Reception's language codes, such as `fr`, or `pt-br` for Brazilian Portuguese; not a locale like `fr-CA` or a name like `French`. Needs `business_country`. A language set by your default template takes precedence.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<SupportedLang>,
     /// Bill the workspace's own customer instead of the reseller: it checks out and sees its billing itself, and the reseller earns a commission. Only for a reseller on standard billing.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub charge_customer: Option<bool>,
@@ -43,6 +49,8 @@ impl ReceptionProvisionResellerWorkspaceRequest {
 pub struct ReceptionProvisionResellerWorkspaceRequestBuilder {
     business_name: Option<String>,
     vertical: Option<ReceptionVertical>,
+    business_country: Option<CountryCode>,
+    language: Option<SupportedLang>,
     charge_customer: Option<bool>,
     subscription: Option<ProvisionResellerWorkspaceSubscription>,
     phone_number: Option<String>,
@@ -60,6 +68,16 @@ impl ReceptionProvisionResellerWorkspaceRequestBuilder {
 
     pub fn vertical(mut self, value: ReceptionVertical) -> Self {
         self.vertical = Some(value);
+        self
+    }
+
+    pub fn business_country(mut self, value: CountryCode) -> Self {
+        self.business_country = Some(value);
+        self
+    }
+
+    pub fn language(mut self, value: SupportedLang) -> Self {
+        self.language = Some(value);
         self
     }
 
@@ -105,6 +123,8 @@ impl ReceptionProvisionResellerWorkspaceRequestBuilder {
         Ok(ReceptionProvisionResellerWorkspaceRequest {
             business_name: self.business_name.ok_or_else(|| BuildError::missing_field("business_name"))?,
             vertical: self.vertical,
+            business_country: self.business_country,
+            language: self.language,
             charge_customer: self.charge_customer,
             subscription: self.subscription,
             phone_number: self.phone_number,

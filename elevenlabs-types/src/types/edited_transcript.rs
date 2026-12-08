@@ -6,6 +6,9 @@ use super::*;
 pub struct EditedTranscript {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub message_type: Option<String>,
+    /// Zero-based audio channel index, present on multichannel sessions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub channel_index: Option<i64>,
     /// The committed transcript text the edit instruction was applied to.
     #[serde(default)]
     pub text: String,
@@ -24,6 +27,7 @@ impl EditedTranscript {
 #[non_exhaustive]
 pub struct EditedTranscriptBuilder {
     message_type: Option<String>,
+    channel_index: Option<i64>,
     text: Option<String>,
     edited_text: Option<String>,
 }
@@ -31,6 +35,11 @@ pub struct EditedTranscriptBuilder {
 impl EditedTranscriptBuilder {
     pub fn message_type(mut self, value: impl Into<String>) -> Self {
         self.message_type = Some(value.into());
+        self
+    }
+
+    pub fn channel_index(mut self, value: i64) -> Self {
+        self.channel_index = Some(value);
         self
     }
 
@@ -51,6 +60,7 @@ impl EditedTranscriptBuilder {
     pub fn build(self) -> Result<EditedTranscript, BuildError> {
         Ok(EditedTranscript {
             message_type: self.message_type,
+            channel_index: self.channel_index,
             text: self.text.ok_or_else(|| BuildError::missing_field("text"))?,
             edited_text: self.edited_text.ok_or_else(|| BuildError::missing_field("edited_text"))?,
         })

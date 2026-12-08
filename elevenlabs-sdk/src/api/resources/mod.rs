@@ -23,13 +23,13 @@
 //! - **workspace**
 //! - **ServiceAccounts**
 //! - **Webhooks**
-//! - **Music**
 //! - **SpeechToText**
 //! - **ForcedAlignment**
 //! - **Agents**
 //! - **Speech Engine**
 //! - **EnvironmentVariables**
 //! - **Environments**
+//! - **Music**
 //! - **Assets**
 //! - **CustomerSupport**
 //! - **Flows**
@@ -98,13 +98,13 @@ pub struct ApiClient {
     pub workspace: WorkspaceClient,
     pub service_accounts: ServiceAccountsClient,
     pub webhooks: WebhooksClient,
-    pub music: MusicClient,
     pub speech_to_text: SpeechToTextClient,
     pub forced_alignment: ForcedAlignmentClient,
     pub agents: AgentsClient,
     pub speech_engine: SpeechEngineClient,
     pub environment_variables: EnvironmentVariablesClient,
     pub environments: EnvironmentsClient,
+    pub music: MusicClient,
     pub assets: AssetsClient,
     pub customer_support: CustomerSupportClient,
     pub flows: FlowsClient,
@@ -139,13 +139,13 @@ impl ApiClient {
             workspace: WorkspaceClient::new(config.clone())?,
             service_accounts: ServiceAccountsClient::new(config.clone())?,
             webhooks: WebhooksClient::new(config.clone())?,
-            music: MusicClient::new(config.clone())?,
             speech_to_text: SpeechToTextClient::new(config.clone())?,
             forced_alignment: ForcedAlignmentClient::new(config.clone())?,
             agents: AgentsClient::new(config.clone())?,
             speech_engine: SpeechEngineClient::new(config.clone())?,
             environment_variables: EnvironmentVariablesClient::new(config.clone())?,
             environments: EnvironmentsClient::new(config.clone())?,
+            music: MusicClient::new(config.clone())?,
             assets: AssetsClient::new(config.clone())?,
             customer_support: CustomerSupportClient::new(config.clone())?,
             flows: FlowsClient::new(config.clone())?,
