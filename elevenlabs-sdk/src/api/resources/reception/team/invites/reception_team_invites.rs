@@ -88,7 +88,7 @@ impl InvitesClient {
     ///         .create(
     ///             &CreateTeamInviteRequest {
     ///                 email: "sam@example.com".to_string(),
-    ///                 role: None,
+    ///                 ..Default::default()
     ///             },
     ///             Some(RequestOptions::new().additional_header("xi-workspace-id", "xi-workspace-id")),
     ///         )

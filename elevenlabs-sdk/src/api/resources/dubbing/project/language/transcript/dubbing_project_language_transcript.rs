@@ -235,23 +235,16 @@ impl TranscriptClient3 {
     ///         ..Default::default()
     ///     };
     ///     let client = ElevenlabsClient::new(config).expect("Failed to build client");
-    ///     client
-    ///         .dubbing
-    ///         .project
-    ///         .language
-    ///         .transcript
-    ///         .regenerate(
-    ///             &"proj_1601kwkyxp0hfzvtmyxwqxx6mcy3".to_string(),
-    ///             &"lang_1001kwkyxp0je6ktn4knsfrasx5s".to_string(),
-    ///             None,
-    ///         )
-    ///         .await;
+    ///     client.dubbing.project.language.transcript.regenerate(&"proj_1601kwkyxp0hfzvtmyxwqxx6mcy3".to_string(), &"lang_1001kwkyxp0je6ktn4knsfrasx5s".to_string(), &BodyRegenerateDubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost {
+    ///         ..Default::default()
+    ///     }, None).await;
     /// }
     /// ```
     pub async fn regenerate(
         &self,
         project_id: &str,
         language_id: &str,
+        request: &BodyRegenerateDubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost,
         options: Option<RequestOptions>,
     ) -> Result<DubbingRegenerateResponse, ApiError> {
         self.http_client
@@ -261,7 +254,7 @@ impl TranscriptClient3 {
                     "v1/dubbing/project/{}/language/{}/transcript/regenerate",
                     project_id, language_id
                 ),
-                None,
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
                 None,
                 options,
             )

@@ -117,6 +117,7 @@ impl MergeProposalsClient {
     ///                 title: "title".to_string(),
     ///                 description: None,
     ///                 requested_reviewer_user_ids: None,
+    ///                 issue_id: None,
     ///                 triage_ticket_id: None,
     ///             },
     ///             None,

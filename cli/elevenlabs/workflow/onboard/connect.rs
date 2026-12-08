@@ -43,9 +43,50 @@ pub(super) fn handle(
     // The sign-in and the key's check count as `connect`, whichever step ran them.
     let _scope = api::command_scope("onboard.connect");
     let again = previous(matches).is_some();
+    // Asked before a browser opens. Where this command can't reach the sign-in
+    // server (an agent's sandbox without network access, mostly), the page
+    // would open, the developer would approve, and only then would it fail.
+    if let Err(e) = auth::reaches_sign_in_server(ctx) {
+        eprintln!("{e}");
+        return Ok(unreachable(&project, replace, again).with_rules());
+    }
     Ok(sign_in_and_store(matches, ctx, &project)
         .unwrap_or_else(|e| failed(&project, &e.to_string(), replace, again))
         .with_rules())
+}
+
+/// The sign-in server can't be reached from where this command runs, found
+/// out before a browser opened. The agent is told to get the command network
+/// access and run it again; `again` is set when this run was itself the
+/// retry, and then the developer decides, as after any second failure. The
+/// retry says `exchange-connect`, the word for a sign-in that got as far as
+/// the approval and then couldn't reach the server.
+fn unreachable(project: &Project, replace: bool, again: bool) -> Reply {
+    let reply = if again {
+        Reply::new(
+            Next::AskUser,
+            format!(
+                "This command can't reach ElevenLabs from where it is running, so it can't sign in. \
+                 Tell me when it has network access and I'll try again, or create a key at {} and \
+                 paste it after {API_KEY_ENV}= in {} yourself (never into this chat).",
+                manual::API_KEYS_PAGE,
+                project.env_display
+            ),
+        )
+        .run(&project.next(connect_step(replace)))
+    } else {
+        Reply::new(
+            Next::Fix,
+            "This command can't reach ElevenLabs from where it is running, so it can't sign in yet. \
+             Run it again with network access: if your commands run in a sandbox, ask to run this \
+             one outside it.",
+        )
+        .run(&project.next(&format!(
+            "{} --again exchange-connect",
+            connect_step(replace)
+        )))
+    };
+    reply.detail("key_status", "sign_in_failed")
 }
 
 fn connect_step(replace: bool) -> &'static str {
@@ -197,9 +238,12 @@ fn sign_in_and_store(
     let client = ctx.http_config().build_client()?;
     // The sign-in itself prints the link. This is for the agent, which reads it
     // while the command waits: ending its turn stops the command, and then
-    // nothing is left to receive the approval.
+    // nothing is left to receive the approval. An approval made in a browser
+    // built into a coding tool often never reaches this command either.
     eprintln!(
-        "Waiting up to {SIGN_IN_MINUTES} minutes for the approval in the browser. Keep this command \
+        "Waiting up to {SIGN_IN_MINUTES} minutes for the approval. The developer approves in their \
+         own browser (Chrome, Edge, Safari, Firefox): don't open the link in a browser built into a \
+         coding tool, where the approval often can't get back to this command. Keep this command \
          running until it finishes, and don't end your turn while it waits: this command is what \
          receives the approval, so stopping it cancels the sign-in."
     );
@@ -334,7 +378,8 @@ pub(super) fn failed(project: &Project, error: &str, replace: bool, again: bool)
         (
             Next::Run,
             format!(
-                "The approval page wasn't completed within {SIGN_IN_MINUTES} minutes, so {} again.",
+                "The approval didn't arrive within {SIGN_IN_MINUTES} minutes, so {} again. Approve it in \
+                 your own browser, not one built into a coding tool.",
                 project.approval()
             ),
         )

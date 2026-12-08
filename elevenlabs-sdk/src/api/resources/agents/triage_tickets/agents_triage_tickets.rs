@@ -13,7 +13,7 @@ impl TriageTicketsClient {
         })
     }
 
-    /// List an agent's issues, ordered by most recently created first unless sorted by priority. These are issues about the agent's own performance on a conversation (to work on with Architect), not tickets an agent opens for end users.
+    /// List an agent's issues, ordered by most recently created first unless sorted by priority. These are issues about the agent's own performance on a conversation (to work on with Architect), not issues an agent opens for end users.
     ///
     /// # Arguments
     ///
@@ -26,7 +26,8 @@ impl TriageTicketsClient {
     /// * `owner_user_id` - Filter agent issues by creator. Use 'agent' for agent-raised issues.
     /// * `assignee_user_id` - Filter agent issues by assignee. Use 'unassigned' for issues with no assignee.
     /// * `label` - Filter agent issues by an exact label.
-    /// * `merged_into_ticket_id` - Filter agent issues merged into this issue.
+    /// * `merged_into_issue_id` - Filter agent issues merged into this issue.
+    /// * `merged_into_ticket_id` - Deprecated: use `merged_into_issue_id`.
     /// * `search` - Case-insensitive free-text search across the agent issue's title, description, comments, and turn comments.
     /// * `cursor` - Used for fetching next page. Cursor is returned in the response.
     /// * `options` - Additional request options such as headers, timeout, etc.
@@ -54,13 +55,14 @@ impl TriageTicketsClient {
     ///             &AgentsTriageTicketsListQueryRequest {
     ///                 page_size: Some(1),
     ///                 conversation_id: Some("conversation_id".to_string()),
-    ///                 status: Some(AgentConversationTicketStatus::Open),
-    ///                 sources: vec![Some(AgentConversationTicketSource::Qa)],
-    ///                 priorities: vec![Some(AgentConversationTicketPriority::Low)],
-    ///                 sort_by: Some(AgentConversationTicketSortBy::CreatedAt),
+    ///                 status: Some(AgentIssueStatus::Open),
+    ///                 sources: vec![Some(AgentIssueSource::Qa)],
+    ///                 priorities: vec![Some(AgentIssuePriority::Low)],
+    ///                 sort_by: Some(AgentIssueSortBy::CreatedAt),
     ///                 owner_user_id: Some("owner_user_id".to_string()),
     ///                 assignee_user_id: Some("assignee_user_id".to_string()),
     ///                 label: Some("label".to_string()),
+    ///                 merged_into_issue_id: Some("merged_into_issue_id".to_string()),
     ///                 merged_into_ticket_id: Some("merged_into_ticket_id".to_string()),
     ///                 search: Some("search".to_string()),
     ///                 cursor: Some("cursor".to_string()),
@@ -75,7 +77,7 @@ impl TriageTicketsClient {
         agent_id: &str,
         request: &AgentsTriageTicketsListQueryRequest,
         options: Option<RequestOptions>,
-    ) -> Result<GetAgentConversationTicketsPageResponseModel, ApiError> {
+    ) -> Result<GetAgentIssuesPageResponseModel, ApiError> {
         self.http_client
             .execute_request(
                 Method::GET,
@@ -91,6 +93,7 @@ impl TriageTicketsClient {
                     .string("owner_user_id", request.owner_user_id.clone())
                     .string("assignee_user_id", request.assignee_user_id.clone())
                     .string("label", request.label.clone())
+                    .string("merged_into_issue_id", request.merged_into_issue_id.clone())
                     .string(
                         "merged_into_ticket_id",
                         request.merged_into_ticket_id.clone(),
@@ -107,6 +110,7 @@ impl TriageTicketsClient {
     ///
     /// # Arguments
     ///
+    /// * `request` - Manual agent issue to create.
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns
@@ -129,10 +133,9 @@ impl TriageTicketsClient {
     ///         .triage_tickets
     ///         .create_manual(
     ///             &"agent_id".to_string(),
-    ///             &CreateManualTicketRequestModel {
+    ///             &CreateManualIssueRequestModel {
     ///                 qa_comment: "qa_comment".to_string(),
-    ///                 title: None,
-    ///                 priority: None,
+    ///                 ..Default::default()
     ///             },
     ///             None,
     ///         )
@@ -142,9 +145,9 @@ impl TriageTicketsClient {
     pub async fn create_manual(
         &self,
         agent_id: &str,
-        request: &CreateManualTicketRequestModel,
+        request: &CreateManualIssueRequestModel,
         options: Option<RequestOptions>,
-    ) -> Result<AgentConversationTicketResponseModel, ApiError> {
+    ) -> Result<AgentIssueResponseModel, ApiError> {
         self.http_client
             .execute_request(
                 Method::POST,
@@ -162,6 +165,7 @@ impl TriageTicketsClient {
     ///
     /// * `page_size` - How many agent issues to return. Can not exceed 100.
     /// * `agent_id` - Only issues for this agent.
+    /// * `conversation_id` - Filter agent issues by conversation id.
     /// * `status` - Filter agent issues by status.
     /// * `sources` - Filter agent issues by how they were raised (qa, agent, manual). Repeat the parameter to filter by multiple sources.
     /// * `priorities` - Filter agent issues by priority. Repeat the parameter to filter by multiple priorities.
@@ -169,7 +173,8 @@ impl TriageTicketsClient {
     /// * `owner_user_id` - Filter agent issues by creator. Use 'agent' for agent-raised issues.
     /// * `assignee_user_id` - Filter agent issues by assignee. Use 'unassigned' for issues with no assignee.
     /// * `label` - Filter agent issues by an exact label.
-    /// * `merged_into_ticket_id` - Filter agent issues merged into this issue.
+    /// * `merged_into_issue_id` - Filter agent issues merged into this issue.
+    /// * `merged_into_ticket_id` - Deprecated: use `merged_into_issue_id`.
     /// * `search` - Case-insensitive free-text search across the agent issue's title, description, comments, and turn comments.
     /// * `cursor` - Used for fetching next page. Cursor is returned in the response.
     /// * `options` - Additional request options such as headers, timeout, etc.
@@ -193,16 +198,18 @@ impl TriageTicketsClient {
     ///         .agents
     ///         .triage_tickets
     ///         .list_for_workspace(
-    ///             &ListForWorkspaceQueryRequest {
+    ///             &AgentsTriageTicketsListForWorkspaceQueryRequest {
     ///                 page_size: Some(1),
     ///                 agent_id: Some("agent_id".to_string()),
-    ///                 status: Some(AgentConversationTicketStatus::Open),
-    ///                 sources: vec![Some(AgentConversationTicketSource::Qa)],
-    ///                 priorities: vec![Some(AgentConversationTicketPriority::Low)],
-    ///                 sort_by: Some(AgentConversationTicketSortBy::CreatedAt),
+    ///                 conversation_id: Some("conversation_id".to_string()),
+    ///                 status: Some(AgentIssueStatus::Open),
+    ///                 sources: vec![Some(AgentIssueSource::Qa)],
+    ///                 priorities: vec![Some(AgentIssuePriority::Low)],
+    ///                 sort_by: Some(AgentIssueSortBy::CreatedAt),
     ///                 owner_user_id: Some("owner_user_id".to_string()),
     ///                 assignee_user_id: Some("assignee_user_id".to_string()),
     ///                 label: Some("label".to_string()),
+    ///                 merged_into_issue_id: Some("merged_into_issue_id".to_string()),
     ///                 merged_into_ticket_id: Some("merged_into_ticket_id".to_string()),
     ///                 search: Some("search".to_string()),
     ///                 cursor: Some("cursor".to_string()),
@@ -214,9 +221,9 @@ impl TriageTicketsClient {
     /// ```
     pub async fn list_for_workspace(
         &self,
-        request: &ListForWorkspaceQueryRequest,
+        request: &AgentsTriageTicketsListForWorkspaceQueryRequest,
         options: Option<RequestOptions>,
-    ) -> Result<GetAgentConversationTicketsPageResponseModel, ApiError> {
+    ) -> Result<GetAgentIssuesPageResponseModel, ApiError> {
         self.http_client
             .execute_request(
                 Method::GET,
@@ -225,6 +232,7 @@ impl TriageTicketsClient {
                 QueryBuilder::new()
                     .int("page_size", request.page_size.clone())
                     .string("agent_id", request.agent_id.clone())
+                    .string("conversation_id", request.conversation_id.clone())
                     .serialize("status", request.status.clone())
                     .serialize_array("sources", request.sources.clone())
                     .serialize_array("priorities", request.priorities.clone())
@@ -232,6 +240,7 @@ impl TriageTicketsClient {
                     .string("owner_user_id", request.owner_user_id.clone())
                     .string("assignee_user_id", request.assignee_user_id.clone())
                     .string("label", request.label.clone())
+                    .string("merged_into_issue_id", request.merged_into_issue_id.clone())
                     .string(
                         "merged_into_ticket_id",
                         request.merged_into_ticket_id.clone(),
@@ -248,6 +257,7 @@ impl TriageTicketsClient {
     ///
     /// # Arguments
     ///
+    /// * `request` - Agent issue to create.
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns
@@ -269,12 +279,9 @@ impl TriageTicketsClient {
     ///         .agents
     ///         .triage_tickets
     ///         .create(
-    ///             &CreateAgentConversationTicketRequestModel {
+    ///             &CreateAgentIssueRequestModel {
     ///                 conversation_id: "conversation_id".to_string(),
-    ///                 title: None,
-    ///                 qa_comment: None,
-    ///                 turn_comments: None,
-    ///                 priority: None,
+    ///                 ..Default::default()
     ///             },
     ///             None,
     ///         )
@@ -283,9 +290,9 @@ impl TriageTicketsClient {
     /// ```
     pub async fn create(
         &self,
-        request: &CreateAgentConversationTicketRequestModel,
+        request: &CreateAgentIssueRequestModel,
         options: Option<RequestOptions>,
-    ) -> Result<AgentConversationTicketResponseModel, ApiError> {
+    ) -> Result<AgentIssueResponseModel, ApiError> {
         self.http_client
             .execute_request(
                 Method::POST,
@@ -376,7 +383,7 @@ impl TriageTicketsClient {
         &self,
         agentqa_ticket_id: &str,
         options: Option<RequestOptions>,
-    ) -> Result<AgentConversationTicketResponseModel, ApiError> {
+    ) -> Result<AgentIssueResponseModel, ApiError> {
         self.http_client
             .execute_request(
                 Method::GET,
@@ -436,6 +443,7 @@ impl TriageTicketsClient {
     ///
     /// # Arguments
     ///
+    /// * `request` - Fields to update. Omit a field to leave it unchanged.
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns
@@ -458,7 +466,7 @@ impl TriageTicketsClient {
     ///         .triage_tickets
     ///         .update(
     ///             &"agentqa_ticket_id".to_string(),
-    ///             &PatchAgentConversationTicketRequestModel {
+    ///             &PatchAgentIssueRequestModel {
     ///                 ..Default::default()
     ///             },
     ///             None,
@@ -469,9 +477,9 @@ impl TriageTicketsClient {
     pub async fn update(
         &self,
         agentqa_ticket_id: &str,
-        request: &PatchAgentConversationTicketRequestModel,
+        request: &PatchAgentIssueRequestModel,
         options: Option<RequestOptions>,
-    ) -> Result<AgentConversationTicketResponseModel, ApiError> {
+    ) -> Result<AgentIssueResponseModel, ApiError> {
         self.http_client
             .execute_request(
                 Method::PATCH,
@@ -487,6 +495,7 @@ impl TriageTicketsClient {
     ///
     /// # Arguments
     ///
+    /// * `request` - Comment to append.
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns
@@ -509,8 +518,9 @@ impl TriageTicketsClient {
     ///         .triage_tickets
     ///         .add_comment(
     ///             &"agentqa_ticket_id".to_string(),
-    ///             &AddTicketCommentRequestModel {
+    ///             &AddIssueCommentRequestModel {
     ///                 comment: "comment".to_string(),
+    ///                 ..Default::default()
     ///             },
     ///             None,
     ///         )
@@ -520,9 +530,9 @@ impl TriageTicketsClient {
     pub async fn add_comment(
         &self,
         agentqa_ticket_id: &str,
-        request: &AddTicketCommentRequestModel,
+        request: &AddIssueCommentRequestModel,
         options: Option<RequestOptions>,
-    ) -> Result<AgentConversationTicketResponseModel, ApiError> {
+    ) -> Result<AgentIssueResponseModel, ApiError> {
         self.http_client
             .execute_request(
                 Method::POST,
@@ -538,6 +548,7 @@ impl TriageTicketsClient {
     ///
     /// # Arguments
     ///
+    /// * `request` - Agent issues to merge into this one.
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns
@@ -560,8 +571,9 @@ impl TriageTicketsClient {
     ///         .triage_tickets
     ///         .merge(
     ///             &"agentqa_ticket_id".to_string(),
-    ///             &MergeAgentConversationTicketsRequestModel {
-    ///                 source_ticket_ids: vec!["source_ticket_ids".to_string()],
+    ///             &MergeAgentIssuesRequestModel {
+    ///                 source_issue_ids: vec!["source_issue_ids".to_string()],
+    ///                 ..Default::default()
     ///             },
     ///             None,
     ///         )
@@ -571,9 +583,9 @@ impl TriageTicketsClient {
     pub async fn merge(
         &self,
         agentqa_ticket_id: &str,
-        request: &MergeAgentConversationTicketsRequestModel,
+        request: &MergeAgentIssuesRequestModel,
         options: Option<RequestOptions>,
-    ) -> Result<AgentConversationTicketResponseModel, ApiError> {
+    ) -> Result<AgentIssueResponseModel, ApiError> {
         self.http_client
             .execute_request(
                 Method::POST,
@@ -589,6 +601,7 @@ impl TriageTicketsClient {
     ///
     /// # Arguments
     ///
+    /// * `request` - Turn-level comment to append.
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns
@@ -614,6 +627,7 @@ impl TriageTicketsClient {
     ///             &AddTurnCommentRequestModel {
     ///                 turn_index: 1,
     ///                 comment: "comment".to_string(),
+    ///                 ..Default::default()
     ///             },
     ///             None,
     ///         )
@@ -625,7 +639,7 @@ impl TriageTicketsClient {
         agentqa_ticket_id: &str,
         request: &AddTurnCommentRequestModel,
         options: Option<RequestOptions>,
-    ) -> Result<AgentConversationTicketResponseModel, ApiError> {
+    ) -> Result<AgentIssueResponseModel, ApiError> {
         self.http_client
             .execute_request(
                 Method::POST,

@@ -25,6 +25,13 @@ pub enum StreamEnvelopeEvent {
             agent_response_event: AgentResponseClientEventData,
         },
 
+        #[serde(rename = "agent_response_metadata")]
+        #[non_exhaustive]
+        AgentResponseMetadata {
+            #[serde(default)]
+            agent_response_metadata_event: AgentResponseMetadataClientEventData,
+        },
+
         #[serde(rename = "agent_tool_request")]
         #[non_exhaustive]
         AgentToolRequest {
@@ -39,11 +46,31 @@ pub enum StreamEnvelopeEvent {
             agent_tool_response: AgentToolResponseClientEventData,
         },
 
+        #[serde(rename = "agent_tool_response_full_payload")]
+        #[non_exhaustive]
+        AgentToolResponseFullPayload {
+            #[serde(default)]
+            agent_tool_response_full_payload: AgentToolResponseFullPayloadClientEventData,
+        },
+
         #[serde(rename = "client_tool_call")]
         #[non_exhaustive]
         ClientToolCall {
             #[serde(default)]
             client_tool_call: ClientToolCallClientEventData,
+        },
+
+        #[serde(rename = "context_usage")]
+        #[non_exhaustive]
+        ContextUsage {
+            #[serde(default)]
+            context_usage_event: ContextUsageClientEventData,
+        },
+
+        #[serde(rename = "mcp_tool_call")]
+        #[non_exhaustive]
+        McpToolCall {
+            mcp_tool_call: McpToolCallClientEventMcpToolCall,
         },
 
         #[serde(rename = "stream_ended")]
@@ -72,6 +99,10 @@ impl StreamEnvelopeEvent {
         Self::AgentResponse { agent_response_event }
     }
 
+    pub fn agent_response_metadata(agent_response_metadata_event: AgentResponseMetadataClientEventData) -> Self {
+        Self::AgentResponseMetadata { agent_response_metadata_event }
+    }
+
     pub fn agent_tool_request(agent_tool_request: AgentToolRequestClientEventData) -> Self {
         Self::AgentToolRequest { agent_tool_request }
     }
@@ -80,8 +111,20 @@ impl StreamEnvelopeEvent {
         Self::AgentToolResponse { agent_tool_response }
     }
 
+    pub fn agent_tool_response_full_payload(agent_tool_response_full_payload: AgentToolResponseFullPayloadClientEventData) -> Self {
+        Self::AgentToolResponseFullPayload { agent_tool_response_full_payload }
+    }
+
     pub fn client_tool_call(client_tool_call: ClientToolCallClientEventData) -> Self {
         Self::ClientToolCall { client_tool_call }
+    }
+
+    pub fn context_usage(context_usage_event: ContextUsageClientEventData) -> Self {
+        Self::ContextUsage { context_usage_event }
+    }
+
+    pub fn mcp_tool_call(mcp_tool_call: McpToolCallClientEventMcpToolCall) -> Self {
+        Self::McpToolCall { mcp_tool_call }
     }
 
     pub fn stream_ended(stream_ended_event: StreamEndedData) -> Self {

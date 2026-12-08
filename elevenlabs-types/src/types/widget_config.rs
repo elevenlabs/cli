@@ -118,6 +118,9 @@ pub struct WidgetConfig {
     /// Whether the widget can be dismissed by the user
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dismissible: Option<bool>,
+    /// Whether the launcher starts as just the agent's logo: never, on screens under 768px wide, or always
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start_collapsed: Option<WidgetStartCollapsed>,
     /// Whether to show agent working/done/error status during tool use
     #[serde(skip_serializing_if = "Option::is_none")]
     pub show_agent_status: Option<bool>,
@@ -212,6 +215,7 @@ pub struct WidgetConfigBuilder {
     default_expanded: Option<bool>,
     always_expanded: Option<bool>,
     dismissible: Option<bool>,
+    start_collapsed: Option<WidgetStartCollapsed>,
     show_agent_status: Option<bool>,
     show_conversation_id: Option<bool>,
     strip_audio_tags: Option<bool>,
@@ -420,6 +424,11 @@ impl WidgetConfigBuilder {
         self
     }
 
+    pub fn start_collapsed(mut self, value: WidgetStartCollapsed) -> Self {
+        self.start_collapsed = Some(value);
+        self
+    }
+
     pub fn show_agent_status(mut self, value: bool) -> Self {
         self.show_agent_status = Some(value);
         self
@@ -536,6 +545,7 @@ impl WidgetConfigBuilder {
             default_expanded: self.default_expanded,
             always_expanded: self.always_expanded,
             dismissible: self.dismissible,
+            start_collapsed: self.start_collapsed,
             show_agent_status: self.show_agent_status,
             show_conversation_id: self.show_conversation_id,
             strip_audio_tags: self.strip_audio_tags,

@@ -5,10 +5,10 @@ use super::*;
 /// Signed, time-limited download URLs for a language target's outputs.
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
 pub struct DubbingLanguageOutputs {
-    /// Signed URL for the dubbed lossless audio track, in FLAC. The link expires one hour after it is issued; re-read the language target for a fresh one.
+    /// Signed URL for the dubbed lossless audio track, in FLAC. The link is valid for at least one hour after it is issued; re-read the language target for a fresh one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lossless_audio: Option<String>,
-    /// Signed URL for the translated lines as WebVTT subtitles, timed to the source speech. Null when none are available, such as for languages dubbed before subtitles were produced. The link expires one hour after it is issued.
+    /// Signed URL for the translated lines as WebVTT subtitles, timed to the source speech. Null when none are available, such as for languages dubbed before subtitles were produced. The link is valid for at least one hour after it is issued.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subtitles: Option<String>,
 }

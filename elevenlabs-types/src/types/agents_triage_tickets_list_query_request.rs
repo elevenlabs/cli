@@ -13,16 +13,16 @@ pub struct AgentsTriageTicketsListQueryRequest {
     pub conversation_id: Option<String>,
     /// Filter agent issues by status.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub status: Option<AgentConversationTicketStatus>,
+    pub status: Option<AgentIssueStatus>,
     /// Filter agent issues by how they were raised (qa, agent, manual). Repeat the parameter to filter by multiple sources.
     #[serde(default)]
-    pub sources: Vec<Option<AgentConversationTicketSource>>,
+    pub sources: Vec<Option<AgentIssueSource>>,
     /// Filter agent issues by priority. Repeat the parameter to filter by multiple priorities.
     #[serde(default)]
-    pub priorities: Vec<Option<AgentConversationTicketPriority>>,
+    pub priorities: Vec<Option<AgentIssuePriority>>,
     /// Order by most recently created, by priority (most urgent first, then most recently created), by most recently reported (the newest report merged into the agent issue, else its creation), or by report count (most reports merged into the agent issue first, then most recently created).
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub sort_by: Option<AgentConversationTicketSortBy>,
+    pub sort_by: Option<AgentIssueSortBy>,
     /// Filter agent issues by creator. Use 'agent' for agent-raised issues.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub owner_user_id: Option<String>,
@@ -33,6 +33,9 @@ pub struct AgentsTriageTicketsListQueryRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     /// Filter agent issues merged into this issue.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub merged_into_issue_id: Option<String>,
+    /// Deprecated: use `merged_into_issue_id`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub merged_into_ticket_id: Option<String>,
     /// Case-insensitive free-text search across the agent issue's title, description, comments, and turn comments.
@@ -54,13 +57,14 @@ impl AgentsTriageTicketsListQueryRequest {
 pub struct AgentsTriageTicketsListQueryRequestBuilder {
     page_size: Option<i64>,
     conversation_id: Option<String>,
-    status: Option<AgentConversationTicketStatus>,
-    sources: Option<Vec<Option<AgentConversationTicketSource>>>,
-    priorities: Option<Vec<Option<AgentConversationTicketPriority>>>,
-    sort_by: Option<AgentConversationTicketSortBy>,
+    status: Option<AgentIssueStatus>,
+    sources: Option<Vec<Option<AgentIssueSource>>>,
+    priorities: Option<Vec<Option<AgentIssuePriority>>>,
+    sort_by: Option<AgentIssueSortBy>,
     owner_user_id: Option<String>,
     assignee_user_id: Option<String>,
     label: Option<String>,
+    merged_into_issue_id: Option<String>,
     merged_into_ticket_id: Option<String>,
     search: Option<String>,
     cursor: Option<String>,
@@ -77,22 +81,22 @@ impl AgentsTriageTicketsListQueryRequestBuilder {
         self
     }
 
-    pub fn status(mut self, value: AgentConversationTicketStatus) -> Self {
+    pub fn status(mut self, value: AgentIssueStatus) -> Self {
         self.status = Some(value);
         self
     }
 
-    pub fn sources(mut self, value: Vec<Option<AgentConversationTicketSource>>) -> Self {
+    pub fn sources(mut self, value: Vec<Option<AgentIssueSource>>) -> Self {
         self.sources = Some(value);
         self
     }
 
-    pub fn priorities(mut self, value: Vec<Option<AgentConversationTicketPriority>>) -> Self {
+    pub fn priorities(mut self, value: Vec<Option<AgentIssuePriority>>) -> Self {
         self.priorities = Some(value);
         self
     }
 
-    pub fn sort_by(mut self, value: AgentConversationTicketSortBy) -> Self {
+    pub fn sort_by(mut self, value: AgentIssueSortBy) -> Self {
         self.sort_by = Some(value);
         self
     }
@@ -109,6 +113,11 @@ impl AgentsTriageTicketsListQueryRequestBuilder {
 
     pub fn label(mut self, value: impl Into<String>) -> Self {
         self.label = Some(value.into());
+        self
+    }
+
+    pub fn merged_into_issue_id(mut self, value: impl Into<String>) -> Self {
+        self.merged_into_issue_id = Some(value.into());
         self
     }
 
@@ -142,6 +151,7 @@ impl AgentsTriageTicketsListQueryRequestBuilder {
             owner_user_id: self.owner_user_id,
             assignee_user_id: self.assignee_user_id,
             label: self.label,
+            merged_into_issue_id: self.merged_into_issue_id,
             merged_into_ticket_id: self.merged_into_ticket_id,
             search: self.search,
             cursor: self.cursor,

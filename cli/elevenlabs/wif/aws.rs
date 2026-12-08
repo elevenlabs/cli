@@ -118,7 +118,7 @@ async fn credentials(http: &reqwest::Client, imds: &mut Imds<'_>) -> Result<Cred
                 require_container_uri(&full)?;
                 full
             }
-            None => format!("{ECS_RELATIVE_HOST}{}", relative.unwrap_or_default()),
+            None => container_relative_url(&relative.unwrap_or_default())?,
         };
         let mut request = http.get(&url);
         if let Some(token) = container_authorization()? {
@@ -165,6 +165,26 @@ fn require_container_uri(uri: &str) -> Result<(), WifError> {
             "AWS_CONTAINER_CREDENTIALS_FULL_URI must be https, loopback, or an ECS or EKS container address",
         ))
     }
+}
+
+/// The ECS agent URL for a relative URI, which must be a path: anything else could move the host.
+fn container_relative_url(relative: &str) -> Result<String, WifError> {
+    let fail = || {
+        source_unavailable("AWS_CONTAINER_CREDENTIALS_RELATIVE_URI must be a path starting with /")
+    };
+    if !relative.starts_with('/') {
+        return Err(fail());
+    }
+    let url = Url::parse(&format!("{ECS_RELATIVE_HOST}{relative}")).map_err(|_| fail())?;
+    let agent = Url::parse(ECS_RELATIVE_HOST).map_err(|_| fail())?;
+    if url.host_str() != agent.host_str()
+        || url.port() != agent.port()
+        || !url.username().is_empty()
+        || url.password().is_some()
+    {
+        return Err(fail());
+    }
+    Ok(url.to_string())
 }
 
 /// The container credentials authorization: AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE (EKS Pod
@@ -315,7 +335,29 @@ fn amz_date(t: std::time::SystemTime) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{amz_date, require_container_uri};
+    use super::{amz_date, container_relative_url, require_container_uri};
+
+    #[test]
+    fn relative_uri_stays_a_path_on_the_ecs_agent() {
+        assert_eq!(
+            container_relative_url("/v2/credentials/abc").unwrap(),
+            "http://169.254.170.2/v2/credentials/abc"
+        );
+        assert_eq!(
+            container_relative_url("//other.example/x").unwrap(),
+            "http://169.254.170.2//other.example/x"
+        );
+        for bad in [
+            ".attacker.example/credentials",
+            "@attacker.example/x",
+            ":80@attacker.example/x",
+            ":8080/x",
+            "v2/credentials",
+            "",
+        ] {
+            assert!(container_relative_url(bad).is_err(), "{bad}");
+        }
+    }
 
     #[test]
     fn container_uri_needs_https_or_a_local_address() {

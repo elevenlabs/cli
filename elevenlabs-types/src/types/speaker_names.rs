@@ -9,6 +9,9 @@ use super::*;
 pub struct SpeakerNames {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub message_type: Option<String>,
+    /// Zero-based audio channel index, present on multichannel sessions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub channel_index: Option<i64>,
     #[serde(default)]
     pub speaker_names: HashMap<String, String>,
 }
@@ -23,12 +26,18 @@ impl SpeakerNames {
 #[non_exhaustive]
 pub struct SpeakerNamesBuilder {
     message_type: Option<String>,
+    channel_index: Option<i64>,
     speaker_names: Option<HashMap<String, String>>,
 }
 
 impl SpeakerNamesBuilder {
     pub fn message_type(mut self, value: impl Into<String>) -> Self {
         self.message_type = Some(value.into());
+        self
+    }
+
+    pub fn channel_index(mut self, value: i64) -> Self {
+        self.channel_index = Some(value);
         self
     }
 
@@ -43,6 +52,7 @@ impl SpeakerNamesBuilder {
     pub fn build(self) -> Result<SpeakerNames, BuildError> {
         Ok(SpeakerNames {
             message_type: self.message_type,
+            channel_index: self.channel_index,
             speaker_names: self.speaker_names.ok_or_else(|| BuildError::missing_field("speaker_names"))?,
         })
     }

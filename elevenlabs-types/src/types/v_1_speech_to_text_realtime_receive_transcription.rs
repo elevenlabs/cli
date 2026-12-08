@@ -27,6 +27,10 @@ pub enum ReceiveTranscription {
 
         ScribeWarning(ScribeWarning),
 
+        KeytermsUpdated(KeytermsUpdated),
+
+        KeytermsUpdateRejected(KeytermsUpdateRejected),
+
         ScribeErrorPayload(ScribeErrorPayload),
 
         ScribeAuthErrorPayload(ScribeAuthErrorPayload),
@@ -99,6 +103,14 @@ impl ReceiveTranscription {
 
     pub fn is_scribe_warning(&self) -> bool {
         matches!(self, Self::ScribeWarning(_))
+    }
+
+    pub fn is_keyterms_updated(&self) -> bool {
+        matches!(self, Self::KeytermsUpdated(_))
+    }
+
+    pub fn is_keyterms_update_rejected(&self) -> bool {
+        matches!(self, Self::KeytermsUpdateRejected(_))
     }
 
     pub fn is_scribe_error_payload(&self) -> bool {
@@ -308,6 +320,34 @@ impl ReceiveTranscription {
     pub fn into_scribe_warning(self) -> Option<ScribeWarning> {
         match self {
                     Self::ScribeWarning(value) => Some(value),
+                    _ => None,
+                }
+    }
+
+    pub fn as_keyterms_updated(&self) -> Option<&KeytermsUpdated> {
+        match self {
+                    Self::KeytermsUpdated(value) => Some(value),
+                    _ => None,
+                }
+    }
+
+    pub fn into_keyterms_updated(self) -> Option<KeytermsUpdated> {
+        match self {
+                    Self::KeytermsUpdated(value) => Some(value),
+                    _ => None,
+                }
+    }
+
+    pub fn as_keyterms_update_rejected(&self) -> Option<&KeytermsUpdateRejected> {
+        match self {
+                    Self::KeytermsUpdateRejected(value) => Some(value),
+                    _ => None,
+                }
+    }
+
+    pub fn into_keyterms_update_rejected(self) -> Option<KeytermsUpdateRejected> {
+        match self {
+                    Self::KeytermsUpdateRejected(value) => Some(value),
                     _ => None,
                 }
     }
@@ -523,6 +563,8 @@ impl fmt::Display for ReceiveTranscription {
             Self::RedactedTranscript(value) => write!(f, "{}", serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))),
             Self::EditedTranscript(value) => write!(f, "{}", serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))),
             Self::ScribeWarning(value) => write!(f, "{}", serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))),
+            Self::KeytermsUpdated(value) => write!(f, "{}", serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))),
+            Self::KeytermsUpdateRejected(value) => write!(f, "{}", serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))),
             Self::ScribeErrorPayload(value) => write!(f, "{}", serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))),
             Self::ScribeAuthErrorPayload(value) => write!(f, "{}", serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))),
             Self::ScribeQuotaExceededErrorPayload(value) => write!(f, "{}", serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))),

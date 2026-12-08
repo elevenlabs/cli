@@ -1,5 +1,5 @@
 use crate::api::*;
-use crate::{ApiError, ClientConfig, HttpClient, RequestOptions};
+use crate::{ApiError, ClientConfig, HttpClient, QueryBuilder, RequestOptions};
 use reqwest::Method;
 
 pub mod subscription;
@@ -21,6 +21,7 @@ impl UserClient {
     ///
     /// # Arguments
     ///
+    /// * `include_picture` - Whether to include `picture`, the photo from the user's sign-in provider.
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns
@@ -38,12 +39,33 @@ impl UserClient {
     ///         ..Default::default()
     ///     };
     ///     let client = ElevenlabsClient::new(config).expect("Failed to build client");
-    ///     client.user.get(None).await;
+    ///     client
+    ///         .user
+    ///         .get(
+    ///             &UserGetQueryRequest {
+    ///                 include_picture: Some(true),
+    ///                 ..Default::default()
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
     /// }
     /// ```
-    pub async fn get(&self, options: Option<RequestOptions>) -> Result<User, ApiError> {
+    pub async fn get(
+        &self,
+        request: &UserGetQueryRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<User, ApiError> {
         self.http_client
-            .execute_request(Method::GET, "v1/user", None, None, options)
+            .execute_request(
+                Method::GET,
+                "v1/user",
+                None,
+                QueryBuilder::new()
+                    .bool("include_picture", request.include_picture.clone())
+                    .build(),
+                options,
+            )
             .await
     }
 }

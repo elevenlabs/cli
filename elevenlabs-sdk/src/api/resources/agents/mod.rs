@@ -26,6 +26,8 @@ pub mod tests;
 pub use tests::TestsClient;
 pub mod users;
 pub use users::UsersClient;
+pub mod issues;
+pub use issues::IssuesClient;
 pub mod triage_tickets;
 pub use triage_tickets::TriageTicketsClient;
 pub mod phone_numbers;
@@ -90,6 +92,7 @@ pub struct AgentsClient {
     pub knowledge_base: KnowledgeBaseClient,
     pub tests: TestsClient,
     pub users: UsersClient,
+    pub issues: IssuesClient,
     pub triage_tickets: TriageTicketsClient,
     pub phone_numbers: PhoneNumbersClient,
     pub llm_usage: LlmUsageClient,
@@ -133,6 +136,7 @@ impl AgentsClient {
             knowledge_base: KnowledgeBaseClient::new(config.clone())?,
             tests: TestsClient::new(config.clone())?,
             users: UsersClient::new(config.clone())?,
+            issues: IssuesClient::new(config.clone())?,
             triage_tickets: TriageTicketsClient::new(config.clone())?,
             phone_numbers: PhoneNumbersClient::new(config.clone())?,
             llm_usage: LlmUsageClient::new(config.clone())?,

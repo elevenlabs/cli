@@ -30,6 +30,12 @@ pub struct User {
     /// First name of the user.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub first_name: Option<String>,
+    /// Email address of the user.
+    #[serde(default)]
+    pub email: String,
+    /// URL of the photo from the user's sign-in provider, such as Google. Null unless requested with `include_picture`, and when there is none or it can't be read.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub picture: Option<String>,
     /// Whether the user's API key is hashed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub is_api_key_hashed: Option<bool>,
@@ -67,6 +73,8 @@ pub struct UserBuilder {
     is_onboarding_checklist_completed: Option<bool>,
     show_compliance_terms: Option<bool>,
     first_name: Option<String>,
+    email: Option<String>,
+    picture: Option<String>,
     is_api_key_hashed: Option<bool>,
     xi_api_key_preview: Option<String>,
     referral_link_code: Option<String>,
@@ -121,6 +129,16 @@ impl UserBuilder {
         self
     }
 
+    pub fn email(mut self, value: impl Into<String>) -> Self {
+        self.email = Some(value.into());
+        self
+    }
+
+    pub fn picture(mut self, value: impl Into<String>) -> Self {
+        self.picture = Some(value.into());
+        self
+    }
+
     pub fn is_api_key_hashed(mut self, value: bool) -> Self {
         self.is_api_key_hashed = Some(value);
         self
@@ -160,6 +178,7 @@ impl UserBuilder {
     /// - [`can_use_delayed_payment_methods`](UserBuilder::can_use_delayed_payment_methods)
     /// - [`is_onboarding_completed`](UserBuilder::is_onboarding_completed)
     /// - [`is_onboarding_checklist_completed`](UserBuilder::is_onboarding_checklist_completed)
+    /// - [`email`](UserBuilder::email)
     /// - [`created_at`](UserBuilder::created_at)
     /// - [`seat_type`](UserBuilder::seat_type)
     pub fn build(self) -> Result<User, BuildError> {
@@ -173,6 +192,8 @@ impl UserBuilder {
             is_onboarding_checklist_completed: self.is_onboarding_checklist_completed.ok_or_else(|| BuildError::missing_field("is_onboarding_checklist_completed"))?,
             show_compliance_terms: self.show_compliance_terms,
             first_name: self.first_name,
+            email: self.email.ok_or_else(|| BuildError::missing_field("email"))?,
+            picture: self.picture,
             is_api_key_hashed: self.is_api_key_hashed,
             xi_api_key_preview: self.xi_api_key_preview,
             referral_link_code: self.referral_link_code,

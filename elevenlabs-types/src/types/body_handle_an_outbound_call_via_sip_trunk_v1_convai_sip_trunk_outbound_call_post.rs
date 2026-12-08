@@ -14,6 +14,9 @@ pub struct BodyHandleAnOutboundCallViaSipTrunkV1ConvaiSipTrunkOutboundCallPost {
     pub conversation_initiation_client_data: Option<ConversationInitiationClientDataRequestInput>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub telephony_call_config: Option<TelephonyCallConfigInput>,
+    /// Return as soon as the call is dispatched, without waiting for it to be answered. The response then carries the `conversation_id` and `sip_call_id`; busy, no-answer and errors are reported on the conversation and through the `call_initiation_failure` webhook.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub r#async: Option<bool>,
 }
 
 impl BodyHandleAnOutboundCallViaSipTrunkV1ConvaiSipTrunkOutboundCallPost {
@@ -30,6 +33,7 @@ pub struct BodyHandleAnOutboundCallViaSipTrunkV1ConvaiSipTrunkOutboundCallPostBu
     to_number: Option<String>,
     conversation_initiation_client_data: Option<ConversationInitiationClientDataRequestInput>,
     telephony_call_config: Option<TelephonyCallConfigInput>,
+    r#async: Option<bool>,
 }
 
 impl BodyHandleAnOutboundCallViaSipTrunkV1ConvaiSipTrunkOutboundCallPostBuilder {
@@ -58,6 +62,11 @@ impl BodyHandleAnOutboundCallViaSipTrunkV1ConvaiSipTrunkOutboundCallPostBuilder 
         self
     }
 
+    pub fn r#async(mut self, value: bool) -> Self {
+        self.r#async = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`BodyHandleAnOutboundCallViaSipTrunkV1ConvaiSipTrunkOutboundCallPost`].
     /// This method will fail if any of the following fields are not set:
     /// - [`agent_id`](BodyHandleAnOutboundCallViaSipTrunkV1ConvaiSipTrunkOutboundCallPostBuilder::agent_id)
@@ -70,6 +79,7 @@ impl BodyHandleAnOutboundCallViaSipTrunkV1ConvaiSipTrunkOutboundCallPostBuilder 
             to_number: self.to_number.ok_or_else(|| BuildError::missing_field("to_number"))?,
             conversation_initiation_client_data: self.conversation_initiation_client_data,
             telephony_call_config: self.telephony_call_config,
+            r#async: self.r#async,
         })
     }
 }
