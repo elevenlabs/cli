@@ -43,6 +43,36 @@ pub struct WidgetStyles {
     /// The color of primary text against the accent background.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub accent_primary: Option<String>,
+    /// The launcher background color. Defaults to base.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub launcher_base: Option<String>,
+    /// The color of the launcher background when hovered. Defaults to base_hover.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub launcher_base_hover: Option<String>,
+    /// The color of the launcher background when active (clicked). Defaults to base_active.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub launcher_base_active: Option<String>,
+    /// The color of the border against the launcher background. Defaults to base_border.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub launcher_base_border: Option<String>,
+    /// The color of subtle text against the launcher background. Defaults to base_subtle.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub launcher_base_subtle: Option<String>,
+    /// The color of primary text against the launcher background. Defaults to base_primary.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub launcher_base_primary: Option<String>,
+    /// The launcher accent background color. Defaults to accent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub launcher_accent: Option<String>,
+    /// The color of the launcher accent background when hovered. Defaults to accent_hover.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub launcher_accent_hover: Option<String>,
+    /// The color of the launcher accent background when active (clicked). Defaults to accent_active.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub launcher_accent_active: Option<String>,
+    /// The color of primary text against the launcher accent background. Defaults to accent_primary.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub launcher_accent_primary: Option<String>,
     /// The padding around the edges of the viewport.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
@@ -102,6 +132,16 @@ pub struct WidgetStylesBuilder {
     accent_border: Option<String>,
     accent_subtle: Option<String>,
     accent_primary: Option<String>,
+    launcher_base: Option<String>,
+    launcher_base_hover: Option<String>,
+    launcher_base_active: Option<String>,
+    launcher_base_border: Option<String>,
+    launcher_base_subtle: Option<String>,
+    launcher_base_primary: Option<String>,
+    launcher_accent: Option<String>,
+    launcher_accent_hover: Option<String>,
+    launcher_accent_active: Option<String>,
+    launcher_accent_primary: Option<String>,
     overlay_padding: Option<f64>,
     button_radius: Option<f64>,
     input_radius: Option<f64>,
@@ -177,6 +217,56 @@ impl WidgetStylesBuilder {
         self
     }
 
+    pub fn launcher_base(mut self, value: impl Into<String>) -> Self {
+        self.launcher_base = Some(value.into());
+        self
+    }
+
+    pub fn launcher_base_hover(mut self, value: impl Into<String>) -> Self {
+        self.launcher_base_hover = Some(value.into());
+        self
+    }
+
+    pub fn launcher_base_active(mut self, value: impl Into<String>) -> Self {
+        self.launcher_base_active = Some(value.into());
+        self
+    }
+
+    pub fn launcher_base_border(mut self, value: impl Into<String>) -> Self {
+        self.launcher_base_border = Some(value.into());
+        self
+    }
+
+    pub fn launcher_base_subtle(mut self, value: impl Into<String>) -> Self {
+        self.launcher_base_subtle = Some(value.into());
+        self
+    }
+
+    pub fn launcher_base_primary(mut self, value: impl Into<String>) -> Self {
+        self.launcher_base_primary = Some(value.into());
+        self
+    }
+
+    pub fn launcher_accent(mut self, value: impl Into<String>) -> Self {
+        self.launcher_accent = Some(value.into());
+        self
+    }
+
+    pub fn launcher_accent_hover(mut self, value: impl Into<String>) -> Self {
+        self.launcher_accent_hover = Some(value.into());
+        self
+    }
+
+    pub fn launcher_accent_active(mut self, value: impl Into<String>) -> Self {
+        self.launcher_accent_active = Some(value.into());
+        self
+    }
+
+    pub fn launcher_accent_primary(mut self, value: impl Into<String>) -> Self {
+        self.launcher_accent_primary = Some(value.into());
+        self
+    }
+
     pub fn overlay_padding(mut self, value: f64) -> Self {
         self.overlay_padding = Some(value);
         self
@@ -228,6 +318,16 @@ impl WidgetStylesBuilder {
             accent_border: self.accent_border,
             accent_subtle: self.accent_subtle,
             accent_primary: self.accent_primary,
+            launcher_base: self.launcher_base,
+            launcher_base_hover: self.launcher_base_hover,
+            launcher_base_active: self.launcher_base_active,
+            launcher_base_border: self.launcher_base_border,
+            launcher_base_subtle: self.launcher_base_subtle,
+            launcher_base_primary: self.launcher_base_primary,
+            launcher_accent: self.launcher_accent,
+            launcher_accent_hover: self.launcher_accent_hover,
+            launcher_accent_active: self.launcher_accent_active,
+            launcher_accent_primary: self.launcher_accent_primary,
             overlay_padding: self.overlay_padding,
             button_radius: self.button_radius,
             input_radius: self.input_radius,

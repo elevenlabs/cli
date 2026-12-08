@@ -12,6 +12,9 @@ pub struct ConvAiWebhooks {
     /// Format for transcript webhooks.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub transcript_format: Option<WebhookTranscriptFormat>,
+    /// When the transcript format is OpenTelemetry, send the webhook envelope around the OTLP export. Set false to POST the export itself. Stored as true for every other transcript format.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_envelope: Option<bool>,
     /// When true, JSON post-call transcription webhooks omit the turn-by-turn transcript. Analysis, metadata, and other conversation fields are still sent. Ignored for OpenTelemetry transcript format.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exclude_transcript: Option<bool>,
@@ -32,6 +35,7 @@ pub struct ConvAiWebhooksBuilder {
     post_call_webhook_id: Option<String>,
     events: Option<Vec<WebhookEventType>>,
     transcript_format: Option<WebhookTranscriptFormat>,
+    include_envelope: Option<bool>,
     exclude_transcript: Option<bool>,
     send_audio: Option<bool>,
 }
@@ -52,6 +56,11 @@ impl ConvAiWebhooksBuilder {
         self
     }
 
+    pub fn include_envelope(mut self, value: bool) -> Self {
+        self.include_envelope = Some(value);
+        self
+    }
+
     pub fn exclude_transcript(mut self, value: bool) -> Self {
         self.exclude_transcript = Some(value);
         self
@@ -68,6 +77,7 @@ impl ConvAiWebhooksBuilder {
             post_call_webhook_id: self.post_call_webhook_id,
             events: self.events,
             transcript_format: self.transcript_format,
+            include_envelope: self.include_envelope,
             exclude_transcript: self.exclude_transcript,
             send_audio: self.send_audio,
         })

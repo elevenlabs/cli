@@ -9,7 +9,8 @@ pub enum UserMessageInputItemContentItem {
         #[serde(rename = "file")]
         #[non_exhaustive]
         File {
-            source: FileContentPartSource,
+            #[serde(flatten)]
+            data: FileContentPart,
         },
 
         #[serde(rename = "text")]
@@ -27,8 +28,8 @@ pub enum UserMessageInputItemContentItem {
 }
 
 impl UserMessageInputItemContentItem {
-    pub fn file(source: FileContentPartSource) -> Self {
-        Self::File { source }
+    pub fn file(data: FileContentPart) -> Self {
+        Self::File { data }
     }
 
     pub fn text(text: String) -> Self {

@@ -80,6 +80,13 @@ pub enum SystemToolConfigOutputParams {
             enable_client_message: Option<bool>,
         },
 
+        #[serde(rename = "update_state")]
+        #[non_exhaustive]
+        UpdateState {
+            #[serde(default)]
+            updates: Vec<StateUpdateOutput>,
+        },
+
         #[serde(rename = "voicemail_detection")]
         #[non_exhaustive]
         VoicemailDetection {
@@ -133,6 +140,10 @@ impl SystemToolConfigOutputParams {
 
     pub fn transfer_to_number(transfers: Vec<PhoneNumberTransfer>) -> Self {
         Self::TransferToNumber { transfers, transfer_rules: None, enable_client_message: None }
+    }
+
+    pub fn update_state(updates: Vec<StateUpdateOutput>) -> Self {
+        Self::UpdateState { updates }
     }
 
     pub fn voicemail_detection(data: VoicemailDetectionToolConfig) -> Self {

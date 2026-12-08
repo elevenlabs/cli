@@ -166,6 +166,22 @@ pub enum ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult {
             data: TransferToNumberResultTwilioSuccessModel,
         },
 
+        #[serde(rename = "update_state_error")]
+        #[non_exhaustive]
+        UpdateStateError {
+            status: String,
+            #[serde(default)]
+            error: String,
+        },
+
+        #[serde(rename = "update_state_success")]
+        #[non_exhaustive]
+        UpdateStateSuccess {
+            status: String,
+            #[serde(default)]
+            updates: HashMap<String, serde_json::Value>,
+        },
+
         #[serde(rename = "voicemail_detection_success")]
         #[non_exhaustive]
         VoicemailDetectionSuccess {
@@ -259,6 +275,14 @@ impl ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult {
 
     pub fn transfer_to_number_twilio_success(data: TransferToNumberResultTwilioSuccessModel) -> Self {
         Self::TransferToNumberTwilioSuccess { data }
+    }
+
+    pub fn update_state_error(status: String, error: String) -> Self {
+        Self::UpdateStateError { status, error }
+    }
+
+    pub fn update_state_success(status: String, updates: HashMap<String, serde_json::Value>) -> Self {
+        Self::UpdateStateSuccess { status, updates }
     }
 
     pub fn voicemail_detection_success(data: VoiceMailDetectionResultSuccessModel) -> Self {

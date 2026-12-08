@@ -26,6 +26,9 @@ pub struct CustomGuardrailConfig {
     pub history_message_count: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trigger_action: Option<CustomGuardrailConfigTriggerAction>,
+    /// Have the LLM write a rationale before each decision. This improves accuracy and records why the guardrail triggered, but adds latency and token cost. Disabling is recommended only for simple rules or models with adaptive reasoning.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_rationale: Option<bool>,
     /// Evaluate once against the complete non-TTS response instead of cumulative partials. Requires blocking mode.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub evaluate_full_response_only: Option<bool>,
@@ -48,6 +51,7 @@ pub struct CustomGuardrailConfigBuilder {
     service_tier: Option<LlmServiceTier>,
     history_message_count: Option<i64>,
     trigger_action: Option<CustomGuardrailConfigTriggerAction>,
+    include_rationale: Option<bool>,
     evaluate_full_response_only: Option<bool>,
 }
 
@@ -92,6 +96,11 @@ impl CustomGuardrailConfigBuilder {
         self
     }
 
+    pub fn include_rationale(mut self, value: bool) -> Self {
+        self.include_rationale = Some(value);
+        self
+    }
+
     pub fn evaluate_full_response_only(mut self, value: bool) -> Self {
         self.evaluate_full_response_only = Some(value);
         self
@@ -111,6 +120,7 @@ impl CustomGuardrailConfigBuilder {
             service_tier: self.service_tier,
             history_message_count: self.history_message_count,
             trigger_action: self.trigger_action,
+            include_rationale: self.include_rationale,
             evaluate_full_response_only: self.evaluate_full_response_only,
         })
     }
