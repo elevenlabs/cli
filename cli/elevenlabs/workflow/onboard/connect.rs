@@ -135,7 +135,7 @@ fn preflight(
 /// Only a local page may replace production: the developer types a password there.
 fn authorize_url(matches: &clap::ArgMatches) -> Result<String, CliError> {
     match opt_string(matches, "authorize-url") {
-        None => Ok(auth::sign_in_config()?.authorize_url.clone()),
+        None => Ok(auth::sign_in_endpoints()?.authorize_url),
         Some(url) if auth::loopback(&url).is_some() => Ok(url),
         Some(_) => Err(CliError::Validation(
             "--authorize-url must point at a local (loopback) page.".into(),

@@ -12,6 +12,7 @@
 //! distinct from the generated `conversational-ai agents …` commands.
 
 use fern_cli_sdk::app::CliApp;
+use fern_cli_sdk::auth::PkceLoginFlow;
 
 mod agents;
 mod api;
@@ -24,6 +25,7 @@ mod graph;
 mod intent;
 mod mermaid;
 mod migrate;
+mod oauth_region;
 mod onboard;
 mod platform;
 mod project;
@@ -39,6 +41,12 @@ mod tool_diagram;
 mod tools;
 mod util;
 mod verify;
+
+/// Point the generated login flow at the configured data-residency region;
+/// see [`oauth_region`].
+pub fn regional_login(flow: PkceLoginFlow) -> PkceLoginFlow {
+    oauth_region::regional_login(flow)
+}
 
 /// Register every custom command group on the CLI app builder.
 pub fn register(app: CliApp) -> CliApp {
