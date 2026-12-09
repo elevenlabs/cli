@@ -8,6 +8,7 @@
 use fern_cli_sdk::error::CliError;
 use fern_cli_sdk::openapi::AppContext;
 
+use super::super::oauth_region;
 use super::super::settings;
 use super::super::skills_copy;
 use super::auth::{check_key, sign_in_config, KeyCheck};
@@ -125,15 +126,9 @@ fn app_origin() -> Result<String, CliError> {
 }
 
 pub(super) fn app_origin_for(residency: &str, authorize_url: &str) -> Result<String, CliError> {
-    // The regions `settings::base_url_for` routes to; anything else uses the global API.
-    let region = match residency {
-        "eu-residency" => Some("eu"),
-        "in-residency" => Some("in"),
-        "sg-residency" => Some("sg"),
-        _ => None,
-    };
-    if let Some(region) = region {
-        return Ok(format!("https://{region}.residency.elevenlabs.io"));
+    // An isolated region has its own web app; anything else uses the global one.
+    if let Some(origin) = oauth_region::web_origin(residency) {
+        return Ok(origin);
     }
     reqwest::Url::parse(authorize_url)
         .map(|u| u.origin().ascii_serialization())

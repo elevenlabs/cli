@@ -13,6 +13,7 @@ use fern_cli_sdk::error::CliError;
 use fern_cli_sdk::openapi::AppContext;
 use serde_json::Value;
 
+use super::super::oauth_region::{self, Endpoints};
 use super::super::platform;
 use super::super::say::run_async as block_on;
 use super::super::settings;
@@ -22,7 +23,7 @@ pub(super) const CLI_NAME: &str = "elevenlabs";
 
 /// How `auth login` signs in. The runtime keeps its copy private, so this is
 /// read out of the generated `main.rs`, the one place it is declared.
-pub(super) struct SignIn {
+pub(in super::super) struct SignIn {
     pub scheme: String,
     pub client_id: String,
     pub authorize_url: String,
@@ -34,7 +35,7 @@ pub(super) struct SignIn {
     pub scopes: Vec<String>,
 }
 
-pub(super) fn sign_in_config() -> Result<&'static SignIn, CliError> {
+pub(in super::super) fn sign_in_config() -> Result<&'static SignIn, CliError> {
     static CONFIG: OnceLock<Result<SignIn, String>> = OnceLock::new();
     CONFIG
         .get_or_init(|| parse_sign_in(include_str!("../../main.rs")))
@@ -233,17 +234,24 @@ fn answer_on_other_address(host: &str, port: u16) {
     });
 }
 
+/// The sign-in's addresses for the configured residency: an isolated region's
+/// own web app and API, else the global ones `main.rs` declares. Like
+/// [`api_base`], only the stored setting picks the region, so the token is
+/// minted where the key is then checked.
+pub(super) fn sign_in_endpoints() -> Result<Endpoints, CliError> {
+    Ok(oauth_region::endpoints_for(
+        &settings::read_residency(),
+        sign_in_config()?,
+    ))
+}
+
 /// Where the sign-in trades the approval for a token.
 fn token_url(ctx: &AppContext) -> Result<String, CliError> {
     // A local --base-url also moves the token endpoint, for testing against a local backend.
-    let oauth_base = match ctx.base_url_override().and_then(loopback) {
-        Some(local) => local,
-        None => sign_in_config()?
-            .token_url
-            .trim_end_matches("/v1/oauth/token")
-            .to_string(),
-    };
-    Ok(format!("{oauth_base}/v1/oauth/token"))
+    match ctx.base_url_override().and_then(loopback) {
+        Some(local) => Ok(format!("{local}/v1/oauth/token")),
+        None => Ok(sign_in_endpoints()?.token_url),
+    }
 }
 
 /// Whether the sign-in server answers from where this command runs, asked
@@ -275,6 +283,7 @@ pub(super) fn sign_in(
     previous: Option<&str>,
 ) -> Result<String, CliError> {
     let config = sign_in_config()?;
+    let endpoints = sign_in_endpoints()?;
     let token_url = token_url(ctx)?;
     let on = telemetry::enabled();
     let params = authorize_params(
@@ -300,8 +309,8 @@ pub(super) fn sign_in(
         .scopes(&config.scopes)
         .redirect_host(&config.redirect_host)
         .redirect_ports(ports)
-        .success_redirect_url(&config.success_url)
-        .error_redirect_url(&config.error_url)
+        .success_redirect_url(&endpoints.success_url)
+        .error_redirect_url(&endpoints.error_url)
         .authorization_params(params)
         .run(&LoginContext {
             cli_name: CLI_NAME.to_string(),
