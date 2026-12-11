@@ -172,10 +172,25 @@ fn normalize_docs_page(raw: &str) -> Result<String, &'static str> {
         .chars()
         .all(|c| c.is_ascii_alphanumeric() || matches!(c, '/' | '_' | '.' | '~' | '-'));
     let in_docs = path == "/docs" || path.starts_with("/docs/");
-    if !chars_ok || !in_docs || path.contains("..") {
+    if !chars_ok || !in_docs || path.contains("..") || path_holds_a_token(path) {
         return Err(PAGE_REJECTED);
     }
     Ok(path.to_string())
+}
+
+/// Whether a path segment is credential-shaped (`/docs/sk_0123...`).
+///
+/// The path rides on the same anonymous event as the message, and the
+/// character allowlist alone lets a key through as a segment. A docs slug is
+/// made of words and short version numbers joined by `-`, `_` and `.`, so a
+/// real one never has an unbroken piece this long mixing letters and digits.
+/// Mirrors the server's `_path_holds_a_token`.
+fn path_holds_a_token(path: &str) -> bool {
+    path.split(|c: char| !c.is_ascii_alphanumeric()).any(|piece| {
+        piece.len() >= 24
+            && piece.bytes().any(|b| b.is_ascii_digit())
+            && piece.bytes().any(|b| b.is_ascii_alphabetic())
+    })
 }
 
 /// Whether `text` holds a run shaped like a legacy API key: 32 hex characters
@@ -477,6 +492,15 @@ mod tests {
                 "/docs/eleven-api/quickstart",
             ),
             ("https://www.elevenlabs.io/docs", "/docs"),
+            // Long slugs stay pages: their pieces are words and short versions.
+            (
+                "/docs/eleven-agents/customization/llm/optimizing-costs-2025-update",
+                "/docs/eleven-agents/customization/llm/optimizing-costs-2025-update",
+            ),
+            (
+                "/docs/api-reference/text_to_speech_with_timestamps_v2",
+                "/docs/api-reference/text_to_speech_with_timestamps_v2",
+            ),
             // `intent::sanitize` would call this one a credential.
             (
                 "https://elevenlabs.io/docs/eleven-api/guides/how-to/text-to-speech/v3",
@@ -491,6 +515,12 @@ mod tests {
     #[test]
     fn anything_that_is_not_a_docs_page_is_refused_before_any_request() {
         let long = format!("/docs/{}", "a".repeat(500));
+        // A credential as a path segment: allowed characters, not a slug.
+        // Assembled here so no key-shaped literal sits in the source.
+        let hex = "0123456789abcdef".repeat(2);
+        let as_segment = format!("/docs/{hex}");
+        let with_prefix = format!("/docs/eleven-api/sk{}{hex}", "_");
+        let in_url = format!("https://elevenlabs.io/docs/quickstart/{hex}9f8e7d6c.md");
         for raw in [
             "",
             "   ",
@@ -507,6 +537,9 @@ mod tests {
             "ftp://elevenlabs.io/docs/quickstart",
             "file:///Users/jane/docs/quickstart",
             long.as_str(),
+            as_segment.as_str(),
+            with_prefix.as_str(),
+            in_url.as_str(),
         ] {
             assert!(
                 normalize_docs_page(raw).is_err(),
