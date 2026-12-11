@@ -206,7 +206,9 @@ fn handle_docs(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
 
     let page = normalize_docs_page(raw_page)
         .map_err(|reason| CliError::Validation(format!("{reason}. Fix it and try again.")))?;
-    let message = intent::sanitize(raw_message).map_err(|reason| {
+    // The docs rule, not `intent::sanitize`: a report about an auth page has
+    // to be able to say `xi-api-key` or `password`.
+    let message = intent::sanitize_docs_message(raw_message).map_err(|reason| {
         CliError::Validation(format!(
             "Message rejected because {reason}. Rewrite it and try again."
         ))

@@ -149,6 +149,38 @@ pub fn sanitize(raw: &str) -> Result<String, DropReason> {
     Ok(text.to_string())
 }
 
+/// Validate a report about a documentation page, returning the trimmed value.
+///
+/// [`sanitize`] with one rule swapped: credentials are detected by *value*
+/// rather than by marker word. The markers are substrings, which suits an
+/// intent and not a docs report — the auth pages are about `xi-api-key`,
+/// `password` and `access_token`, and `sk_` is inside `task_id`, so the blunt
+/// rule refuses exactly the reports those pages need.
+///
+/// Mirrors the server's `validate_docs_feedback_text` one-for-one.
+pub fn sanitize_docs_message(raw: &str) -> Result<String, DropReason> {
+    let text = raw.trim();
+    if text.is_empty() {
+        return Err(DropReason::Empty);
+    }
+    if text.chars().count() > MAX_CHARS {
+        return Err(DropReason::TooLong);
+    }
+    if text.chars().any(char::is_control) {
+        return Err(DropReason::ControlChars);
+    }
+    if contains_url_credentials(text) {
+        return Err(DropReason::UrlCredentials);
+    }
+    if contains_secret_value(text) {
+        return Err(DropReason::Secret);
+    }
+    if contains_absolute_path(text) {
+        return Err(DropReason::Path);
+    }
+    Ok(text.to_string())
+}
+
 /// Percent-encode a sanitised value for use as a header. Separate from
 /// [`sanitize`] because `feedback` sends its text in a JSON body, where
 /// encoding would be wrong.
@@ -200,10 +232,60 @@ fn contains_secret(text: &str) -> bool {
     if MARKERS.iter().any(|m| lower.contains(m)) {
         return true;
     }
+    contains_long_token(text)
+}
+
+/// A key-shaped run with no recognizable prefix.
+fn contains_long_token(text: &str) -> bool {
     text.split(|c: char| !is_token_char(c)).any(|run| {
         run.len() >= 40
             && run.chars().any(|c| c.is_ascii_digit())
             && run.chars().any(|c| c.is_ascii_alphabetic())
+    })
+}
+
+/// A credential's value, as opposed to a word that names one: a PEM header,
+/// an `sk_` key, a `Bearer` token, or the long-token backstop.
+fn contains_secret_value(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    lower.contains("-----begin")
+        || contains_key_value(&lower)
+        || contains_bearer_value(&lower)
+        || contains_long_token(text)
+}
+
+/// `sk_` at the start of a word, followed by at least six body characters.
+/// The word-start rule is what lets `task_id` through.
+fn contains_key_value(lower: &str) -> bool {
+    let bytes = lower.as_bytes();
+    lower.match_indices("sk_").any(|(i, _)| {
+        let starts_word =
+            i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || matches!(bytes[i - 1], b'_' | b'-'));
+        let body = bytes[i + 3..]
+            .iter()
+            .take_while(|b| b.is_ascii_alphanumeric() || **b == b'_')
+            .count();
+        starts_word && body >= 6
+    })
+}
+
+/// `bearer`, whitespace, then a token of at least 16 characters containing a
+/// digit. The digit requirement lets `Bearer YOUR_API_KEY_HERE` through,
+/// which is how a page's own example gets quoted back.
+fn contains_bearer_value(lower: &str) -> bool {
+    lower.match_indices("bearer").any(|(i, m)| {
+        let after = &lower[i + m.len()..];
+        let token_start = after.trim_start();
+        if token_start.len() == after.len() {
+            return false; // no whitespace after `bearer`
+        }
+        let token: &str = token_start
+            .split(|c: char| {
+                !(c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '~' | '+' | '/' | '=' | '-'))
+            })
+            .next()
+            .unwrap_or_default();
+        token.len() >= 16 && token.bytes().any(|b| b.is_ascii_digit())
     })
 }
 
@@ -351,6 +433,51 @@ pub fn register(app: CliApp) -> CliApp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_docs_message_may_name_a_credential() {
+        // Kept in step with the server's parametrised test of the same name.
+        for text in [
+            "the page never says which header carries the xi-api-key",
+            "the password reset flow is not documented",
+            "access_token and api_key= are used interchangeably in the example",
+            "the response has no task_id field, the page says it does",
+            "the example sends Authorization: Bearer YOUR_API_KEY_HERE, which 401s",
+            "secret_name is missing from the parameter table",
+        ] {
+            assert_eq!(sanitize_docs_message(text).as_deref(), Ok(text));
+            // The intent rule refuses every one of these, which is the point.
+            assert!(sanitize(text).is_err(), "{text}");
+        }
+    }
+
+    #[test]
+    fn a_docs_message_may_not_carry_a_credential_value() {
+        for (text, reason) in [
+            (
+                "it worked once I used sk_0123456789abcdef0123456789abcdef",
+                DropReason::Secret,
+            ),
+            ("use sk_abc123 for this", DropReason::Secret),
+            (
+                "curl -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0' fails",
+                DropReason::Secret,
+            ),
+            ("-----BEGIN PRIVATE KEY----- is not accepted", DropReason::Secret),
+            (
+                "token 9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a was rejected",
+                DropReason::Secret,
+            ),
+            (
+                "https://jane:hunter2@elevenlabs.io/docs is in the example",
+                DropReason::UrlCredentials,
+            ),
+            ("see /Users/jane/project/notes.txt", DropReason::Path),
+            ("", DropReason::Empty),
+        ] {
+            assert_eq!(sanitize_docs_message(text), Err(reason), "{text}");
+        }
+    }
 
     fn argv(args: &[&str]) -> Vec<String> {
         std::iter::once("elevenlabs")
