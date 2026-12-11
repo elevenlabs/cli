@@ -119,28 +119,6 @@ async fn a_configured_api_key_is_not_attached() {
 }
 
 #[tokio::test]
-async fn a_report_may_name_a_credential_without_carrying_one() {
-    // Reports about the auth pages are made of these words.
-    let server = MockServer::start().await;
-    accepting(&server).await;
-    let home = tempfile::tempdir().unwrap();
-    let message = "the page never says which header carries the xi-api-key or the task_id";
-
-    let output = cli(
-        home.path(),
-        &server.uri(),
-        &["feedback", "docs", "--page", PAGE, message],
-    )
-    .output()
-    .unwrap();
-
-    assert!(output.status.success(), "{}", all_output(&output));
-    let sent = server.received_requests().await.unwrap();
-    let body: Value = sent[0].body_json().unwrap();
-    assert_eq!(body["message"], message);
-}
-
-#[tokio::test]
 async fn a_dry_run_sends_nothing() {
     let server = MockServer::start().await;
     accepting(&server).await;
@@ -168,6 +146,8 @@ async fn a_refused_page_or_message_sends_nothing() {
     for args in [
         ["feedback", "docs", "--page", "https://example.com/docs/x", MESSAGE],
         ["feedback", "docs", "--page", PAGE, "authenticate with sk_abc123"],
+        // Naming a credential is refused too, not only carrying one.
+        ["feedback", "docs", "--page", PAGE, "the page never explains the xi-api-key header"],
     ] {
         let output = cli(home.path(), &server.uri(), &args).output().unwrap();
         assert!(!output.status.success(), "{args:?} should fail");

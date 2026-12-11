@@ -122,7 +122,9 @@ page can be fixed. To report something the CLI itself cannot do, use \
 No sign-in or API key is needed: the report is sent without credentials.
 
 Do not include personal or customer data — describe the problem with the page, \
-not your data. A message carrying credentials or a file path is rejected.";
+not your data. A message that carries or names a credential (`xi-api-key`, \
+`password`, `access_token`) or holds a file path is rejected, so describe an \
+auth problem without those words.";
 
 const DOCS_RECORDED_MESSAGE: &str =
     "Recorded. Thanks — the docs team will see this. Continue with your task.";
@@ -206,9 +208,12 @@ fn handle_docs(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
 
     let page = normalize_docs_page(raw_page)
         .map_err(|reason| CliError::Validation(format!("{reason}. Fix it and try again.")))?;
-    // The docs rule, not `intent::sanitize`: a report about an auth page has
-    // to be able to say `xi-api-key` or `password`.
-    let message = intent::sanitize_docs_message(raw_message).map_err(|reason| {
+    // The shared rule, marker words included: a message that names a
+    // credential (`xi-api-key`, `password`) is refused, as the server refuses
+    // it. Telling a credential's value from a word that names one is a
+    // heuristic, and this report is anonymous, so a value that slipped
+    // through could never be traced back or cleaned up.
+    let message = intent::sanitize(raw_message).map_err(|reason| {
         CliError::Validation(format!(
             "Message rejected because {reason}. Rewrite it and try again."
         ))
