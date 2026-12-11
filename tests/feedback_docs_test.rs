@@ -203,3 +203,62 @@ async fn only_a_2xx_counts_as_recorded() {
         );
     }
 }
+
+#[tokio::test]
+async fn a_followed_redirect_to_a_page_that_answers_200_is_not_recorded() {
+    // The client follows a same-host 302/303 and re-sends it as a GET, so the
+    // final response can be a 200 from somewhere that never saw the report.
+    for status in [302, 303] {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path("/v1/feedback/docs"))
+            .respond_with(ResponseTemplate::new(status).insert_header("location", "/sign-in"))
+            .mount(&server)
+            .await;
+        Mock::given(method("GET"))
+            .and(path("/sign-in"))
+            .respond_with(ResponseTemplate::new(200).set_body_string("<html>Sign in</html>"))
+            .mount(&server)
+            .await;
+        let home = tempfile::tempdir().unwrap();
+
+        let output = cli(
+            home.path(),
+            &server.uri(),
+            &["feedback", "docs", "--page", PAGE, MESSAGE],
+        )
+        .output()
+        .unwrap();
+
+        assert!(!output.status.success(), "a followed {status} must not exit 0");
+        assert!(!all_output(&output).contains("Recorded"));
+        // The redirect was followed, which is what makes this case real.
+        let sent = server.received_requests().await.unwrap();
+        assert!(
+            sent.iter().any(|r| r.url.path() == "/sign-in"),
+            "the {status} was expected to be followed"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_200_without_the_acknowledgement_is_not_recorded() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/v1/feedback/docs"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({})))
+        .mount(&server)
+        .await;
+    let home = tempfile::tempdir().unwrap();
+
+    let output = cli(
+        home.path(),
+        &server.uri(),
+        &["feedback", "docs", "--page", PAGE, MESSAGE],
+    )
+    .output()
+    .unwrap();
+
+    assert!(!output.status.success());
+    assert!(!all_output(&output).contains("Recorded"));
+}

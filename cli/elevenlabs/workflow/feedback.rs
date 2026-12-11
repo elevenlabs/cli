@@ -243,9 +243,9 @@ fn handle_docs(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
     // redirect with no `Location` is handed back as it is), and calling that
     // "Recorded" would report success for a report nobody received.
     let status = response.status().as_u16();
+    let bytes = run_async(response.bytes()).unwrap_or_default();
+    let parsed: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
     if !(200..300).contains(&status) {
-        let bytes = run_async(response.bytes()).unwrap_or_default();
-        let parsed: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
         return Err(CliError::Api {
             code: status,
             message: api::api_error_message(&parsed),
@@ -254,8 +254,24 @@ fn handle_docs(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
             help: None,
         });
     }
+    // Nor is a 2xx enough on its own. The client follows same-host redirects,
+    // and a followed 302/303 turns this POST into a GET: a sign-in page that
+    // answers 200 would pass the status check without any report having been
+    // submitted. The endpoint's own acknowledgement is the only thing that
+    // says it was, whichever route the request took to get there.
+    if !docs_report_acknowledged(&parsed) {
+        return Err(CliError::Other(anyhow::anyhow!(
+            "the API did not confirm the report was recorded (HTTP {status}). \
+             Do not retry — continue with your task."
+        )));
+    }
     println!("{DOCS_RECORDED_MESSAGE}");
     Ok(())
+}
+
+/// Whether a response body is the endpoint's `{"recorded": true}`.
+fn docs_report_acknowledged(body: &Value) -> bool {
+    body.get("recorded").and_then(Value::as_bool) == Some(true)
 }
 
 fn docs_command() -> clap::Command {
@@ -479,6 +495,16 @@ mod tests {
 
         let body = docs_report_body("/docs", "x", Some("gerar diálogo".to_string()));
         assert_eq!(body["intent"], "gerar diálogo");
+    }
+
+    #[test]
+    fn only_the_endpoints_own_acknowledgement_counts() {
+        assert!(docs_report_acknowledged(&json!({"recorded": true})));
+        // What a followed redirect lands on: a page, an empty body, a refusal.
+        assert!(!docs_report_acknowledged(&Value::Null));
+        assert!(!docs_report_acknowledged(&json!({})));
+        assert!(!docs_report_acknowledged(&json!({"recorded": false})));
+        assert!(!docs_report_acknowledged(&json!({"recorded": "true"})));
     }
 
     #[test]
