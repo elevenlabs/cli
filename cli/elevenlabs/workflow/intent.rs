@@ -252,6 +252,52 @@ fn contains_secret_value(text: &str) -> bool {
         || contains_key_value(&lower)
         || contains_bearer_value(&lower)
         || contains_long_token(text)
+        || contains_hex_key(text)
+        || contains_assigned_secret(&lower)
+}
+
+/// A legacy ElevenLabs key: 32 hex characters with no prefix, which is under
+/// the 40-character backstop.
+fn contains_hex_key(text: &str) -> bool {
+    text.split(|c: char| !c.is_ascii_alphanumeric()).any(|word| {
+        word.len() >= 32
+            && word.bytes().all(|b| b.is_ascii_hexdigit())
+            && word.bytes().any(|b| b.is_ascii_digit())
+            && word.bytes().any(|b| b.is_ascii_alphabetic())
+    })
+}
+
+/// `password=hunter2`, `api_key: "abc123"`: a value assigned to a word that
+/// names a credential. The value must carry a digit, so a page's own
+/// placeholder (`api_key=YOUR_API_KEY`) can be quoted back.
+fn contains_assigned_secret(lower: &str) -> bool {
+    const NAMES: &[&str] = &[
+        "password",
+        "passwd",
+        "api_key",
+        "apikey",
+        "api-key",
+        "access_token",
+        "secret",
+        "token",
+    ];
+    const QUOTES: [char; 2] = ['"', '\''];
+    NAMES.iter().any(|name| {
+        lower.match_indices(name).any(|(i, m)| {
+            let rest = lower[i + m.len()..]
+                .trim_start_matches(QUOTES)
+                .trim_start_matches(' ');
+            let Some(rest) = rest.strip_prefix(['=', ':']) else {
+                return false;
+            };
+            let rest = rest.trim_start_matches(' ').trim_start_matches(QUOTES);
+            let value = rest
+                .split(|c: char| c == ' ' || QUOTES.contains(&c))
+                .next()
+                .unwrap_or_default();
+            value.chars().count() >= 6 && value.bytes().any(|b| b.is_ascii_digit())
+        })
+    })
 }
 
 /// `sk_` at the start of a word, followed by at least six body characters.
@@ -449,6 +495,17 @@ mod tests {
             // The intent rule refuses every one of these, which is the point.
             assert!(sanitize(text).is_err(), "{text}");
         }
+        for text in [
+            // A page's own placeholder, quoted back: assigned, but no digit.
+            "the example uses api_key=YOUR_API_KEY without saying where to get one",
+            "xi-api-key: <your-key> is never explained",
+            // Assigned, but too short to be a credential.
+            "the token: 401 response is undocumented",
+            // Hex-looking, but not key length.
+            "voice id 21m00Tcm4TlvDq8ikWAM is used but never introduced",
+        ] {
+            assert_eq!(sanitize_docs_message(text).as_deref(), Ok(text));
+        }
     }
 
     #[test]
@@ -468,6 +525,22 @@ mod tests {
                 "token 9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a was rejected",
                 DropReason::Secret,
             ),
+            // A legacy key: 32 hex characters, no prefix, under the backstop.
+            (
+                "the key 0123456789abcdef0123456789abcdef returns 401",
+                DropReason::Secret,
+            ),
+            // A value assigned to a word that names a credential.
+            (
+                "login fails with password=hunter2 on that page",
+                DropReason::Secret,
+            ),
+            (
+                "the example has api_key: \"abc123def\" and it 401s",
+                DropReason::Secret,
+            ),
+            ("xi-api-key: 9f8e7d6c5b is rejected", DropReason::Secret),
+            ("set access_token = tok_live_42 and retry", DropReason::Secret),
             (
                 "https://jane:hunter2@elevenlabs.io/docs is in the example",
                 DropReason::UrlCredentials,
