@@ -290,14 +290,40 @@ fn contains_assigned_secret(lower: &str) -> bool {
             let Some(rest) = rest.strip_prefix(['=', ':']) else {
                 return false;
             };
-            let rest = rest.trim_start_matches(' ').trim_start_matches(QUOTES);
-            let value = rest
-                .split(|c: char| c == ' ' || QUOTES.contains(&c))
-                .next()
-                .unwrap_or_default();
-            value.chars().count() >= 6 && value.bytes().any(|b| b.is_ascii_digit())
+            let rest = rest.trim_start_matches(' ');
+            // A quoted value runs to its closing quote, spaces included:
+            // ending it at the first space would judge `password: "ab
+            // 12345678"` by `ab` alone. An unquoted one ends at the first
+            // space, since what follows is prose.
+            let (value, quoted) = match rest.chars().next() {
+                Some(q) if QUOTES.contains(&q) => {
+                    let body = &rest[1..];
+                    (body.split(q).next().unwrap_or_default(), true)
+                }
+                _ => (
+                    rest.split(|c: char| c == ' ' || QUOTES.contains(&c))
+                        .next()
+                        .unwrap_or_default(),
+                    false,
+                ),
+            };
+            is_secret_value(value, quoted)
         })
     })
+}
+
+/// A digit marks a credential either way. A quoted value with a space in it
+/// is a passphrase unless it is the page's own placeholder ("your api key").
+/// Digit-free single words are let through, which is what keeps
+/// `api_key=YOUR_API_KEY` and `token: "string"` quotable.
+fn is_secret_value(value: &str, quoted: bool) -> bool {
+    if value.chars().count() < 6 {
+        return false;
+    }
+    if value.bytes().any(|b| b.is_ascii_digit()) {
+        return true;
+    }
+    quoted && value.contains(' ') && !value.contains("your")
 }
 
 /// `sk_` at the start of a word, followed by at least six body characters.
@@ -501,6 +527,10 @@ mod tests {
             "xi-api-key: <your-key> is never explained",
             // Assigned, but too short to be a credential.
             "the token: 401 response is undocumented",
+            // Quoted placeholders and schema words, quoted back from the page.
+            "the example sets api_key: \"your api key\" and never explains it",
+            "the schema says token: \"string\" but the API wants an object",
+            "password: \"YOUR_PASSWORD\" is the only hint the page gives",
             // Hex-looking, but not key length.
             "voice id 21m00Tcm4TlvDq8ikWAM is used but never introduced",
         ] {
@@ -541,6 +571,16 @@ mod tests {
             ),
             ("xi-api-key: 9f8e7d6c5b is rejected", DropReason::Secret),
             ("set access_token = tok_live_42 and retry", DropReason::Secret),
+            // A quoted value is read to its closing quote, not its first space.
+            (
+                "it fails with password: \"ab 12345678\" on that page",
+                DropReason::Secret,
+            ),
+            (
+                "it fails with password='correct horse battery' on that page",
+                DropReason::Secret,
+            ),
+            ("token: \"open sesame 9", DropReason::Secret),
             (
                 "https://jane:hunter2@elevenlabs.io/docs is in the example",
                 DropReason::UrlCredentials,
