@@ -185,14 +185,16 @@ fn normalize_docs_page(raw: &str) -> Result<String, &'static str> {
 /// Checked here rather than added to `intent::sanitize`, which the intent
 /// header and `missing-capability` share: those are recorded against a
 /// workspace, while this report is anonymous, so it gets the one extra exact
-/// check. Mirrors the server's `contains_legacy_key`. Digit and letter both
-/// required, so a number or a hex-looking word passes.
+/// check. Mirrors the server's `contains_legacy_key`.
+///
+/// Any 32 hex characters in a row, wherever they sit: a key glued to a prefix
+/// or suffix (`key0123...`) is still a key. Digit and letter both required,
+/// so a long number or a hex-looking word passes.
 fn contains_legacy_key(text: &str) -> bool {
-    text.split(|c: char| !c.is_ascii_alphanumeric()).any(|word| {
-        word.len() >= 32
-            && word.bytes().all(|b| b.is_ascii_hexdigit())
-            && word.bytes().any(|b| b.is_ascii_digit())
-            && word.bytes().any(|b| b.is_ascii_alphabetic())
+    text.split(|c: char| !c.is_ascii_hexdigit()).any(|run| {
+        run.len() >= 32
+            && run.bytes().any(|b| b.is_ascii_digit())
+            && run.bytes().any(|b| b.is_ascii_alphabetic())
     })
 }
 
@@ -243,7 +245,11 @@ fn handle_docs(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
         )));
     }
 
-    let body = docs_report_body(&page, &message, intent::resolved_text());
+    // The intent rides on the same anonymous event as the message, so it
+    // gets the same extra check. Dropped rather than fatal, as a rejected
+    // intent is everywhere else: it is optional context.
+    let intent = intent::resolved_text().filter(|text| !contains_legacy_key(text));
+    let body = docs_report_body(&page, &message, intent);
 
     if dry_run_flag(matches) {
         println!("[DRY RUN] Would report a problem with {page}: {message}");
@@ -534,6 +540,13 @@ mod tests {
         ));
         assert!(contains_legacy_key(
             "it returns 401 (0123456789ABCDEF0123456789ABCDEF)"
+        ));
+        // Glued to a prefix or suffix, it is still a key.
+        assert!(contains_legacy_key(
+            "it returns 401 for key0123456789abcdef0123456789abcdef"
+        ));
+        assert!(contains_legacy_key(
+            "it returns 401 for 0123456789abcdef0123456789abcdefxyz"
         ));
         for text in [
             "voice id 21m00Tcm4TlvDq8ikWAM is used but never introduced",
