@@ -146,7 +146,12 @@ fn normalize_docs_page(raw: &str) -> Result<String, &'static str> {
     if raw.is_empty() || raw.chars().count() > 500 {
         return Err(PAGE_REJECTED);
     }
-    let path = if raw.contains("://") {
+    // A leading `/` decides it, not a `://` anywhere in the value: a path's
+    // own query can carry a URL (`/docs/x?next=https://...`), and that query
+    // is about to be dropped, so it must not pick the parser.
+    let path = if raw.starts_with('/') {
+        raw.split(['?', '#']).next().unwrap_or_default().to_string()
+    } else {
         let url = reqwest::Url::parse(raw).map_err(|_| PAGE_REJECTED)?;
         let host_ok = url.host_str().is_some_and(|h| DOCS_HOSTS.contains(&h));
         let scheme_ok = matches!(url.scheme(), "http" | "https");
@@ -154,8 +159,6 @@ fn normalize_docs_page(raw: &str) -> Result<String, &'static str> {
             return Err(PAGE_REJECTED);
         }
         url.path().to_string()
-    } else {
-        raw.split(['?', '#']).next().unwrap_or_default().to_string()
     };
     // The markdown renditions agents fetch are the same page as the HTML one.
     let path = path
@@ -234,8 +237,11 @@ fn handle_docs(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
     )
     .map_err(|e| CliError::Other(anyhow::anyhow!("could not send docs feedback: {e}")))?;
 
+    // Only a 2xx means the report was accepted. A 3xx can reach here too (a
+    // redirect with no `Location` is handed back as it is), and calling that
+    // "Recorded" would report success for a report nobody received.
     let status = response.status().as_u16();
-    if status >= 400 {
+    if !(200..300).contains(&status) {
         let bytes = run_async(response.bytes()).unwrap_or_default();
         let parsed: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
         return Err(CliError::Api {
@@ -408,6 +414,15 @@ mod tests {
                 "/docs/eleven-api/quickstart?token=abc",
                 "/docs/eleven-api/quickstart",
             ),
+            // A URL inside a path's query does not turn the path into a URL.
+            (
+                "/docs/eleven-api/quickstart?next=https://example.com/x",
+                "/docs/eleven-api/quickstart",
+            ),
+            (
+                "/docs/eleven-api/quickstart#see-https://example.com",
+                "/docs/eleven-api/quickstart",
+            ),
             ("https://www.elevenlabs.io/docs", "/docs"),
             // `intent::sanitize` would call this one a credential.
             (
@@ -427,6 +442,8 @@ mod tests {
             "",
             "   ",
             "quickstart",
+            "docs/quickstart",
+            "//example.com/docs/quickstart",
             "/app/settings",
             "/docsx/quickstart",
             "/docs/../app/settings",
