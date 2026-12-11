@@ -603,6 +603,21 @@ elevenlabs feedback missing-capability \
   "no way to batch-render a script to separate files per speaker"
 ```
 
+**`elevenlabs feedback docs`** — a documentation page was wrong, out of date,
+unclear or missing something. It needs no sign-in and sends no credentials, so
+it works straight from `npx` before anything is installed or configured:
+
+```bash
+npx -y @elevenlabs/cli feedback docs \
+  --page https://elevenlabs.io/docs/eleven-api/quickstart \
+  "the curl example omits the output_format parameter"
+```
+
+`--page` takes the page's `https://elevenlabs.io/docs/...` URL or `/docs/...`
+path; any query string or fragment is dropped before the request is built.
+Reports are anonymous and are recorded separately from `missing-capability`
+reports.
+
 #### Keep personal data out of both fields
 
 Describe the *goal*, not the data. Resource ids (`agent_01jz…`) and
