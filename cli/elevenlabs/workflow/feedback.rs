@@ -178,6 +178,24 @@ fn normalize_docs_page(raw: &str) -> Result<String, &'static str> {
     Ok(path.to_string())
 }
 
+/// Whether `text` holds a run shaped like a legacy API key: 32 hex characters
+/// and no `sk_` prefix, so it carries no marker and is under
+/// [`intent::sanitize`]'s 40-character backstop.
+///
+/// Checked here rather than added to `intent::sanitize`, which the intent
+/// header and `missing-capability` share: those are recorded against a
+/// workspace, while this report is anonymous, so it gets the one extra exact
+/// check. Mirrors the server's `contains_legacy_key`. Digit and letter both
+/// required, so a number or a hex-looking word passes.
+fn contains_legacy_key(text: &str) -> bool {
+    text.split(|c: char| !c.is_ascii_alphanumeric()).any(|word| {
+        word.len() >= 32
+            && word.bytes().all(|b| b.is_ascii_hexdigit())
+            && word.bytes().any(|b| b.is_ascii_digit())
+            && word.bytes().any(|b| b.is_ascii_alphabetic())
+    })
+}
+
 /// Assemble the docs report body. Pure, like [`report_body`].
 fn docs_report_body(page: &str, message: &str, intent: Option<String>) -> Value {
     let mut body = json!({
@@ -218,6 +236,12 @@ fn handle_docs(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
             "Message rejected because {reason}. Rewrite it and try again."
         ))
     })?;
+    if contains_legacy_key(&message) {
+        return Err(CliError::Validation(format!(
+            "Message rejected because {}. Rewrite it and try again.",
+            intent::DropReason::Secret
+        )));
+    }
 
     let body = docs_report_body(&page, &message, intent::resolved_text());
 
@@ -500,6 +524,26 @@ mod tests {
 
         let body = docs_report_body("/docs", "x", Some("gerar diálogo".to_string()));
         assert_eq!(body["intent"], "gerar diálogo");
+    }
+
+    #[test]
+    fn a_legacy_key_is_refused_and_an_id_is_not() {
+        // Kept in step with the server's cases.
+        assert!(contains_legacy_key(
+            "the key 0123456789abcdef0123456789abcdef returns 401"
+        ));
+        assert!(contains_legacy_key(
+            "it returns 401 (0123456789ABCDEF0123456789ABCDEF)"
+        ));
+        for text in [
+            "voice id 21m00Tcm4TlvDq8ikWAM is used but never introduced",
+            "the page lists 12345678901234567890123456789012 as a sample count",
+            "agent_01jz8k3m5n7p9q2r4s6t8v0w1x is the id in the example",
+        ] {
+            assert!(!contains_legacy_key(text), "{text}");
+            // And the shared rule lets them through as well.
+            assert!(intent::sanitize(text).is_ok(), "{text}");
+        }
     }
 
     #[test]

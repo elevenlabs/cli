@@ -146,6 +146,8 @@ async fn a_refused_page_or_message_sends_nothing() {
     for args in [
         ["feedback", "docs", "--page", "https://example.com/docs/x", MESSAGE],
         ["feedback", "docs", "--page", PAGE, "authenticate with sk_abc123"],
+        // A legacy key: no prefix, under the shared rule's length backstop.
+        ["feedback", "docs", "--page", PAGE, "the key 0123456789abcdef0123456789abcdef returns 401"],
         // Naming a credential is refused too, not only carrying one.
         ["feedback", "docs", "--page", PAGE, "the page never explains the xi-api-key header"],
     ] {
