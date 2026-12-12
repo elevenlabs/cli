@@ -4,6 +4,7 @@
 
 use std::path::Path;
 
+use clap::{Args as _, FromArgMatches as _};
 use fern_cli_sdk::app::CliApp;
 use fern_cli_sdk::error::CliError;
 use fern_cli_sdk::openapi::AppContext;
@@ -14,11 +15,18 @@ use super::{api, project, verify};
 
 /// Register the `tools` command group.
 pub fn register(app: CliApp) -> CliApp {
-    app.command_under_typed_with(
+    // Non-typed, like push/pull, so it can read the global `--dry-run` flag.
+    app.command_under(
         &["tools"],
-        clap::Command::new("add")
-            .about("Add a new tool: create config, upload to ElevenLabs, and save its ID"),
-        handle_add,
+        AddArgs::augment_args(
+            clap::Command::new("add")
+                .about("Add a new tool: create config, upload to ElevenLabs, and save its ID"),
+        ),
+        Box::new(|matches, ctx| {
+            let args = AddArgs::from_arg_matches(matches)
+                .map_err(|e| CliError::Validation(e.to_string()))?;
+            handle_add(args, dry_run_flag(matches), downcast_ctx(ctx)?)
+        }),
     )
     .command_under_typed_with(
         &["tools"],
@@ -110,7 +118,7 @@ struct AddArgs {
     config_path: Option<String>,
 }
 
-fn handle_add(args: AddArgs, ctx: &AppContext) -> Result<(), CliError> {
+fn handle_add(args: AddArgs, dry_run: bool, ctx: &AppContext) -> Result<(), CliError> {
     let _scope = api::command_scope("tools.add");
     let config = match args.tool_type.as_str() {
         "webhook" => default_webhook_tool(&args.name),
@@ -121,6 +129,21 @@ fn handle_add(args: AddArgs, ctx: &AppContext) -> Result<(), CliError> {
             )))
         }
     };
+    let config_path = match &args.config_path {
+        Some(path) => path.clone(),
+        None => project::generate_unique_filename(project::TOOL_CONFIGS_DIR, &args.name, ".json")
+            .display()
+            .to_string(),
+    };
+
+    if dry_run {
+        println!(
+            "[DRY RUN] Would create {} tool: {}",
+            args.tool_type, args.name
+        );
+        println!("  [DRY RUN] Would write {config_path} and add it to tools.json");
+        return Ok(());
+    }
 
     // Load or initialize tools.json.
     let mut registry = if Path::new(project::TOOLS_FILE).exists() {
@@ -147,12 +170,6 @@ fn handle_add(args: AddArgs, ctx: &AppContext) -> Result<(), CliError> {
         args.tool_type
     );
 
-    let config_path = match &args.config_path {
-        Some(path) => path.clone(),
-        None => project::generate_unique_filename(project::TOOL_CONFIGS_DIR, &args.name, ".json")
-            .display()
-            .to_string(),
-    };
     project::write_config_in_project(&config_path, &config)?;
     println!("Created config file: {config_path}");
 
