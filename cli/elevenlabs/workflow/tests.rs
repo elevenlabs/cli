@@ -293,6 +293,13 @@ fn handle_add(args: AddArgs, dry_run: bool, ctx: &AppContext) -> Result<(), CliE
             .display()
             .to_string(),
     };
+    // Load an existing tests.json before the dry-run exit, so a dry run
+    // rejects a malformed one just as a real run does.
+    let existing = if Path::new(project::TESTS_FILE).exists() {
+        Some(project::load_tests()?)
+    } else {
+        None
+    };
 
     if dry_run {
         println!(
@@ -303,13 +310,14 @@ fn handle_add(args: AddArgs, dry_run: bool, ctx: &AppContext) -> Result<(), CliE
         return Ok(());
     }
 
-    let mut registry = if Path::new(project::TESTS_FILE).exists() {
-        project::load_tests()?
-    } else {
-        let registry = project::TestsConfig::default();
-        project::save_tests(&registry)?;
-        println!("Created {}", project::TESTS_FILE);
-        registry
+    let mut registry = match existing {
+        Some(registry) => registry,
+        None => {
+            let registry = project::TestsConfig::default();
+            project::save_tests(&registry)?;
+            println!("Created {}", project::TESTS_FILE);
+            registry
+        }
     };
 
     println!("Creating test '{}' in ElevenLabs...", args.name);

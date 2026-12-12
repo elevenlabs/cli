@@ -135,6 +135,13 @@ fn handle_add(args: AddArgs, dry_run: bool, ctx: &AppContext) -> Result<(), CliE
             .display()
             .to_string(),
     };
+    // Load an existing tools.json before the dry-run exit, so a dry run
+    // rejects a malformed one just as a real run does.
+    let existing = if Path::new(project::TOOLS_FILE).exists() {
+        Some(project::load_tools()?)
+    } else {
+        None
+    };
 
     if dry_run {
         println!(
@@ -145,14 +152,15 @@ fn handle_add(args: AddArgs, dry_run: bool, ctx: &AppContext) -> Result<(), CliE
         return Ok(());
     }
 
-    // Load or initialize tools.json.
-    let mut registry = if Path::new(project::TOOLS_FILE).exists() {
-        project::load_tools()?
-    } else {
-        let registry = project::ToolsConfig::default();
-        project::save_tools(&registry)?;
-        println!("Created {}", project::TOOLS_FILE);
-        registry
+    // Initialize tools.json if it doesn't exist yet.
+    let mut registry = match existing {
+        Some(registry) => registry,
+        None => {
+            let registry = project::ToolsConfig::default();
+            project::save_tools(&registry)?;
+            println!("Created {}", project::TOOLS_FILE);
+            registry
+        }
     };
 
     println!(

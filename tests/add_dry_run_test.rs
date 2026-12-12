@@ -47,6 +47,31 @@ fn is_empty_dir(dir: &Path) -> bool {
     std::fs::read_dir(dir).unwrap().next().is_none()
 }
 
+/// Run `args` with and without `--dry-run` against a project whose `file`
+/// holds `contents`: both must fail the same way, before any request.
+async fn dry_run_fails_like_a_real_run(file: &str, contents: &str, args: &[&str]) {
+    let server = MockServer::start().await;
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    std::fs::write(dir.join(file), contents).unwrap();
+
+    let real = cli(dir, &server.uri(), args);
+    let dry = cli(dir, &server.uri(), &[args, &["--dry-run"]].concat());
+
+    let stderr = String::from_utf8_lossy(&dry.stderr).to_string();
+    let stdout = String::from_utf8_lossy(&dry.stdout).to_string();
+    assert!(!dry.status.success(), "dry run succeeded: {stdout}");
+    assert!(
+        format!("{stdout}{stderr}").contains("Invalid JSON in configuration file"),
+        "{stdout}\n{stderr}"
+    );
+    assert_eq!(dry.status.code(), real.status.code());
+    assert_eq!(dry.stdout, real.stdout);
+    assert_eq!(dry.stderr, real.stderr);
+    assert!(server.received_requests().await.unwrap().is_empty());
+    assert_eq!(read(dir, file), contents);
+}
+
 #[tokio::test]
 async fn agents_add_dry_run_sends_nothing_and_writes_nothing() {
     let server = MockServer::start().await;
@@ -126,6 +151,26 @@ async fn tests_add_dry_run_sends_nothing_and_writes_nothing() {
     assert!(server.received_requests().await.unwrap().is_empty());
     assert!(!dir.join("tests.json").exists());
     assert!(!dir.join("test_configs").exists());
+}
+
+#[tokio::test]
+async fn tools_add_dry_run_rejects_a_malformed_tools_json() {
+    dry_run_fails_like_a_real_run(
+        "tools.json",
+        "{ not json",
+        &["tools", "add", "lookup_order"],
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn tests_add_dry_run_rejects_a_malformed_tests_json() {
+    dry_run_fails_like_a_real_run(
+        "tests.json",
+        r#"{"tests": "nope"}"#,
+        &["tests", "add", "greeting"],
+    )
+    .await;
 }
 
 /// Control: without `--dry-run` the same command does reach the API, so the
