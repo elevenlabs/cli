@@ -10,6 +10,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use clap::{Args as _, FromArgMatches as _};
 use fern_cli_sdk::app::CliApp;
 use fern_cli_sdk::error::CliError;
 use fern_cli_sdk::openapi::AppContext;
@@ -26,11 +27,18 @@ pub fn register(app: CliApp) -> CliApp {
         clap::Command::new("init").about("Initialize a new agent management project"),
         handle_init,
     )
-    .command_under_typed_with(
+    // Non-typed, like push/pull, so it can read the global `--dry-run` flag.
+    .command_under(
         &["agents"],
-        clap::Command::new("add")
-            .about("Add a new agent: create config, upload to ElevenLabs, and save its ID"),
-        handle_add,
+        AddArgs::augment_args(
+            clap::Command::new("add")
+                .about("Add a new agent: create config, upload to ElevenLabs, and save its ID"),
+        ),
+        Box::new(|matches, ctx| {
+            let args = AddArgs::from_arg_matches(matches)
+                .map_err(|e| CliError::Validation(e.to_string()))?;
+            handle_add(args, dry_run_flag(matches), downcast_ctx(ctx)?)
+        }),
     )
     .command_under_typed_with(
         &["agents"],
@@ -342,7 +350,7 @@ struct AddArgs {
     config_format: Option<String>,
 }
 
-fn handle_add(args: AddArgs, ctx: &AppContext) -> Result<(), CliError> {
+fn handle_add(args: AddArgs, dry_run: bool, ctx: &AppContext) -> Result<(), CliError> {
     let _scope = api::command_scope("agents.add");
     if args.from_file.is_some() && args.template.is_some() {
         return Err(CliError::Validation(
@@ -416,6 +424,12 @@ fn handle_add(args: AddArgs, ctx: &AppContext) -> Result<(), CliError> {
     // Render before creating: a config the format can't hold (TOML needs an
     // object at the top) would otherwise leave a remote agent with no file.
     ConfigFormat::from_path(Path::new(&config_path)).render(&agent_config)?;
+
+    if dry_run {
+        println!("[DRY RUN] Would create agent: {agent_name}");
+        println!("  [DRY RUN] Would write {config_path} and add it to agents.json");
+        return Ok(());
+    }
 
     // Create in ElevenLabs first to obtain an ID.
     println!("Creating agent '{agent_name}' in ElevenLabs...");
