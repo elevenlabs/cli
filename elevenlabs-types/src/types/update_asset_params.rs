@@ -6,7 +6,7 @@ use super::*;
 pub struct UpdateAssetParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub smb_tool_type: Option<String>,
-    /// Whether to offer an available_hours timezone, set from the workspace's enable_per_resource_timezones.
+    /// Whether to offer an operating_hours timezone, set from the workspace's enable_per_resource_timezones.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub per_resource_timezones: Option<bool>,
 }

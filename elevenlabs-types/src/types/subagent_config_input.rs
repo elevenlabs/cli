@@ -10,6 +10,9 @@ pub struct SubagentConfigInput {
     /// Lets this agent hand a single turn to a fresh copy of itself.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub self_subagent: Option<SelfSubagent>,
+    /// Whether the agent says a short line before it runs a sub-agent. 'force' always asks it to, 'off' never does.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pre_tool_speech: Option<SubagentConfigInputPreToolSpeech>,
 }
 
 impl SubagentConfigInput {
@@ -23,6 +26,7 @@ impl SubagentConfigInput {
 pub struct SubagentConfigInputBuilder {
     agents: Option<Vec<SubAgentInput>>,
     self_subagent: Option<SelfSubagent>,
+    pre_tool_speech: Option<SubagentConfigInputPreToolSpeech>,
 }
 
 impl SubagentConfigInputBuilder {
@@ -36,11 +40,17 @@ impl SubagentConfigInputBuilder {
         self
     }
 
+    pub fn pre_tool_speech(mut self, value: SubagentConfigInputPreToolSpeech) -> Self {
+        self.pre_tool_speech = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`SubagentConfigInput`].
     pub fn build(self) -> Result<SubagentConfigInput, BuildError> {
         Ok(SubagentConfigInput {
             agents: self.agents,
             self_subagent: self.self_subagent,
+            pre_tool_speech: self.pre_tool_speech,
         })
     }
 }

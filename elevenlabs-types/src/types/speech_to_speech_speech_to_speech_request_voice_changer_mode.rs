@@ -1,0 +1,45 @@
+pub use crate::prelude::*;
+#[allow(unused_imports)]
+use super::*;
+
+/// Only usable with Voice Changer v2 models. "speech" matches the source register to the voice; "singing" keeps the sung key (octave lock) and renders with the singing model.
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum SpeechToSpeechRequestVoiceChangerMode {
+    Speech,
+    Singing,
+    /// This variant is used for forward compatibility.
+    /// If the server sends a value not recognized by the current SDK version,
+    /// it will be captured here with the raw string value.
+    __Unknown(String),
+}
+impl Serialize for SpeechToSpeechRequestVoiceChangerMode {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Speech => serializer.serialize_str("speech"),
+            Self::Singing => serializer.serialize_str("singing"),
+            Self::__Unknown(val) => serializer.serialize_str(val),
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for SpeechToSpeechRequestVoiceChangerMode {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = String::deserialize(deserializer)?;
+        match value.as_str() {
+            "speech" => Ok(Self::Speech),
+            "singing" => Ok(Self::Singing),
+            _ => Ok(Self::__Unknown(value)),
+        }
+    }
+}
+
+impl fmt::Display for SpeechToSpeechRequestVoiceChangerMode {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Speech => write!(f, "speech"),
+            Self::Singing => write!(f, "singing"),
+            Self::__Unknown(val) => write!(f, "{}", val),
+        }
+    }
+}

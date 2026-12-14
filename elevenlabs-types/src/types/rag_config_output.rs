@@ -28,6 +28,9 @@ pub struct RagConfigOutput {
     /// When set, the agent uses the knowledge_base tool instead of the legacy knowledge_base_rag tool. None means the agent is not opted in.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub knowledge_base_tool_info: Option<KnowledgeBaseToolInfo>,
+    /// When true, knowledge base content keeps its markdown links, and retrieved chunks from URL-sourced documents are annotated with the canonical page URL so the agent can cite it. When false, markdown links are replaced by their text.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_source_urls: Option<bool>,
 }
 
 impl RagConfigOutput {
@@ -47,6 +50,7 @@ pub struct RagConfigOutputBuilder {
     num_candidates: Option<i64>,
     query_rewrite_prompt_override: Option<String>,
     knowledge_base_tool_info: Option<KnowledgeBaseToolInfo>,
+    include_source_urls: Option<bool>,
 }
 
 impl RagConfigOutputBuilder {
@@ -90,6 +94,11 @@ impl RagConfigOutputBuilder {
         self
     }
 
+    pub fn include_source_urls(mut self, value: bool) -> Self {
+        self.include_source_urls = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`RagConfigOutput`].
     pub fn build(self) -> Result<RagConfigOutput, BuildError> {
         Ok(RagConfigOutput {
@@ -101,6 +110,7 @@ impl RagConfigOutputBuilder {
             num_candidates: self.num_candidates,
             query_rewrite_prompt_override: self.query_rewrite_prompt_override,
             knowledge_base_tool_info: self.knowledge_base_tool_info,
+            include_source_urls: self.include_source_urls,
         })
     }
 }

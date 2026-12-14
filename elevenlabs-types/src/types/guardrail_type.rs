@@ -21,6 +21,8 @@ pub enum GuardrailType {
     Profanity,
     ReligionOrPolitics,
     MedicalAndLegal,
+    SyntheticVoice,
+    HumanVoice,
     Guardrail,
     /// This variant is used for forward compatibility.
     /// If the server sends a value not recognized by the current SDK version,
@@ -46,6 +48,8 @@ impl Serialize for GuardrailType {
             Self::Profanity => serializer.serialize_str("profanity"),
             Self::ReligionOrPolitics => serializer.serialize_str("religion_or_politics"),
             Self::MedicalAndLegal => serializer.serialize_str("medical_and_legal"),
+            Self::SyntheticVoice => serializer.serialize_str("synthetic_voice"),
+            Self::HumanVoice => serializer.serialize_str("human_voice"),
             Self::Guardrail => serializer.serialize_str("guardrail"),
             Self::__Unknown(val) => serializer.serialize_str(val),
         }
@@ -72,6 +76,8 @@ impl<'de> Deserialize<'de> for GuardrailType {
             "profanity" => Ok(Self::Profanity),
             "religion_or_politics" => Ok(Self::ReligionOrPolitics),
             "medical_and_legal" => Ok(Self::MedicalAndLegal),
+            "synthetic_voice" => Ok(Self::SyntheticVoice),
+            "human_voice" => Ok(Self::HumanVoice),
             "guardrail" => Ok(Self::Guardrail),
             _ => Ok(Self::__Unknown(value)),
         }
@@ -97,6 +103,8 @@ impl fmt::Display for GuardrailType {
             Self::Profanity => write!(f, "profanity"),
             Self::ReligionOrPolitics => write!(f, "religion_or_politics"),
             Self::MedicalAndLegal => write!(f, "medical_and_legal"),
+            Self::SyntheticVoice => write!(f, "synthetic_voice"),
+            Self::HumanVoice => write!(f, "human_voice"),
             Self::Guardrail => write!(f, "guardrail"),
             Self::__Unknown(val) => write!(f, "{}", val),
         }

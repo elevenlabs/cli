@@ -15,7 +15,7 @@ pub use members::MembersClient2;
 pub mod resources;
 pub use resources::ResourcesClient;
 pub mod usage;
-pub use usage::UsageClient2;
+pub use usage::UsageClient3;
 pub mod analytics;
 pub use analytics::AnalyticsClient2;
 pub struct WorkspaceClient {
@@ -26,7 +26,7 @@ pub struct WorkspaceClient {
     pub invites: InvitesClient2,
     pub members: MembersClient2,
     pub resources: ResourcesClient,
-    pub usage: UsageClient2,
+    pub usage: UsageClient3,
     pub analytics: AnalyticsClient2,
 }
 
@@ -40,7 +40,7 @@ impl WorkspaceClient {
             invites: InvitesClient2::new(config.clone())?,
             members: MembersClient2::new(config.clone())?,
             resources: ResourcesClient::new(config.clone())?,
-            usage: UsageClient2::new(config.clone())?,
+            usage: UsageClient3::new(config.clone())?,
             analytics: AnalyticsClient2::new(config.clone())?,
         })
     }

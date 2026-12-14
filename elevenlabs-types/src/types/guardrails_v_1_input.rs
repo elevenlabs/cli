@@ -11,6 +11,10 @@ pub struct GuardrailsV1Input {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prompt_injection: Option<PromptInjectionGuardrail>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub synthetic_voice: Option<SyntheticVoiceGuardrail>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub human_voice: Option<HumanVoiceGuardrail>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub content: Option<ContentGuardrailInput>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub custom: Option<CustomGuardrailInput>,
@@ -28,6 +32,8 @@ pub struct GuardrailsV1InputBuilder {
     version: Option<String>,
     focus: Option<FocusGuardrail>,
     prompt_injection: Option<PromptInjectionGuardrail>,
+    synthetic_voice: Option<SyntheticVoiceGuardrail>,
+    human_voice: Option<HumanVoiceGuardrail>,
     content: Option<ContentGuardrailInput>,
     custom: Option<CustomGuardrailInput>,
 }
@@ -48,6 +54,16 @@ impl GuardrailsV1InputBuilder {
         self
     }
 
+    pub fn synthetic_voice(mut self, value: SyntheticVoiceGuardrail) -> Self {
+        self.synthetic_voice = Some(value);
+        self
+    }
+
+    pub fn human_voice(mut self, value: HumanVoiceGuardrail) -> Self {
+        self.human_voice = Some(value);
+        self
+    }
+
     pub fn content(mut self, value: ContentGuardrailInput) -> Self {
         self.content = Some(value);
         self
@@ -64,6 +80,8 @@ impl GuardrailsV1InputBuilder {
             version: self.version,
             focus: self.focus,
             prompt_injection: self.prompt_injection,
+            synthetic_voice: self.synthetic_voice,
+            human_voice: self.human_voice,
             content: self.content,
             custom: self.custom,
         })

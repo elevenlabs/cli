@@ -23,6 +23,8 @@ pub struct CreateRequest8 {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub target_language: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub priority: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
     #[serde(with = "crate::core::base64_bytes::option")]
     pub transcript: Option<Vec<u8>>,
@@ -83,6 +85,12 @@ impl CreateRequest8 {
         form = form.text("target_language", value.clone());
     }
 
+    if let Some(ref value) = self.priority {
+        if let Ok(json_str) = serde_json::to_string(value) {
+            form = form.text("priority", json_str);
+        }
+    }
+
     form
 }
 }
@@ -104,6 +112,7 @@ pub struct CreateRequest8Builder {
     keyterms: Option<Vec<String>>,
     webhook_ids: Option<Vec<String>>,
     target_language: Option<String>,
+    priority: Option<i64>,
     transcript: Option<Vec<u8>>,
 }
 
@@ -148,6 +157,11 @@ impl CreateRequest8Builder {
         self
     }
 
+    pub fn priority(mut self, value: i64) -> Self {
+        self.priority = Some(value);
+        self
+    }
+
     pub fn transcript(mut self, value: Vec<u8>) -> Self {
         self.transcript = Some(value);
         self
@@ -164,6 +178,7 @@ impl CreateRequest8Builder {
             keyterms: self.keyterms,
             webhook_ids: self.webhook_ids,
             target_language: self.target_language,
+            priority: self.priority,
             transcript: self.transcript,
         })
     }

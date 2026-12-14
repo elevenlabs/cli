@@ -2,7 +2,7 @@ pub use crate::prelude::*;
 #[allow(unused_imports)]
 use super::*;
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
 pub struct KnowledgeBaseToolResultModel {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<KnowledgeBaseToolStatus>,
@@ -10,6 +10,9 @@ pub struct KnowledgeBaseToolResultModel {
     pub chunk_count: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub message: Option<String>,
+    /// Document content returned by the cat and keyword strategies.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entries: Option<Vec<KnowledgeBaseToolResultModelEntriesItem>>,
 }
 
 impl KnowledgeBaseToolResultModel {
@@ -24,6 +27,7 @@ pub struct KnowledgeBaseToolResultModelBuilder {
     status: Option<KnowledgeBaseToolStatus>,
     chunk_count: Option<i64>,
     message: Option<String>,
+    entries: Option<Vec<KnowledgeBaseToolResultModelEntriesItem>>,
 }
 
 impl KnowledgeBaseToolResultModelBuilder {
@@ -42,12 +46,18 @@ impl KnowledgeBaseToolResultModelBuilder {
         self
     }
 
+    pub fn entries(mut self, value: Vec<KnowledgeBaseToolResultModelEntriesItem>) -> Self {
+        self.entries = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`KnowledgeBaseToolResultModel`].
     pub fn build(self) -> Result<KnowledgeBaseToolResultModel, BuildError> {
         Ok(KnowledgeBaseToolResultModel {
             status: self.status,
             chunk_count: self.chunk_count,
             message: self.message,
+            entries: self.entries,
         })
     }
 }
