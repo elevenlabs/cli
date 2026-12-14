@@ -1,2 +1,2 @@
 pub mod workspace_usage;
-pub use workspace_usage::UsageClient2;
+pub use workspace_usage::UsageClient3;

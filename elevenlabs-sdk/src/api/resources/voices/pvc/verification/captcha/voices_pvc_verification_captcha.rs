@@ -1,5 +1,5 @@
 use crate::api::*;
-use crate::{ApiError, ClientConfig, HttpClient, RequestOptions};
+use crate::{ApiError, ByteStream, ClientConfig, HttpClient, RequestOptions};
 use reqwest::Method;
 
 pub struct CaptchaClient {
@@ -22,7 +22,7 @@ impl CaptchaClient {
     ///
     /// # Returns
     ///
-    /// Empty response
+    /// Streaming file download (use .into_bytes() to collect or stream chunks)
     ///
     /// # Examples
     ///
@@ -40,7 +40,7 @@ impl CaptchaClient {
     ///         .pvc
     ///         .verification
     ///         .captcha
-    ///         .get(&"21m00Tcm4TlvDq8ikWAM".to_string(), None)
+    ///         .get(&"voice_id".to_string(), None)
     ///         .await;
     /// }
     /// ```
@@ -48,9 +48,9 @@ impl CaptchaClient {
         &self,
         voice_id: &str,
         options: Option<RequestOptions>,
-    ) -> Result<(), ApiError> {
+    ) -> Result<ByteStream, ApiError> {
         self.http_client
-            .execute_request(
+            .execute_stream_request(
                 Method::GET,
                 &format!("v1/voices/pvc/{}/captcha", voice_id),
                 None,

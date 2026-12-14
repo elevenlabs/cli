@@ -15,6 +15,9 @@ pub struct ReceptionProvisionResellerWorkspaceRequest {
     /// The language the receptionist starts in, as one of Reception's language codes, such as `fr`, or `pt-br` for Brazilian Portuguese; not a locale like `fr-CA` or a name like `French`. Needs `business_country`. A language set by your default template takes precedence.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub language: Option<SupportedLang>,
+    /// The template the receptionist starts from, used with `complete_onboarding`. It must be one businesses can choose, for the business's vertical or `other`. Without it, the receptionist starts from your default for the vertical.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub template_id: Option<String>,
     /// Bill the workspace's own customer instead of the reseller: it checks out and sees its billing itself, and the reseller earns a commission. Only for a reseller on standard billing.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub charge_customer: Option<bool>,
@@ -51,6 +54,7 @@ pub struct ReceptionProvisionResellerWorkspaceRequestBuilder {
     vertical: Option<ReceptionVertical>,
     business_country: Option<CountryCode>,
     language: Option<SupportedLang>,
+    template_id: Option<String>,
     charge_customer: Option<bool>,
     subscription: Option<ProvisionResellerWorkspaceSubscription>,
     phone_number: Option<String>,
@@ -78,6 +82,11 @@ impl ReceptionProvisionResellerWorkspaceRequestBuilder {
 
     pub fn language(mut self, value: SupportedLang) -> Self {
         self.language = Some(value);
+        self
+    }
+
+    pub fn template_id(mut self, value: impl Into<String>) -> Self {
+        self.template_id = Some(value.into());
         self
     }
 
@@ -125,6 +134,7 @@ impl ReceptionProvisionResellerWorkspaceRequestBuilder {
             vertical: self.vertical,
             business_country: self.business_country,
             language: self.language,
+            template_id: self.template_id,
             charge_customer: self.charge_customer,
             subscription: self.subscription,
             phone_number: self.phone_number,

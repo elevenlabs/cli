@@ -131,6 +131,17 @@ pub enum GetTicketResponseEventsItem {
             after: Vec<String>,
         },
 
+        #[serde(rename = "ticket_archived")]
+        #[non_exhaustive]
+        TicketArchived {
+            #[serde(default)]
+            id: String,
+            visibility: TicketEventVisibility,
+            author: TicketArchivedEventResponseAuthor,
+            #[serde(default)]
+            created_at_unix_secs: i64,
+        },
+
         #[serde(rename = "ticket_created")]
         #[non_exhaustive]
         TicketCreated {
@@ -197,6 +208,10 @@ impl GetTicketResponseEventsItem {
 
     pub fn tag_ids_changed(id: String, visibility: TicketEventVisibility, author: TicketTagIdsChangedEventResponseAuthor, created_at_unix_secs: i64, before: Vec<String>, after: Vec<String>) -> Self {
         Self::TagIdsChanged { id, visibility, author, created_at_unix_secs, before, after }
+    }
+
+    pub fn ticket_archived(id: String, visibility: TicketEventVisibility, author: TicketArchivedEventResponseAuthor, created_at_unix_secs: i64) -> Self {
+        Self::TicketArchived { id, visibility, author, created_at_unix_secs }
     }
 
     pub fn ticket_created(id: String, visibility: TicketEventVisibility, author: TicketCreatedEventResponseAuthor, created_at_unix_secs: i64) -> Self {

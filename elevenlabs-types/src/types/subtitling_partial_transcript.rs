@@ -7,6 +7,9 @@ pub struct SubtitlingPartialTranscript {
     pub message_type: String,
     #[serde(default)]
     pub text: String,
+    /// The language of the speech so far in the current segment. Null until the text is long enough to tell and the same language has been seen on consecutive partials. The final transcript's language_code is authoritative.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language_code: Option<String>,
 }
 
 impl SubtitlingPartialTranscript {
@@ -20,6 +23,7 @@ impl SubtitlingPartialTranscript {
 pub struct SubtitlingPartialTranscriptBuilder {
     message_type: Option<String>,
     text: Option<String>,
+    language_code: Option<String>,
 }
 
 impl SubtitlingPartialTranscriptBuilder {
@@ -33,6 +37,11 @@ impl SubtitlingPartialTranscriptBuilder {
         self
     }
 
+    pub fn language_code(mut self, value: impl Into<String>) -> Self {
+        self.language_code = Some(value.into());
+        self
+    }
+
     /// Consumes the builder and constructs a [`SubtitlingPartialTranscript`].
     /// This method will fail if any of the following fields are not set:
     /// - [`message_type`](SubtitlingPartialTranscriptBuilder::message_type)
@@ -41,6 +50,7 @@ impl SubtitlingPartialTranscriptBuilder {
         Ok(SubtitlingPartialTranscript {
             message_type: self.message_type.ok_or_else(|| BuildError::missing_field("message_type"))?,
             text: self.text.ok_or_else(|| BuildError::missing_field("text"))?,
+            language_code: self.language_code,
         })
     }
 }

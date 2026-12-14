@@ -160,7 +160,7 @@ pub fn client(ctx: &AppContext) -> elevenlabs_sdk::api::ApiClient {
             invites: elevenlabs_sdk::api::resources::workspace::InvitesClient2 { http_client: http_client.clone() },
             members: elevenlabs_sdk::api::resources::workspace::MembersClient2 { http_client: http_client.clone() },
             resources: elevenlabs_sdk::api::resources::workspace::ResourcesClient { http_client: http_client.clone() },
-            usage: elevenlabs_sdk::api::resources::workspace::UsageClient2 { http_client: http_client.clone() },
+            usage: elevenlabs_sdk::api::resources::workspace::UsageClient3 { http_client: http_client.clone() },
             analytics: elevenlabs_sdk::api::resources::workspace::AnalyticsClient2 {
                 http_client: http_client.clone(),
                 requests: elevenlabs_sdk::api::resources::workspace::analytics::RequestsClient { http_client: http_client.clone() },
@@ -336,6 +336,8 @@ pub fn client(ctx: &AppContext) -> elevenlabs_sdk::api::ApiClient {
             knowledge_sources: elevenlabs_sdk::api::resources::reception::KnowledgeSourcesClient { http_client: http_client.clone() },
             workspaces: elevenlabs_sdk::api::resources::reception::WorkspacesClient {
                 http_client: http_client.clone(),
+                usage: elevenlabs_sdk::api::resources::reception::workspaces::UsageClient2 { http_client: http_client.clone() },
+                billing_periods: elevenlabs_sdk::api::resources::reception::workspaces::BillingPeriodsClient { http_client: http_client.clone() },
                 team: elevenlabs_sdk::api::resources::reception::workspaces::TeamClient2 { http_client: http_client.clone() },
             },
             subscriptions: elevenlabs_sdk::api::resources::reception::SubscriptionsClient { http_client: http_client.clone() },

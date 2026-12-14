@@ -56,7 +56,7 @@ pub struct ReceptionCustomerFacingConfigPatch {
     /// Show the business's own number, rather than the caller's, as the caller ID on transferred calls.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hide_caller_number_on_transfers: Option<bool>,
-    /// Keep recording after a call is transferred and add that audio to the call recording.
+    /// Legacy per-receptionist switch for recording after a transfer, superseded by the workspace's agent-info record_after_transfers. Only read to seed that setting for agent info saved before it existed; changing it here has no effect.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub record_after_transfers: Option<bool>,
     /// When enabled, the receptionist may only look up or modify appointments and client records tied to the caller's verified phone number.

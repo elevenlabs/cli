@@ -2,10 +2,16 @@ use crate::api::*;
 use crate::{ApiError, ClientConfig, HttpClient, QueryBuilder, RequestOptions};
 use reqwest::Method;
 
+pub mod usage;
+pub use usage::UsageClient2;
+pub mod billing_periods;
+pub use billing_periods::BillingPeriodsClient;
 pub mod team;
 pub use team::TeamClient2;
 pub struct WorkspacesClient {
     pub http_client: HttpClient,
+    pub usage: UsageClient2,
+    pub billing_periods: BillingPeriodsClient,
     pub team: TeamClient2,
 }
 
@@ -13,6 +19,8 @@ impl WorkspacesClient {
     pub fn new(config: ClientConfig) -> Result<Self, ApiError> {
         Ok(Self {
             http_client: HttpClient::new(config.clone())?,
+            usage: UsageClient2::new(config.clone())?,
+            billing_periods: BillingPeriodsClient::new(config.clone())?,
             team: TeamClient2::new(config.clone())?,
         })
     }
@@ -109,6 +117,7 @@ impl WorkspacesClient {
     ///                 vertical: None,
     ///                 business_country: None,
     ///                 language: None,
+    ///                 template_id: None,
     ///                 charge_customer: None,
     ///                 subscription: None,
     ///                 phone_number: None,
@@ -132,6 +141,51 @@ impl WorkspacesClient {
                 Method::POST,
                 "v1/reception/reseller/workspaces",
                 Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Delete the workspace's Reception data, unassign its phone numbers, remove it from the reseller's workspace list, and block its members from Reception. Keeps its workspace identity records. Standard billing requires the workspace's subscription to end first.
+    ///
+    /// # Arguments
+    ///
+    /// * `workspace_id` - ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use elevenlabs_sdk::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         ..Default::default()
+    ///     };
+    ///     let client = ElevenlabsClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .reception
+    ///         .workspaces
+    ///         .delete(&"3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93".to_string(), None)
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn delete(
+        &self,
+        workspace_id: &str,
+        options: Option<RequestOptions>,
+    ) -> Result<ResellerWorkspaceSoftDeleteResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::DELETE,
+                &format!("v1/reception/reseller/workspaces/{}", workspace_id),
+                None,
                 None,
                 options,
             )

@@ -121,6 +121,7 @@ impl ProjectClient {
     ///                 keyterms: None,
     ///                 webhook_ids: None,
     ///                 target_language: None,
+    ///                 priority: None,
     ///             },
     ///             None,
     ///         )
