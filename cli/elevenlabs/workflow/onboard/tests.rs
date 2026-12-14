@@ -1,7 +1,7 @@
 use super::super::util::opt_string;
 use super::auth::*;
 use super::browser::reachable_in;
-use super::clipboard::{classify, clip_of, retry_read, Clip, Marker};
+use super::clipboard::{classify, clip_of, hides_clipboard, retry_read, Clip, Marker};
 use super::env_file::{file_key, with_key, PLACEHOLDER_NOTE};
 use super::onboard_command;
 use super::project::last4;
@@ -92,6 +92,42 @@ fn the_hand_off_read_waits_out_a_busy_or_late_clipboard() {
     // Never readable, versus read but empty.
     assert_eq!(run(vec![]).0, Clip::Unreadable);
     assert_eq!(run(vec![Clip::Nothing]).0, Clip::Nothing);
+}
+
+#[test]
+fn only_codexs_macos_sandbox_counts_as_hiding_the_clipboard() {
+    assert!(hides_clipboard(Some("seatbelt")));
+    assert!(hides_clipboard(Some(" seatbelt\n")));
+    for other in [None, Some(""), Some("1"), Some("landlock")] {
+        assert!(!hides_clipboard(other), "{other:?}");
+    }
+}
+
+#[test]
+fn a_run_in_a_sandbox_is_sent_outside_it_once_then_back_to_the_developer() {
+    use super::connect::sandboxed;
+    let dir = tempfile::tempdir().unwrap();
+    let mut p = project(dir.path());
+    p.no_browser = true;
+    let first = sandboxed(&p, false, false).to_value();
+    assert_eq!(first["next"], "fix");
+    assert!(first["say"].as_str().unwrap().contains("Run it again outside the sandbox"));
+    assert_eq!(
+        first["run"],
+        "elevenlabs onboard connect --again sandboxed --env-path .env --no-browser"
+    );
+    assert_eq!(first["details"]["key_status"], "sign_in_failed");
+    // --replace survives the retry.
+    assert!(sandboxed(&p, true, false).to_value()["run"]
+        .as_str()
+        .unwrap()
+        .contains("connect --replace --again sandboxed"));
+    // Still in the sandbox: the developer decides, with the way to add a key by hand.
+    let still = sandboxed(&p, false, true).to_value();
+    assert_eq!(still["next"], "ask_user");
+    let said = still["say"].as_str().unwrap();
+    assert!(said.contains("outside the sandbox") && said.contains("app/api/api-keys"), "{said}");
+    assert_eq!(still["run"], "elevenlabs onboard connect --env-path .env --no-browser");
 }
 
 #[test]

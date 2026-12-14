@@ -11,7 +11,7 @@ use super::super::telemetry;
 use super::super::util::opt_string;
 use super::auth;
 use super::check;
-use super::clipboard::{Clip, Clipboard, Marker};
+use super::clipboard::{self, Clip, Clipboard, Marker};
 use super::env_file::{self, API_KEY_ENV};
 use super::manual::{self, NO_BROWSER};
 use super::project::{last4, KeySource, Project};
@@ -42,6 +42,12 @@ pub(super) fn handle(
     }
     // The sign-in and the key's check count as `connect`, whichever step ran them.
     let _scope = api::command_scope("onboard.connect");
+    // Asked before a browser opens. The approval page hands the key over on the
+    // clipboard, and from inside this sandbox it looks empty: the developer
+    // would approve, a key would be created, and it would never arrive.
+    if clipboard::sandboxed() {
+        return Ok(sandboxed(&project, replace, after_sandbox(matches)).with_rules());
+    }
     let again = previous(matches).is_some();
     // Asked before a browser opens. Where this command can't reach the sign-in
     // server (an agent's sandbox without network access, mostly), the page
@@ -83,6 +89,44 @@ fn unreachable(project: &Project, replace: bool, again: bool) -> Reply {
         )
         .run(&project.next(&format!(
             "{} --again exchange-connect",
+            connect_step(replace)
+        )))
+    };
+    reply.detail("key_status", "sign_in_failed")
+}
+
+/// What the retry of a run that stopped in a sandbox passes to `--again`. No
+/// sign-in started, so it isn't one of [`REASONS`] and never reaches the
+/// approval page.
+pub(super) const SANDBOXED: &str = "sandboxed";
+
+/// This command runs in a sandbox that keeps the clipboard from it, found out
+/// before a browser opened. The agent is told to run it outside the sandbox;
+/// `again` is set when this run was itself that retry, and then the developer
+/// decides.
+pub(super) fn sandboxed(project: &Project, replace: bool, again: bool) -> Reply {
+    let reply = if again {
+        Reply::new(
+            Next::AskUser,
+            format!(
+                "This command still runs in a sandbox that keeps it from your clipboard, so it \
+                 can't pick up the key the approval page copies. Tell me when it can run outside \
+                 the sandbox and I'll try again, or create a key at {} and paste it after \
+                 {API_KEY_ENV}= in {} yourself (never into this chat).",
+                manual::API_KEYS_PAGE,
+                project.env_display
+            ),
+        )
+        .run(&project.next(connect_step(replace)))
+    } else {
+        Reply::new(
+            Next::Fix,
+            "This command runs in a sandbox that keeps it from your clipboard, and the approval \
+             page hands your key over on the clipboard, so it can't sign in yet. Run it again \
+             outside the sandbox.",
+        )
+        .run(&project.next(&format!(
+            "{} --again {SANDBOXED}",
             connect_step(replace)
         )))
     };
@@ -446,7 +490,16 @@ fn reason(error: &str) -> &'static str {
     }
 }
 
-/// How the sign-in this run retries failed, when it is a retry.
+/// How the sign-in this run retries failed, when it is a retry of one. A run
+/// that stopped in a sandbox started no sign-in, so its retry is a first try.
 fn previous(matches: &clap::ArgMatches) -> Option<&str> {
-    matches.get_one::<String>("again").map(String::as_str)
+    matches
+        .get_one::<String>("again")
+        .map(String::as_str)
+        .filter(|reason| *reason != SANDBOXED)
+}
+
+/// Whether this run is the retry of one that stopped in a sandbox.
+fn after_sandbox(matches: &clap::ArgMatches) -> bool {
+    matches.get_one::<String>("again").map(String::as_str) == Some(SANDBOXED)
 }

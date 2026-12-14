@@ -112,6 +112,23 @@ pub(super) fn retry_read(budget: Duration, poll: Duration, mut read: impl FnMut(
     }
 }
 
+/// What Codex sets on a command it runs in its macOS sandbox.
+const CODEX_SANDBOX_ENV: &str = "CODEX_SANDBOX";
+
+/// Whether this command runs in a sandbox that keeps the clipboard from it.
+/// Codex's macOS sandbox doesn't reach the clipboard service, and a read there
+/// fails quietly: it comes back empty, as if the approval page had copied
+/// nothing. So this is asked before a browser opens, not found out after.
+pub(super) fn sandboxed() -> bool {
+    hides_clipboard(std::env::var(CODEX_SANDBOX_ENV).ok().as_deref())
+}
+
+/// Only the sandbox known to do it: Codex's other sandboxes set other values
+/// or none, and a clipboard read works in them.
+pub(super) fn hides_clipboard(codex_sandbox: Option<&str>) -> bool {
+    codex_sandbox.map(str::trim) == Some("seatbelt")
+}
+
 /// Set to keep the system clipboard out of the CLI's own end-to-end tests.
 pub(super) const NO_CLIPBOARD_ENV: &str = "ELEVENLABS_ONBOARD_NO_CLIPBOARD";
 

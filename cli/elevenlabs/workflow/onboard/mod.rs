@@ -115,12 +115,18 @@ fn key_step(name: &'static str, about: &'static str) -> clap::Command {
         // Passed by the reply to a failed sign-in, with how it failed: if this
         // run fails too, the reply asks the developer instead of retrying.
         // Alone, as older replies pass it, it means a timed-out approval.
+        // A run that stopped in a sandbox passes its own word.
         .arg(
             clap::Arg::new("again")
                 .long("again")
                 .num_args(0..=1)
                 .default_missing_value("timed-out")
-                .value_parser(connect::REASONS)
+                .value_parser(
+                    connect::REASONS
+                        .into_iter()
+                        .chain([connect::SANDBOXED])
+                        .collect::<Vec<_>>(),
+                )
                 .hide(true),
         )
         .arg(

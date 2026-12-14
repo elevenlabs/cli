@@ -916,6 +916,57 @@ fn a_sign_in_that_cannot_reach_elevenlabs_stops_before_the_approval_page() {
     assert!(!cwd.path().join(".env").exists(), "nothing was stored");
 }
 
+#[test]
+fn a_sign_in_in_a_sandbox_without_the_clipboard_stops_before_the_approval_page() {
+    // Codex's macOS sandbox reads the clipboard as empty, so a developer who approved would
+    // get a key that never reaches the env file. That is found out first, before the network
+    // is tried: no approval link is printed, and the agent is told to leave the sandbox.
+    let (home, cwd) = temp();
+    let run = |step: &[&str]| {
+        let mut args = vec!["onboard"];
+        args.extend_from_slice(step);
+        let out = cli(home.path(), cwd.path(), OFFLINE, &args)
+            .env("CODEX_SANDBOX", "seatbelt")
+            .output()
+            .unwrap();
+        let all = all_output(&out);
+        assert!(!all.contains("URL: "), "an approval link was printed: {all}");
+        serde_json::from_slice::<Value>(&out.stdout).unwrap_or_else(|_| panic!("stdout is JSON: {all}"))
+    };
+    let r = run(&["init", "--no-browser"]);
+    assert_eq!(r["next"], "fix", "{r}");
+    assert!(say(&r).contains("Run it again outside the sandbox"), "{r}");
+    assert_eq!(
+        r["run"],
+        "elevenlabs onboard connect --again sandboxed --env-path .env --no-browser"
+    );
+    assert_eq!(r["details"]["key_status"], "sign_in_failed");
+
+    // The retry that is still in the sandbox goes back to the developer.
+    let r = run(&["connect", "--again", "sandboxed", "--no-browser"]);
+    assert_eq!(r["next"], "ask_user", "{r}");
+    assert!(say(&r).contains("still runs in a sandbox"), "{r}");
+    assert_eq!(
+        r["run"],
+        "elevenlabs onboard connect --env-path .env --no-browser"
+    );
+    assert!(!cwd.path().join(".env").exists(), "nothing was stored");
+
+    // Outside the sandbox the retry is a first try: what stops it is retried once, not handed
+    // back as a second failure.
+    let out = cli(
+        home.path(),
+        cwd.path(),
+        OFFLINE,
+        &["onboard", "connect", "--again", "sandboxed", "--no-browser"],
+    )
+    .output()
+    .unwrap();
+    let r: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(r["next"], "fix", "{r}");
+    assert!(say(&r).contains("Run it again with network access"), "{r}");
+}
+
 #[tokio::test]
 async fn a_sign_in_that_cannot_be_saved_for_later_commands_still_counts() {
     let _turn = signing_in().await;
