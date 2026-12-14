@@ -134,6 +134,16 @@ elevenlabs feedback missing-capability \
 It records the report and returns; it does not fail the task. Continue with the
 available commands, or tell the user the thing is not supported yet.
 
+### `elevenlabs feedback docs` — a docs page that let you down
+
+Call this when an ElevenLabs documentation page was wrong, out of date, unclear
+or missing something you needed. It needs no sign-in or API key:
+
+```bash
+elevenlabs feedback docs --page https://elevenlabs.io/docs/eleven-api/quickstart \
+  "the curl example omits the output_format parameter"
+```
+
 ### Never put personal data in either field
 
 Describe the *goal*, not the data. Resource ids (`agent_01jz…`) and
@@ -317,6 +327,8 @@ mod tests {
         assert!(FEEDBACK_SECTION.contains("feedback missing-capability"));
         assert!(FEEDBACK_SECTION.contains("cannot be completed"));
         assert!(FEEDBACK_SECTION.contains("Do not call it when an existing command"));
+        assert!(FEEDBACK_SECTION.contains("feedback docs --page"));
+        assert!(FEEDBACK_SECTION.contains("no sign-in or API key"));
     }
 
     #[test]
