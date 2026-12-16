@@ -8,6 +8,9 @@ pub struct ResellerWorkspaceSummary {
     pub workspace_id: String,
     #[serde(default)]
     pub business_name: String,
+    /// Your own key-value pairs for the workspace.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<HashMap<String, String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub billing_tier: Option<String>,
     #[serde(default)]
@@ -35,9 +38,6 @@ pub struct ResellerWorkspaceSummary {
     /// When onboarding finished. Until then the onboarding wizard may replace or remove the workspace's business data.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub onboarding_completed_at_unix: Option<i64>,
-    /// Your own key-value pairs for the workspace.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<HashMap<String, String>>,
 }
 
 impl ResellerWorkspaceSummary {
@@ -51,6 +51,7 @@ impl ResellerWorkspaceSummary {
 pub struct ResellerWorkspaceSummaryBuilder {
     workspace_id: Option<String>,
     business_name: Option<String>,
+    metadata: Option<HashMap<String, String>>,
     billing_tier: Option<String>,
     receptionist_count: Option<i64>,
     calls_last30days: Option<i64>,
@@ -61,7 +62,6 @@ pub struct ResellerWorkspaceSummaryBuilder {
     has_payment_issue: Option<bool>,
     owner_email: Option<String>,
     onboarding_completed_at_unix: Option<i64>,
-    metadata: Option<HashMap<String, String>>,
 }
 
 impl ResellerWorkspaceSummaryBuilder {
@@ -72,6 +72,11 @@ impl ResellerWorkspaceSummaryBuilder {
 
     pub fn business_name(mut self, value: impl Into<String>) -> Self {
         self.business_name = Some(value.into());
+        self
+    }
+
+    pub fn metadata(mut self, value: HashMap<String, String>) -> Self {
+        self.metadata = Some(value);
         self
     }
 
@@ -125,11 +130,6 @@ impl ResellerWorkspaceSummaryBuilder {
         self
     }
 
-    pub fn metadata(mut self, value: HashMap<String, String>) -> Self {
-        self.metadata = Some(value);
-        self
-    }
-
     /// Consumes the builder and constructs a [`ResellerWorkspaceSummary`].
     /// This method will fail if any of the following fields are not set:
     /// - [`workspace_id`](ResellerWorkspaceSummaryBuilder::workspace_id)
@@ -141,6 +141,7 @@ impl ResellerWorkspaceSummaryBuilder {
         Ok(ResellerWorkspaceSummary {
             workspace_id: self.workspace_id.ok_or_else(|| BuildError::missing_field("workspace_id"))?,
             business_name: self.business_name.ok_or_else(|| BuildError::missing_field("business_name"))?,
+            metadata: self.metadata,
             billing_tier: self.billing_tier,
             receptionist_count: self.receptionist_count.ok_or_else(|| BuildError::missing_field("receptionist_count"))?,
             calls_last30days: self.calls_last30days.ok_or_else(|| BuildError::missing_field("calls_last30days"))?,
@@ -151,7 +152,6 @@ impl ResellerWorkspaceSummaryBuilder {
             has_payment_issue: self.has_payment_issue,
             owner_email: self.owner_email,
             onboarding_completed_at_unix: self.onboarding_completed_at_unix,
-            metadata: self.metadata,
         })
     }
 }

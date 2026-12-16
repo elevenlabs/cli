@@ -40,6 +40,9 @@ pub struct VoiceRemixRequestModel {
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::option")]
     pub prompt_strength: Option<f64>,
+    /// Model to use for the remix. Possible values: eleven_ttv_v3, eleven_ttv_v4.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub model_id: Option<VoiceRemixRequestModelModelId>,
     /// Output format of the generated audio. Formatted as codec_sample_rate_bitrate. So an mp3 with 22.05kHz sample rate at 32kbs is represented as mp3_22050_32. MP3 with 192kbps bitrate requires you to be subscribed to Creator tier or above. PCM with 44.1kHz sample rate requires you to be subscribed to Pro tier or above. Note that the μ-law format (sometimes written mu-law, often approximated as u-law) is commonly used for Twilio audio inputs.
     #[serde(skip)]
     pub output_format: Option<AllowedOutputFormats>,
@@ -64,6 +67,7 @@ pub struct VoiceRemixRequestModelBuilder {
     remixing_session_id: Option<String>,
     remixing_session_iteration_id: Option<String>,
     prompt_strength: Option<f64>,
+    model_id: Option<VoiceRemixRequestModelModelId>,
     output_format: Option<AllowedOutputFormats>,
 }
 
@@ -118,6 +122,11 @@ impl VoiceRemixRequestModelBuilder {
         self
     }
 
+    pub fn model_id(mut self, value: VoiceRemixRequestModelModelId) -> Self {
+        self.model_id = Some(value);
+        self
+    }
+
     pub fn output_format(mut self, value: AllowedOutputFormats) -> Self {
         self.output_format = Some(value);
         self
@@ -138,6 +147,7 @@ impl VoiceRemixRequestModelBuilder {
             remixing_session_id: self.remixing_session_id,
             remixing_session_iteration_id: self.remixing_session_iteration_id,
             prompt_strength: self.prompt_strength,
+            model_id: self.model_id,
             output_format: self.output_format,
         })
     }

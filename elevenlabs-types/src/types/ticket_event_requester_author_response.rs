@@ -4,8 +4,8 @@ use super::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
 pub struct TicketEventRequesterAuthorResponse {
-    #[serde(default)]
-    pub id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub first_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -59,11 +59,9 @@ impl TicketEventRequesterAuthorResponseBuilder {
     }
 
     /// Consumes the builder and constructs a [`TicketEventRequesterAuthorResponse`].
-    /// This method will fail if any of the following fields are not set:
-    /// - [`id`](TicketEventRequesterAuthorResponseBuilder::id)
     pub fn build(self) -> Result<TicketEventRequesterAuthorResponse, BuildError> {
         Ok(TicketEventRequesterAuthorResponse {
-            id: self.id.ok_or_else(|| BuildError::missing_field("id"))?,
+            id: self.id,
             first_name: self.first_name,
             last_name: self.last_name,
             full_name: self.full_name,

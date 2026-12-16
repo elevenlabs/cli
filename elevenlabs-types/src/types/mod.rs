@@ -5,8 +5,8 @@
 //!
 //! ## Type Categories
 //!
-//! - **Request/Response Types**: 1266 types for API operations
-//! - **Model Types**: 1539 types for data representation
+//! - **Request/Response Types**: 1268 types for API operations
+//! - **Model Types**: 1541 types for data representation
 
 pub mod history_history_list_request_sort_direction;
 pub mod history_history_list_request_source;
@@ -37,6 +37,7 @@ pub mod speech_to_speech_speech_to_speech_stream_request_file_format;
 pub mod speech_to_speech_speech_to_speech_stream_request_voice_changer_mode;
 pub mod speech_to_speech_speech_to_speech_stream_request_target_accent;
 pub mod text_to_voice_voice_design_request_model_model_id;
+pub mod text_to_voice_voice_remix_request_model_model_id;
 pub mod voices_edit_voice_request_labels;
 pub mod voices_voices_find_similar_voices_request_category;
 pub mod voices_voices_get_shared_request_category;
@@ -1911,6 +1912,7 @@ pub mod ticket_deleted_event_response_author;
 pub mod ticket_event_ai_agent_author_response;
 pub mod ticket_event_human_agent_author_response;
 pub mod ticket_event_requester_author_response;
+pub mod ticket_event_third_party_author_response;
 pub mod ticket_event_visibility;
 pub mod ticket_human_agent_assignee_request;
 pub mod ticket_human_agent_assignee_response;
@@ -2419,6 +2421,7 @@ pub mod dubbing_status;
 pub mod dubbing_transcriber_error;
 pub mod dubbing_translation;
 pub mod dubbing_translation_error;
+pub mod eager_end_of_turn;
 pub mod init_ack_auth_scheme;
 pub mod init_ack;
 pub mod keyterms_update_rejected_reason;
@@ -2457,6 +2460,7 @@ pub mod translate_rate_limited_error;
 pub mod translate_transcriber_error;
 pub mod translate_translation_error;
 pub mod translate_unaccepted_terms_error;
+pub mod turn_resumed;
 pub mod update_keyterms;
 pub mod download_history_request;
 pub mod create_sound_effect_request;
@@ -2641,9 +2645,9 @@ pub mod body_create_service_account_api_key_v1_service_accounts_service_account_
 pub mod body_edit_service_account_api_key_v1_service_accounts_service_account_user_id_api_keys_api_key_id_patch;
 pub mod body_update_studio_project_v1_studio_projects_project_id_post;
 pub mod body_create_pronunciation_dictionaries_v1_studio_projects_project_id_pronunciation_dictionaries_post;
-pub mod body_stream_studio_project_audio_v1_studio_projects_project_id_snapshots_project_snapshot_id_stream_post;
 pub mod body_create_chapter_v1_studio_projects_project_id_chapters_post;
 pub mod body_update_chapter_v1_studio_projects_project_id_chapters_chapter_id_post;
+pub mod body_stream_studio_project_audio_v1_studio_projects_project_id_snapshots_project_snapshot_id_stream_post;
 pub mod body_stream_chapter_audio_v1_studio_projects_project_id_chapters_chapter_id_snapshots_chapter_snapshot_id_stream_post;
 pub mod body_create_voice_collection_v1_voices_collections_post;
 pub mod body_update_voice_collection_v1_voices_collections_collection_id_patch;
@@ -2843,6 +2847,7 @@ pub use speech_to_speech_speech_to_speech_stream_request_file_format::SpeechToSp
 pub use speech_to_speech_speech_to_speech_stream_request_voice_changer_mode::SpeechToSpeechStreamRequestVoiceChangerMode;
 pub use speech_to_speech_speech_to_speech_stream_request_target_accent::SpeechToSpeechStreamRequestTargetAccent;
 pub use text_to_voice_voice_design_request_model_model_id::VoiceDesignRequestModelModelId;
+pub use text_to_voice_voice_remix_request_model_model_id::VoiceRemixRequestModelModelId;
 pub use voices_edit_voice_request_labels::EditVoiceRequestLabels;
 pub use voices_voices_find_similar_voices_request_category::VoicesFindSimilarVoicesRequestCategory;
 pub use voices_voices_get_shared_request_category::VoicesGetSharedRequestCategory;
@@ -4717,6 +4722,7 @@ pub use ticket_deleted_event_response_author::TicketDeletedEventResponseAuthor;
 pub use ticket_event_ai_agent_author_response::TicketEventAiAgentAuthorResponse;
 pub use ticket_event_human_agent_author_response::TicketEventHumanAgentAuthorResponse;
 pub use ticket_event_requester_author_response::TicketEventRequesterAuthorResponse;
+pub use ticket_event_third_party_author_response::TicketEventThirdPartyAuthorResponse;
 pub use ticket_event_visibility::TicketEventVisibility;
 pub use ticket_human_agent_assignee_request::TicketHumanAgentAssigneeRequest;
 pub use ticket_human_agent_assignee_response::TicketHumanAgentAssigneeResponse;
@@ -5225,6 +5231,7 @@ pub use dubbing_status::DubbingStatus;
 pub use dubbing_transcriber_error::DubbingTranscriberError;
 pub use dubbing_translation::DubbingTranslation;
 pub use dubbing_translation_error::DubbingTranslationError;
+pub use eager_end_of_turn::EagerEndOfTurn;
 pub use init_ack_auth_scheme::InitAckAuthScheme;
 pub use init_ack::InitAck;
 pub use keyterms_update_rejected_reason::KeytermsUpdateRejectedReason;
@@ -5263,6 +5270,7 @@ pub use translate_rate_limited_error::TranslateRateLimitedError;
 pub use translate_transcriber_error::TranslateTranscriberError;
 pub use translate_translation_error::TranslateTranslationError;
 pub use translate_unaccepted_terms_error::TranslateUnacceptedTermsError;
+pub use turn_resumed::TurnResumed;
 pub use update_keyterms::UpdateKeyterms;
 pub use download_history_request::DownloadHistoryRequest;
 pub use create_sound_effect_request::CreateSoundEffectRequest;
@@ -5447,9 +5455,9 @@ pub use body_create_service_account_api_key_v1_service_accounts_service_account_
 pub use body_edit_service_account_api_key_v1_service_accounts_service_account_user_id_api_keys_api_key_id_patch::BodyEditServiceAccountApiKeyV1ServiceAccountsServiceAccountUserIdApiKeysApiKeyIdPatch;
 pub use body_update_studio_project_v1_studio_projects_project_id_post::BodyUpdateStudioProjectV1StudioProjectsProjectIdPost;
 pub use body_create_pronunciation_dictionaries_v1_studio_projects_project_id_pronunciation_dictionaries_post::BodyCreatePronunciationDictionariesV1StudioProjectsProjectIdPronunciationDictionariesPost;
-pub use body_stream_studio_project_audio_v1_studio_projects_project_id_snapshots_project_snapshot_id_stream_post::BodyStreamStudioProjectAudioV1StudioProjectsProjectIdSnapshotsProjectSnapshotIdStreamPost;
 pub use body_create_chapter_v1_studio_projects_project_id_chapters_post::BodyCreateChapterV1StudioProjectsProjectIdChaptersPost;
 pub use body_update_chapter_v1_studio_projects_project_id_chapters_chapter_id_post::BodyUpdateChapterV1StudioProjectsProjectIdChaptersChapterIdPost;
+pub use body_stream_studio_project_audio_v1_studio_projects_project_id_snapshots_project_snapshot_id_stream_post::BodyStreamStudioProjectAudioV1StudioProjectsProjectIdSnapshotsProjectSnapshotIdStreamPost;
 pub use body_stream_chapter_audio_v1_studio_projects_project_id_chapters_chapter_id_snapshots_chapter_snapshot_id_stream_post::BodyStreamChapterAudioV1StudioProjectsProjectIdChaptersChapterIdSnapshotsChapterSnapshotIdStreamPost;
 pub use body_create_voice_collection_v1_voices_collections_post::BodyCreateVoiceCollectionV1VoicesCollectionsPost;
 pub use body_update_voice_collection_v1_voices_collections_collection_id_patch::BodyUpdateVoiceCollectionV1VoicesCollectionsCollectionIdPatch;

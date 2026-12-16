@@ -334,6 +334,7 @@ impl ToolsClient {
     /// * `tool_id` - ID of the requested tool.
     /// * `cursor` - Used for fetching next page. Cursor is returned in the response.
     /// * `page_size` - How many documents to return at maximum. Can not exceed 100, defaults to 30.
+    /// * `include_branches` - Whether to also return the branches that reference this tool. Set this to false for a faster response if you only need the agents.
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns
@@ -359,6 +360,7 @@ impl ToolsClient {
     ///             &GetDependentAgentsQueryRequest {
     ///                 cursor: Some("cursor".to_string()),
     ///                 page_size: Some(1),
+    ///                 include_branches: Some(true),
     ///                 ..Default::default()
     ///             },
     ///             None,
@@ -380,6 +382,7 @@ impl ToolsClient {
                 QueryBuilder::new()
                     .string("cursor", request.cursor.clone())
                     .int("page_size", request.page_size.clone())
+                    .bool("include_branches", request.include_branches.clone())
                     .build(),
                 options,
             )

@@ -3211,6 +3211,7 @@ Get a list of agents depending on this tool
 | `--tool-id` | `string` | Yes | ID of the requested tool. |
 | `--cursor` | `string` | No | Used for fetching next page. Cursor is returned in the response. |
 | `--page-size` | `integer` | No | How many documents to return at maximum. Can not exceed 100, defaults to 30. |
+| `--include-branches` | `boolean` | No | Whether to also return the branches that reference this tool. Set this to false for a faster response if you only need the agents. |
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 
 #### `elevenlabs agents tools list`

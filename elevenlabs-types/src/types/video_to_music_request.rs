@@ -2,7 +2,7 @@ pub use crate::prelude::*;
 #[allow(unused_imports)]
 use super::*;
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct VideoToMusicRequest {
     #[serde(default)]
     pub videos: Vec<Vec<u8>>,
@@ -18,6 +18,12 @@ pub struct VideoToMusicRequest {
     pub separate_tracks: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub use_audio_as_reference: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub finetune_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::option")]
+    pub finetune_strength: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sign_with_c2pa: Option<bool>,
     #[serde(skip)]
@@ -72,6 +78,16 @@ impl VideoToMusicRequest {
         }
     }
 
+    if let Some(ref value) = self.finetune_id {
+        form = form.text("finetune_id", value.clone());
+    }
+
+    if let Some(ref value) = self.finetune_strength {
+        if let Ok(json_str) = serde_json::to_string(value) {
+            form = form.text("finetune_strength", json_str);
+        }
+    }
+
     if let Some(ref value) = self.sign_with_c2pa {
         if let Ok(json_str) = serde_json::to_string(value) {
             form = form.text("sign_with_c2pa", json_str);
@@ -98,6 +114,8 @@ pub struct VideoToMusicRequestBuilder {
     add_sfx: Option<bool>,
     separate_tracks: Option<bool>,
     use_audio_as_reference: Option<bool>,
+    finetune_id: Option<String>,
+    finetune_strength: Option<f64>,
     sign_with_c2pa: Option<bool>,
     output_format: Option<AllowedOutputFormats>,
     enable_logging: Option<bool>,
@@ -139,6 +157,16 @@ impl VideoToMusicRequestBuilder {
         self
     }
 
+    pub fn finetune_id(mut self, value: impl Into<String>) -> Self {
+        self.finetune_id = Some(value.into());
+        self
+    }
+
+    pub fn finetune_strength(mut self, value: f64) -> Self {
+        self.finetune_strength = Some(value);
+        self
+    }
+
     pub fn sign_with_c2pa(mut self, value: bool) -> Self {
         self.sign_with_c2pa = Some(value);
         self
@@ -166,6 +194,8 @@ impl VideoToMusicRequestBuilder {
             add_sfx: self.add_sfx,
             separate_tracks: self.separate_tracks,
             use_audio_as_reference: self.use_audio_as_reference,
+            finetune_id: self.finetune_id,
+            finetune_strength: self.finetune_strength,
             sign_with_c2pa: self.sign_with_c2pa,
             output_format: self.output_format,
             enable_logging: self.enable_logging,
