@@ -108,7 +108,13 @@ generations:
     cli_version: unknown
     generator_versions:
       fernapi/fern-cli-generator: 0.54.1
-current_generation: ed02b2df6cb4f898960545b3078318e51a00d88c
+  - commit_sha: 7f3fc3cdfcca647b0a561a85e02cae348027aa6d
+    tree_hash: 11d02856365b2812b47d9c7be3180798fffd44c9
+    timestamp: 2026-12-16T15:04:29.782Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-cli-generator: 0.54.1
+current_generation: 7f3fc3cdfcca647b0a561a85e02cae348027aa6d
 patches:
   - id: patch-809b383f
     content_hash: sha256:191df9ddea0badfc844c7d506a1251d62b32e3b4b588b6c299a292f00fca8bf4
@@ -8940,12 +8946,12 @@ patches:
     original_commit: 3acf25c9b0c623f42e135bcbb70b1faea98171bf
     original_message: "feat: Adds new say command (#143)"
     original_author: Paul Asjes <paul.asjes@elevenlabs.io>
-    base_generation: ed02b2df6cb4f898960545b3078318e51a00d88c
+    base_generation: 7f3fc3cdfcca647b0a561a85e02cae348027aa6d
     files:
       - Cargo.toml
     patch_content: |
       diff --git a/Cargo.toml b/Cargo.toml
-      index a76a463..5d98be7 100644
+      index e9b6b10..379c831 100644
       --- a/Cargo.toml
       +++ b/Cargo.toml
       @@ -48,12 +48,21 @@ rustls = ["reqwest/rustls-tls-native-roots", "tokio-tungstenite/rustls-tls-nativ
@@ -8989,7 +8995,7 @@ patches:
       Cargo.toml: |
         [package]
         name = "elevenlabs-cli"
-        version = "1.18.0"
+        version = "1.19.0"
         edition = "2021"
         description = "CLI for the ElevenLabs API"
         license = "MIT"
@@ -13728,7 +13734,7 @@ patches:
     original_commit: 0d14627a7110baba4937729529e18e4a413c6720
     original_message: "fix: don't send Authorization alongside an explicit API key (#153)"
     original_author: Paul Asjes <paul.asjes@elevenlabs.io>
-    base_generation: ed02b2df6cb4f898960545b3078318e51a00d88c
+    base_generation: 7f3fc3cdfcca647b0a561a85e02cae348027aa6d
     files:
       - src/auth/provider.rs
       - src/openapi/executor.rs
@@ -57914,12 +57920,12 @@ patches:
     original_commit: f48516dc29ef3b53c4ce296a2553c89151ac4180
     original_message: "feat: agents graph maps how agents, tools, tests and documents connect (#180)"
     original_author: Paul Asjes <paul.asjes@elevenlabs.io>
-    base_generation: ed02b2df6cb4f898960545b3078318e51a00d88c
+    base_generation: 7f3fc3cdfcca647b0a561a85e02cae348027aa6d
     files:
       - Cargo.toml
     patch_content: |
       diff --git a/Cargo.toml b/Cargo.toml
-      index a76a463..5d98be7 100644
+      index e9b6b10..379c831 100644
       --- a/Cargo.toml
       +++ b/Cargo.toml
       @@ -48,12 +48,21 @@ rustls = ["reqwest/rustls-tls-native-roots", "tokio-tungstenite/rustls-tls-nativ
@@ -57963,7 +57969,7 @@ patches:
       Cargo.toml: |
         [package]
         name = "elevenlabs-cli"
-        version = "1.18.0"
+        version = "1.19.0"
         edition = "2021"
         description = "CLI for the ElevenLabs API"
         license = "MIT"
@@ -62047,18 +62053,18 @@ patches:
         tokio = { version = "1", features = ["full"] }
     status: unresolved
   - id: patch-c375927e
-    content_hash: sha256:a52cdb414675f7451ac25ef2953c8994714d298b096beab3c132c1ae3f70c8de
+    content_hash: sha256:a65e1af1d2e6087cbe7e655ef17e435df1ac538282304fdc4c69e00f0c8cde74
     original_commit: c375927e3ec055cd9df7208d01d679d6ce84f56d
     original_message: "fix: build Apple Silicon releases on macos-15 (1.9.2) (#189)"
     original_author: Paul Bouchon <mail@bitpshr.net>
-    base_generation: ed02b2df6cb4f898960545b3078318e51a00d88c
+    base_generation: 7f3fc3cdfcca647b0a561a85e02cae348027aa6d
     files:
       - Cargo.lock
       - Cargo.toml
       - dist-workspace.toml
     patch_content: |
       diff --git a/Cargo.lock b/Cargo.lock
-      index 30dda9a..ca48b73 100644
+      index 38b2eba..72437c2 100644
       --- a/Cargo.lock
       +++ b/Cargo.lock
       @@ -82,6 +82,24 @@ version = "1.0.103"
@@ -62178,7 +62184,7 @@ patches:
        [[package]]
        name = "errno"
       @@ -500,12 +547,13 @@ name = "elevenlabs-cli"
-       version = "1.18.0"
+       version = "1.19.0"
        dependencies = [
         "anyhow",
       + "arboard",
@@ -63119,7 +63125,7 @@ patches:
        
        [[package]]
       diff --git a/Cargo.toml b/Cargo.toml
-      index a76a463..5d98be7 100644
+      index e9b6b10..379c831 100644
       --- a/Cargo.toml
       +++ b/Cargo.toml
       @@ -48,12 +48,21 @@ rustls = ["reqwest/rustls-tls-native-roots", "tokio-tungstenite/rustls-tls-nativ
@@ -63734,7 +63740,7 @@ patches:
 
         [[package]]
         name = "elevenlabs-cli"
-        version = "1.18.0"
+        version = "1.19.0"
         dependencies = [
          "anyhow",
          "arboard",
@@ -66866,7 +66872,7 @@ patches:
 
         [[package]]
         name = "elevenlabs_types"
-        version = "1.18.0"
+        version = "1.19.0"
         dependencies = [
          "base64",
          "chrono",
@@ -66879,7 +66885,7 @@ patches:
 
         [[package]]
         name = "elevenlabs_sdk"
-        version = "1.18.0"
+        version = "1.19.0"
         dependencies = [
          "base64",
          "bytes",
@@ -66897,7 +66903,7 @@ patches:
       Cargo.toml: |
         [package]
         name = "elevenlabs-cli"
-        version = "1.18.0"
+        version = "1.19.0"
         edition = "2021"
         description = "CLI for the ElevenLabs API"
         license = "MIT"
@@ -67115,17 +67121,17 @@ patches:
         aarch64-apple-darwin = "macos-15"
     user_owned: true
   - id: patch-898a4752
-    content_hash: sha256:beeca893af9ff182b2b51b5427e53f4a6d8e10e926534be40f744abf42c259b2
+    content_hash: sha256:f203a36a5ddd21ca8d7f0b404ba8a5eb38beaa09070cf06545d6090d8341241d
     original_commit: 898a47523b81de8d4c8143bc45038b6f5f5dd3cf
     original_message: "fix: say skill points free plans to pre-made voices (1.9.3) (#190)"
     original_author: Paul Bouchon <mail@bitpshr.net>
-    base_generation: ed02b2df6cb4f898960545b3078318e51a00d88c
+    base_generation: 7f3fc3cdfcca647b0a561a85e02cae348027aa6d
     files:
       - Cargo.lock
       - Cargo.toml
     patch_content: |
       diff --git a/Cargo.lock b/Cargo.lock
-      index 30dda9a..ca48b73 100644
+      index 38b2eba..72437c2 100644
       --- a/Cargo.lock
       +++ b/Cargo.lock
       @@ -82,6 +82,24 @@ version = "1.0.103"
@@ -67245,7 +67251,7 @@ patches:
        [[package]]
        name = "errno"
       @@ -500,12 +547,13 @@ name = "elevenlabs-cli"
-       version = "1.18.0"
+       version = "1.19.0"
        dependencies = [
         "anyhow",
       + "arboard",
@@ -68186,7 +68192,7 @@ patches:
        
        [[package]]
       diff --git a/Cargo.toml b/Cargo.toml
-      index a76a463..5d98be7 100644
+      index e9b6b10..379c831 100644
       --- a/Cargo.toml
       +++ b/Cargo.toml
       @@ -48,12 +48,21 @@ rustls = ["reqwest/rustls-tls-native-roots", "tokio-tungstenite/rustls-tls-nativ
@@ -68774,7 +68780,7 @@ patches:
 
         [[package]]
         name = "elevenlabs-cli"
-        version = "1.18.0"
+        version = "1.19.0"
         dependencies = [
          "anyhow",
          "arboard",
@@ -71906,7 +71912,7 @@ patches:
 
         [[package]]
         name = "elevenlabs_types"
-        version = "1.18.0"
+        version = "1.19.0"
         dependencies = [
          "base64",
          "chrono",
@@ -71919,7 +71925,7 @@ patches:
 
         [[package]]
         name = "elevenlabs_sdk"
-        version = "1.18.0"
+        version = "1.19.0"
         dependencies = [
          "base64",
          "bytes",
@@ -71937,7 +71943,7 @@ patches:
       Cargo.toml: |
         [package]
         name = "elevenlabs-cli"
-        version = "1.18.0"
+        version = "1.19.0"
         edition = "2021"
         description = "CLI for the ElevenLabs API"
         license = "MIT"
@@ -76021,17 +76027,17 @@ patches:
         tokio = { version = "1", features = ["full"] }
     status: unresolved
   - id: patch-222a0626
-    content_hash: sha256:beeca893af9ff182b2b51b5427e53f4a6d8e10e926534be40f744abf42c259b2
+    content_hash: sha256:f203a36a5ddd21ca8d7f0b404ba8a5eb38beaa09070cf06545d6090d8341241d
     original_commit: 222a062604c5d098e2f53c0898ebae889c27b328
     original_message: "fix: onboard connect keeps waiting when a Windows job would end the sign-in with it (1.12.2) (#202)"
     original_author: Paul Bouchon <mail@bitpshr.net>
-    base_generation: ed02b2df6cb4f898960545b3078318e51a00d88c
+    base_generation: 7f3fc3cdfcca647b0a561a85e02cae348027aa6d
     files:
       - Cargo.lock
       - Cargo.toml
     patch_content: |
       diff --git a/Cargo.lock b/Cargo.lock
-      index 30dda9a..ca48b73 100644
+      index 38b2eba..72437c2 100644
       --- a/Cargo.lock
       +++ b/Cargo.lock
       @@ -82,6 +82,24 @@ version = "1.0.103"
@@ -76151,7 +76157,7 @@ patches:
        [[package]]
        name = "errno"
       @@ -500,12 +547,13 @@ name = "elevenlabs-cli"
-       version = "1.18.0"
+       version = "1.19.0"
        dependencies = [
         "anyhow",
       + "arboard",
@@ -77092,7 +77098,7 @@ patches:
        
        [[package]]
       diff --git a/Cargo.toml b/Cargo.toml
-      index a76a463..5d98be7 100644
+      index e9b6b10..379c831 100644
       --- a/Cargo.toml
       +++ b/Cargo.toml
       @@ -48,12 +48,21 @@ rustls = ["reqwest/rustls-tls-native-roots", "tokio-tungstenite/rustls-tls-nativ
@@ -77680,7 +77686,7 @@ patches:
 
         [[package]]
         name = "elevenlabs-cli"
-        version = "1.18.0"
+        version = "1.19.0"
         dependencies = [
          "anyhow",
          "arboard",
@@ -80812,7 +80818,7 @@ patches:
 
         [[package]]
         name = "elevenlabs_types"
-        version = "1.18.0"
+        version = "1.19.0"
         dependencies = [
          "base64",
          "chrono",
@@ -80825,7 +80831,7 @@ patches:
 
         [[package]]
         name = "elevenlabs_sdk"
-        version = "1.18.0"
+        version = "1.19.0"
         dependencies = [
          "base64",
          "bytes",
@@ -80843,7 +80849,7 @@ patches:
       Cargo.toml: |
         [package]
         name = "elevenlabs-cli"
-        version = "1.18.0"
+        version = "1.19.0"
         edition = "2021"
         description = "CLI for the ElevenLabs API"
         license = "MIT"
@@ -84927,17 +84933,17 @@ patches:
         tokio = { version = "1", features = ["full"] }
     status: unresolved
   - id: patch-3e69f8b6
-    content_hash: sha256:beeca893af9ff182b2b51b5427e53f4a6d8e10e926534be40f744abf42c259b2
+    content_hash: sha256:f203a36a5ddd21ca8d7f0b404ba8a5eb38beaa09070cf06545d6090d8341241d
     original_commit: 3e69f8b6b6a8028189b320fec3b89d42f92e70db
     original_message: "fix: onboard keeps a sign-in it couldn't save, and each sign-in gets a port of its own (1.14.1) (#217)"
     original_author: Paul Bouchon <mail@bitpshr.net>
-    base_generation: ed02b2df6cb4f898960545b3078318e51a00d88c
+    base_generation: 7f3fc3cdfcca647b0a561a85e02cae348027aa6d
     files:
       - Cargo.lock
       - Cargo.toml
     patch_content: |
       diff --git a/Cargo.lock b/Cargo.lock
-      index 30dda9a..ca48b73 100644
+      index 38b2eba..72437c2 100644
       --- a/Cargo.lock
       +++ b/Cargo.lock
       @@ -82,6 +82,24 @@ version = "1.0.103"
@@ -85057,7 +85063,7 @@ patches:
        [[package]]
        name = "errno"
       @@ -500,12 +547,13 @@ name = "elevenlabs-cli"
-       version = "1.18.0"
+       version = "1.19.0"
        dependencies = [
         "anyhow",
       + "arboard",
@@ -85998,7 +86004,7 @@ patches:
        
        [[package]]
       diff --git a/Cargo.toml b/Cargo.toml
-      index a76a463..5d98be7 100644
+      index e9b6b10..379c831 100644
       --- a/Cargo.toml
       +++ b/Cargo.toml
       @@ -48,12 +48,21 @@ rustls = ["reqwest/rustls-tls-native-roots", "tokio-tungstenite/rustls-tls-nativ
@@ -86586,7 +86592,7 @@ patches:
 
         [[package]]
         name = "elevenlabs-cli"
-        version = "1.18.0"
+        version = "1.19.0"
         dependencies = [
          "anyhow",
          "arboard",
@@ -89718,7 +89724,7 @@ patches:
 
         [[package]]
         name = "elevenlabs_types"
-        version = "1.18.0"
+        version = "1.19.0"
         dependencies = [
          "base64",
          "chrono",
@@ -89731,7 +89737,7 @@ patches:
 
         [[package]]
         name = "elevenlabs_sdk"
-        version = "1.18.0"
+        version = "1.19.0"
         dependencies = [
          "base64",
          "bytes",
@@ -89749,7 +89755,7 @@ patches:
       Cargo.toml: |
         [package]
         name = "elevenlabs-cli"
-        version = "1.18.0"
+        version = "1.19.0"
         edition = "2021"
         description = "CLI for the ElevenLabs API"
         license = "MIT"
@@ -97856,17 +97862,17 @@ patches:
         }
     status: unresolved
   - id: patch-66da0933
-    content_hash: sha256:beeca893af9ff182b2b51b5427e53f4a6d8e10e926534be40f744abf42c259b2
+    content_hash: sha256:f203a36a5ddd21ca8d7f0b404ba8a5eb38beaa09070cf06545d6090d8341241d
     original_commit: 66da0933477b8954da25dc3aad5b20d56e06c3a4
     original_message: "feat: feedback docs reports a problem with a docs page without signing in (1.18.0) (#236)"
     original_author: Paul Asjes <paul.asjes@elevenlabs.io>
-    base_generation: ed02b2df6cb4f898960545b3078318e51a00d88c
+    base_generation: 7f3fc3cdfcca647b0a561a85e02cae348027aa6d
     files:
       - Cargo.lock
       - Cargo.toml
     patch_content: |
       diff --git a/Cargo.lock b/Cargo.lock
-      index 30dda9a..ca48b73 100644
+      index 38b2eba..72437c2 100644
       --- a/Cargo.lock
       +++ b/Cargo.lock
       @@ -82,6 +82,24 @@ version = "1.0.103"
@@ -97986,7 +97992,7 @@ patches:
        [[package]]
        name = "errno"
       @@ -500,12 +547,13 @@ name = "elevenlabs-cli"
-       version = "1.18.0"
+       version = "1.19.0"
        dependencies = [
         "anyhow",
       + "arboard",
@@ -98927,7 +98933,7 @@ patches:
        
        [[package]]
       diff --git a/Cargo.toml b/Cargo.toml
-      index a76a463..5d98be7 100644
+      index e9b6b10..379c831 100644
       --- a/Cargo.toml
       +++ b/Cargo.toml
       @@ -48,12 +48,21 @@ rustls = ["reqwest/rustls-tls-native-roots", "tokio-tungstenite/rustls-tls-nativ
@@ -99515,7 +99521,7 @@ patches:
 
         [[package]]
         name = "elevenlabs-cli"
-        version = "1.18.0"
+        version = "1.19.0"
         dependencies = [
          "anyhow",
          "arboard",
@@ -102647,7 +102653,7 @@ patches:
 
         [[package]]
         name = "elevenlabs_types"
-        version = "1.18.0"
+        version = "1.19.0"
         dependencies = [
          "base64",
          "chrono",
@@ -102660,7 +102666,7 @@ patches:
 
         [[package]]
         name = "elevenlabs_sdk"
-        version = "1.18.0"
+        version = "1.19.0"
         dependencies = [
          "base64",
          "bytes",
@@ -102678,7 +102684,7 @@ patches:
       Cargo.toml: |
         [package]
         name = "elevenlabs-cli"
-        version = "1.18.0"
+        version = "1.19.0"
         edition = "2021"
         description = "CLI for the ElevenLabs API"
         license = "MIT"
@@ -102843,6 +102849,7 @@ patches:
         serial_test = "3.4.0"
         wiremock = "0.6"
         tokio = { version = "1", features = ["full"] }
+    user_owned: true
 dismissals:
   - patch_id: patch-3324bcc8
     original_commit: 3324bcc8a81566c3164c58a1f4b2b626ac9f8906
