@@ -14,6 +14,9 @@ pub struct ConversationTurnMetrics {
     pub convai_tts_cascade: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub voice_id: Option<String>,
+    /// Language of the message in this turn. Set on agent turns with generated speech, to the language the agent was speaking in.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
 }
 
 impl ConversationTurnMetrics {
@@ -30,6 +33,7 @@ pub struct ConversationTurnMetricsBuilder {
     convai_tts_model: Option<String>,
     convai_tts_cascade: Option<String>,
     voice_id: Option<String>,
+    language: Option<String>,
 }
 
 impl ConversationTurnMetricsBuilder {
@@ -58,6 +62,11 @@ impl ConversationTurnMetricsBuilder {
         self
     }
 
+    pub fn language(mut self, value: impl Into<String>) -> Self {
+        self.language = Some(value.into());
+        self
+    }
+
     /// Consumes the builder and constructs a [`ConversationTurnMetrics`].
     pub fn build(self) -> Result<ConversationTurnMetrics, BuildError> {
         Ok(ConversationTurnMetrics {
@@ -66,6 +75,7 @@ impl ConversationTurnMetricsBuilder {
             convai_tts_model: self.convai_tts_model,
             convai_tts_cascade: self.convai_tts_cascade,
             voice_id: self.voice_id,
+            language: self.language,
         })
     }
 }

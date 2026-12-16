@@ -55,6 +55,12 @@ pub struct ConversationSummaryResponseModel {
     pub tool_names: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub direction: Option<TelephonyDirection>,
+    /// The user's phone number for a call, SMS, or WhatsApp conversation, when available. For calls, this is the inbound caller or outbound destination.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_phone_number: Option<String>,
+    /// The agent's phone number for a call, SMS, or WhatsApp conversation, when available.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub agent_phone_number: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::option")]
@@ -101,6 +107,8 @@ pub struct ConversationSummaryResponseModelBuilder {
     conversation_initiation_source: Option<ConversationInitiationSource>,
     tool_names: Option<Vec<String>>,
     direction: Option<TelephonyDirection>,
+    user_phone_number: Option<String>,
+    agent_phone_number: Option<String>,
     rating: Option<f64>,
     sentiment_analysis: Option<ConversationSentimentAnalysis>,
     data_collection_results: Option<HashMap<String, serde_json::Value>>,
@@ -219,6 +227,16 @@ impl ConversationSummaryResponseModelBuilder {
         self
     }
 
+    pub fn user_phone_number(mut self, value: impl Into<String>) -> Self {
+        self.user_phone_number = Some(value.into());
+        self
+    }
+
+    pub fn agent_phone_number(mut self, value: impl Into<String>) -> Self {
+        self.agent_phone_number = Some(value.into());
+        self
+    }
+
     pub fn rating(mut self, value: f64) -> Self {
         self.rating = Some(value);
         self
@@ -277,6 +295,8 @@ impl ConversationSummaryResponseModelBuilder {
             conversation_initiation_source: self.conversation_initiation_source,
             tool_names: self.tool_names,
             direction: self.direction,
+            user_phone_number: self.user_phone_number,
+            agent_phone_number: self.agent_phone_number,
             rating: self.rating,
             sentiment_analysis: self.sentiment_analysis,
             data_collection_results: self.data_collection_results,

@@ -5,6 +5,8 @@ use super::*;
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
 pub struct UpdateTicketRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub archived: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub subject: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<TicketStatus>,
@@ -31,6 +33,7 @@ impl UpdateTicketRequest {
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
 pub struct UpdateTicketRequestBuilder {
+    archived: Option<bool>,
     subject: Option<String>,
     status: Option<TicketStatus>,
     priority: Option<TicketPriority>,
@@ -42,6 +45,11 @@ pub struct UpdateTicketRequestBuilder {
 }
 
 impl UpdateTicketRequestBuilder {
+    pub fn archived(mut self, value: bool) -> Self {
+        self.archived = Some(value);
+        self
+    }
+
     pub fn subject(mut self, value: impl Into<String>) -> Self {
         self.subject = Some(value.into());
         self
@@ -85,6 +93,7 @@ impl UpdateTicketRequestBuilder {
     /// Consumes the builder and constructs a [`UpdateTicketRequest`].
     pub fn build(self) -> Result<UpdateTicketRequest, BuildError> {
         Ok(UpdateTicketRequest {
+            archived: self.archived,
             subject: self.subject,
             status: self.status,
             priority: self.priority,

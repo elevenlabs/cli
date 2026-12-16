@@ -138,7 +138,9 @@ Full command reference for `elevenlabs`.
 - [`elevenlabs reception tiers`](#elevenlabs-reception-tiers)
 - [`elevenlabs reception welcome-email`](#elevenlabs-reception-welcome-email)
 - [`elevenlabs reception workspaces`](#elevenlabs-reception-workspaces)
+- [`elevenlabs reception workspaces billing-periods`](#elevenlabs-reception-workspaces-billing-periods)
 - [`elevenlabs reception workspaces team`](#elevenlabs-reception-workspaces-team)
+- [`elevenlabs reception workspaces usage`](#elevenlabs-reception-workspaces-usage)
 - [`elevenlabs samples`](#elevenlabs-samples)
 - [`elevenlabs service-accounts`](#elevenlabs-service-accounts)
 - [`elevenlabs service-accounts api-keys`](#elevenlabs-service-accounts-api-keys)
@@ -2634,7 +2636,7 @@ List the procedures attached to this agent branch. By default, unpublished draft
 
 #### `elevenlabs agents procedures remove`
 
-Remove a procedure from the agent's draft working set. Removing a folder cascades to its entire subtree, rejected if any procedure outside the subtree hands off into it.
+Remove a procedure from the agent's draft working set. Removing a folder cascades to its entire subtree. Rejected if a procedure that stays on the branch still references a removed one.
 
 `DELETE /v1/convai/agents/{agent_id}/branches/{branch_id}/procedures/{procedure_id}`
 
@@ -3976,17 +3978,6 @@ Create ticket message
 | `--ticket-id` | `string` | Yes |  |
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 | `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
-
-#### `elevenlabs customer-support tickets delete` `[ALPHA]`
-
-Delete ticket
-
-`DELETE /v1/support/tickets/{ticket_id}`
-
-| Flag | Type | Required | Description |
-|------|------|----------|-------------|
-| `--ticket-id` | `string` | Yes |  |
-| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 
 #### `elevenlabs customer-support tickets get` `[ALPHA]`
 
@@ -6499,6 +6490,17 @@ Create a workspace for one of your customers, optionally with a tier, a phone nu
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 | `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
+#### `elevenlabs reception workspaces delete`
+
+Delete the workspace's Reception data, unassign its phone numbers, remove it from the reseller's workspace list, and block its members from Reception. Keeps its workspace identity records. Standard billing requires the workspace's subscription to end first.
+
+`DELETE /v1/reception/reseller/workspaces/{workspace_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--workspace-id` | `string` | Yes | ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`. |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+
 #### `elevenlabs reception workspaces list`
 
 List workspaces attributed to the caller's reseller, with cursor-based pagination
@@ -6524,6 +6526,37 @@ Update a customer workspace. Only the fields sent are changed.
 | `--workspace-id` | `string` | Yes | ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`. |
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 | `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
+### `elevenlabs reception workspaces billing-periods`
+
+#### `elevenlabs reception workspaces billing-periods get`
+
+Closed billing periods for one workspace
+
+`GET /v1/reception/reseller/workspaces/{workspace_id}/billing-periods`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--workspace-id` | `string` | Yes | ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`. |
+| `--periods` | `string` | No | The latest N closed periods per workspace. Give this or `ended_after_unix` |
+| `--ended-after-unix` | `string` | No | Closed periods that ended at or after this time, at most 366 days ago. Give this or `periods` |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+
+#### `elevenlabs reception workspaces billing-periods list`
+
+Closed billing periods for each workspace attributed to the caller's reseller: the tier's allowance and what was used against it, as of the close. With cursor-based pagination over workspaces
+
+`GET /v1/reception/reseller/workspaces/billing-periods`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--periods` | `string` | No | The latest N closed periods per workspace. Give this or `ended_after_unix` |
+| `--ended-after-unix` | `string` | No | Closed periods that ended at or after this time, at most 366 days ago. Give this or `periods` |
+| `--cursor` | `string` | No | Pagination cursor from previous response |
+| `--page-size` | `integer` | No | Number of workspaces per page |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 
 ---
 
@@ -6587,6 +6620,37 @@ Cancel a pending invite, freeing its seat. Returns the updated team.
 | `--workspace-id` | `string` | Yes | ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`. |
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 | `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
+### `elevenlabs reception workspaces usage`
+
+#### `elevenlabs reception workspaces usage get`
+
+Usage per channel for one workspace over the window
+
+`GET /v1/reception/reseller/workspaces/{workspace_id}/usage`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--workspace-id` | `string` | Yes | ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`. |
+| `--start-unix` | `integer` | Yes | Start of the usage window, inclusive |
+| `--end-unix` | `integer` | Yes | End of the usage window, exclusive |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+
+#### `elevenlabs reception workspaces usage list`
+
+Usage per channel over the window for each workspace attributed to the caller's reseller, with cursor-based pagination; a workspace with no usage has empty totals. On an enterprise contract usage counts by when it was recorded, the same windows ElevenLabs bills from; otherwise by when the conversation started
+
+`GET /v1/reception/reseller/workspaces/usage`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--start-unix` | `integer` | Yes | Start of the usage window, inclusive |
+| `--end-unix` | `integer` | Yes | End of the usage window, exclusive |
+| `--cursor` | `string` | No | Pagination cursor from previous response |
+| `--page-size` | `integer` | No | Number of workspaces per page |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 
 ---
 

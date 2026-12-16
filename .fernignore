@@ -53,6 +53,7 @@ tests/push_exit_code_test.rs
 tests/push_guard_test.rs
 tests/wif_test.rs
 tests/migrate_test.rs
+tests/feedback_docs_test.rs
 .fern/replay.lock
 .fern/replay.yml
 .gitattributes

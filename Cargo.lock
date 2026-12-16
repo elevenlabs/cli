@@ -582,7 +582,7 @@ dependencies = [
 
 [[package]]
 name = "elevenlabs_sdk"
-version = "1.17.0"
+version = "1.18.0"
 dependencies = [
  "base64",
  "bytes",
@@ -600,7 +600,7 @@ dependencies = [
 
 [[package]]
 name = "elevenlabs_types"
-version = "1.17.0"
+version = "1.18.0"
 dependencies = [
  "base64",
  "chrono",

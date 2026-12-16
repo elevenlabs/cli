@@ -33,7 +33,7 @@ pub struct TurnConfig {
     pub retranscribe_on_turn_timeout: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub turn_model: Option<TurnModel>,
-    /// List of terms that should not trigger an interruption when spoken by the user (e.g. 'gotcha', 'understood'). Uses case-insensitive exact matching.
+    /// Words or phrases a listener can say while the agent keeps speaking. A short utterance matches when it consists entirely of listed terms, including repetitions or combinations. Matching is case-insensitive. For example, listing "okay" and "got it" matches "Okay, got it."
     #[serde(skip_serializing_if = "Option::is_none")]
     pub interruption_ignore_terms: Option<Vec<String>>,
     /// Language codes for which preset ignore-term categories have been activated. Stored explicitly so display is not inferred from term overlap.

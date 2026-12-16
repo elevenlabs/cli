@@ -7,7 +7,7 @@ use super::*;
 pub struct UpdateStaffParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub smb_tool_type: Option<String>,
-    /// Whether to offer a working_hours timezone, set from the workspace's enable_per_resource_timezones. While that is off every staff member uses the workspace timezone, so the key is not offered.
+    /// Whether to offer an operating_hours timezone, set from the workspace's enable_per_resource_timezones. While that is off every staff member uses the workspace timezone, so the key is not offered.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub per_resource_timezones: Option<bool>,
 }

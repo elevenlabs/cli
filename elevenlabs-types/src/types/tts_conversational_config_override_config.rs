@@ -25,6 +25,9 @@ pub struct TtsConversationalConfigOverrideConfig {
     /// Whether to allow overriding the clone_strength field.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub clone_strength: Option<bool>,
+    /// Whether to allow overriding the gain_db field.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gain_db: Option<bool>,
     /// Whether to allow overriding the pronunciation_dictionary_locators field.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pronunciation_dictionary_locators: Option<bool>,
@@ -46,6 +49,7 @@ pub struct TtsConversationalConfigOverrideConfigBuilder {
     speed: Option<bool>,
     similarity_boost: Option<bool>,
     clone_strength: Option<bool>,
+    gain_db: Option<bool>,
     pronunciation_dictionary_locators: Option<bool>,
 }
 
@@ -85,6 +89,11 @@ impl TtsConversationalConfigOverrideConfigBuilder {
         self
     }
 
+    pub fn gain_db(mut self, value: bool) -> Self {
+        self.gain_db = Some(value);
+        self
+    }
+
     pub fn pronunciation_dictionary_locators(mut self, value: bool) -> Self {
         self.pronunciation_dictionary_locators = Some(value);
         self
@@ -100,6 +109,7 @@ impl TtsConversationalConfigOverrideConfigBuilder {
             speed: self.speed,
             similarity_boost: self.similarity_boost,
             clone_strength: self.clone_strength,
+            gain_db: self.gain_db,
             pronunciation_dictionary_locators: self.pronunciation_dictionary_locators,
         })
     }
