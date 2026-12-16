@@ -766,11 +766,18 @@ fn check_remote(
 /// Whether a push may replace the live version. Says why when it may not,
 /// including when the lookup itself failed: a check that could not run must
 /// not wave the push through.
+///
+/// `named_branch` is the `--branch` the user gave, if any. Such a push sends
+/// the agent's own config file to that branch, so the pull to suggest is the
+/// one that writes the branch into that file. Pulling every branch would
+/// record the branch as synced while leaving main's config in the file, and
+/// the retry would then overwrite the branch with it.
 fn may_push(
     ctx: &AppContext,
     label: &str,
     agent_id: &str,
     branch_id: Option<&str>,
+    named_branch: Option<&str>,
     state: &VersionState,
     known_main: Option<&str>,
 ) -> bool {
@@ -788,10 +795,10 @@ fn may_push(
                 .committed_secs
                 .map(|secs| format!(", {}", format_utc(secs)))
                 .unwrap_or_default();
-            let scope = if branch_id.is_some() {
-                "--all-branches --update"
-            } else {
-                "--update"
+            let scope = match (named_branch, branch_id) {
+                (Some(branch), _) => format!("--branch {branch} --update"),
+                (None, Some(_)) => "--all-branches --update".to_string(),
+                (None, None) => "--update".to_string(),
             };
             println!("  ✗ {label}: changed on ElevenLabs outside the CLI, not pushed");
             println!(
@@ -830,6 +837,7 @@ fn tag_new_agent(
         Ok(result) => {
             if let Some(version_id) = result.version_id {
                 state.set(agent_id, None, &version_id);
+                warn_if_untagged(ctx, label, agent_id, &version_id);
             }
         }
         Err(e) => println!(
@@ -947,7 +955,15 @@ fn handle_push(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
         // A refused agent takes its registered branches with it, like any
         // other failure to push the agent itself.
         if let (Some(id), false) = (&current_id, force) {
-            if !may_push(ctx, &name, id, branch_id.as_deref(), &state, known_main) {
+            if !may_push(
+                ctx,
+                &name,
+                id,
+                branch_id.as_deref(),
+                branch.as_deref(),
+                &state,
+                known_main,
+            ) {
                 failed += 1;
                 continue;
             }
@@ -1035,7 +1051,7 @@ fn handle_push(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
                     };
                     let label = format!("{name} (branch '{branch_name}')");
                     let bid = branch_def.branch_id.as_str();
-                    if !force && !may_push(ctx, &label, &id, Some(bid), &state, known_main) {
+                    if !force && !may_push(ctx, &label, &id, Some(bid), None, &state, known_main) {
                         failed += 1;
                         continue;
                     }

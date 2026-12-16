@@ -347,6 +347,53 @@ async fn a_changed_branch_is_skipped_while_the_agent_is_pushed() {
 }
 
 #[tokio::test]
+async fn a_refused_push_to_a_named_branch_suggests_pulling_that_branch() {
+    let server = MockServer::start().await;
+    live_branch(&server, "agtbrch_beta", "ver_b9").await;
+    version(&server, "ver_b9", "Tweaked on the dashboard").await;
+    accept_pushes(&server, "ver_2").await;
+
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    project(dir, Some(json!({"agent_1": "ver_1"})));
+
+    let out = cli(
+        dir,
+        &server.uri(),
+        &["agents", "push", "--branch", "agtbrch_beta"],
+    );
+    let text = stdout(&out);
+    assert!(!out.status.success(), "expected a non-zero exit:\n{text}");
+    assert!(pushes(&server).await.is_empty(), "{text}");
+    // `push --branch` sends the agent's own config file, so the pull has to
+    // put the branch into that file. `--all-branches` would leave main's
+    // config there and record the branch as synced.
+    assert!(
+        text.contains("elevenlabs agents pull --agent agent_1 --branch agtbrch_beta --update"),
+        "{text}"
+    );
+    assert!(!text.contains("--all-branches"), "{text}");
+}
+
+#[tokio::test]
+async fn a_description_that_only_resembles_the_tag_is_refused() {
+    let server = MockServer::start().await;
+    live_main(&server, "ver_9").await;
+    version(&server, "ver_9", "Fix [elevenlabs-client] integration").await;
+    accept_pushes(&server, "ver_10").await;
+
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    project(dir, None);
+
+    let out = cli(dir, &server.uri(), &["agents", "push"]);
+    let text = stdout(&out);
+    assert!(!out.status.success(), "expected a non-zero exit:\n{text}");
+    assert!(pushes(&server).await.is_empty(), "{text}");
+    assert!(text.contains("outside the CLI"), "{text}");
+}
+
+#[tokio::test]
 async fn dry_run_reports_a_refusal_and_pushes_nothing() {
     let server = MockServer::start().await;
     live_main(&server, "ver_9").await;
@@ -378,7 +425,10 @@ async fn dry_run_passes_when_the_push_would_go_through() {
     let out = cli(dir, &server.uri(), &["agents", "push", "--dry-run"]);
     let text = stdout(&out);
     assert!(out.status.success(), "expected exit 0:\n{text}");
-    assert!(text.contains("[DRY RUN] Would update agent: Support"), "{text}");
+    assert!(
+        text.contains("[DRY RUN] Would update agent: Support"),
+        "{text}"
+    );
     assert!(pushes(&server).await.is_empty());
     assert!(
         !dir.join(".elevenlabs").exists(),
@@ -477,7 +527,12 @@ async fn the_tag_follows_the_callers_description_and_names_the_commit() {
     let out = cli_env(
         dir,
         &server.uri(),
-        &["agents", "push", "--version-description", "Tighten greeting"],
+        &[
+            "agents",
+            "push",
+            "--version-description",
+            "Tighten greeting",
+        ],
         &[("GITHUB_SHA", "0123abcd4567890123abcd4567890123abcd4567")],
     );
     assert!(out.status.success(), "expected exit 0:\n{}", stdout(&out));
@@ -537,6 +592,32 @@ async fn a_created_agent_is_tagged_so_its_next_push_is_not_refused() {
         read(dir, ".elevenlabs/state.json")["versions"]["agent_1"],
         "ver_2"
     );
+}
+
+#[tokio::test]
+async fn warns_when_the_platform_drops_the_tag_of_a_created_agent() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/v1/convai/agents/create"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"agent_id": "agent_1"})))
+        .mount(&server)
+        .await;
+    accept_pushes(&server, "ver_2").await;
+    version(&server, "ver_2", "New version of your agent.").await;
+
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    write(
+        dir,
+        "agents.json",
+        &json!({"agents": [{"config": "agent_configs/support.json"}]}),
+    );
+    write(dir, "agent_configs/support.json", &agent_config("Support"));
+
+    let out = cli(dir, &server.uri(), &["agents", "push"]);
+    let text = stdout(&out);
+    assert!(out.status.success(), "the create itself worked:\n{text}");
+    assert!(text.contains("did not keep the CLI tag"), "{text}");
 }
 
 /// The agent's main branch, named explicitly, is at `version_id`.

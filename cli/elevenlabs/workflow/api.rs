@@ -300,9 +300,23 @@ pub fn create_agent(ctx: &AppContext, config: &Value) -> Result<String, CliError
 /// first version never has it.
 const CLI_MARKER_PREFIX: &str = "[elevenlabs-cli";
 
-/// Whether a version with this description was pushed by the CLI.
+/// Whether a version with this description was pushed by the CLI: it holds
+/// the whole tag, `[elevenlabs-cli]` or `[elevenlabs-cli <7 hex digits>]`.
+/// Text that only starts like the tag (`[elevenlabs-client]`) is someone
+/// else's description.
 pub fn is_cli_version(version_description: &str) -> bool {
-    version_description.contains(CLI_MARKER_PREFIX)
+    version_description
+        .match_indices(CLI_MARKER_PREFIX)
+        .any(|(start, prefix)| {
+            let rest = version_description[start + prefix.len()..].as_bytes();
+            match rest {
+                [b']', ..] => true,
+                [b' ', commit @ ..] if commit.len() > 7 => {
+                    commit[..7].iter().all(u8::is_ascii_hexdigit) && commit[7] == b']'
+                }
+                _ => false,
+            }
+        })
 }
 
 /// The description to send with a push: the caller's own, then the CLI tag.
@@ -700,8 +714,40 @@ mod tests {
 
     #[test]
     fn descriptions_from_elsewhere_are_not_cli_versions() {
-        for description in ["", "New version of your agent.", "Add cooking persona trait"] {
+        for description in [
+            "",
+            "New version of your agent.",
+            "Add cooking persona trait",
+        ] {
             assert!(!is_cli_version(description), "{description:?}");
+        }
+    }
+
+    #[test]
+    fn only_the_whole_tag_counts() {
+        for description in [
+            "Fix [elevenlabs-client] integration",
+            "[elevenlabs-cli",
+            "[elevenlabs-cli ]",
+            "[elevenlabs-cli-v2]",
+            "[elevenlabs-cli 0123ab]",
+            "[elevenlabs-cli 0123abcd]",
+            "[elevenlabs-cli 0123abg]",
+            "[elevenlabs-cli  0123abc]",
+            "[elevenlabs-cli 0123abc",
+            "[elevenlabs-cli 0123ab\u{e9}]",
+        ] {
+            assert!(!is_cli_version(description), "{description:?}");
+        }
+        for description in [
+            "[elevenlabs-cli]",
+            "[elevenlabs-cli 0123abc]",
+            "[elevenlabs-cli 0123ABC]",
+            "Deploy [elevenlabs-cli 0123abc] again",
+            // A lookalike earlier in the text does not hide the real tag.
+            "Fix [elevenlabs-client] [elevenlabs-cli]",
+        ] {
+            assert!(is_cli_version(description), "{description:?}");
         }
     }
 
