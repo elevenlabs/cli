@@ -111,11 +111,11 @@ pub fn client(ctx: &AppContext) -> elevenlabs_sdk::api::ApiClient {
                 http_client: http_client.clone(),
                 pronunciation_dictionaries: elevenlabs_sdk::api::resources::studio::projects::PronunciationDictionariesClient2 { http_client: http_client.clone() },
                 content: elevenlabs_sdk::api::resources::studio::projects::ContentClient { http_client: http_client.clone() },
-                snapshots: elevenlabs_sdk::api::resources::studio::projects::SnapshotsClient { http_client: http_client.clone() },
                 chapters: elevenlabs_sdk::api::resources::studio::projects::ChaptersClient {
                     http_client: http_client.clone(),
                     snapshots: elevenlabs_sdk::api::resources::studio::projects::chapters::SnapshotsClient2 { http_client: http_client.clone() },
                 },
+                snapshots: elevenlabs_sdk::api::resources::studio::projects::SnapshotsClient { http_client: http_client.clone() },
             },
         },
         audio_native: elevenlabs_sdk::api::AudioNativeClient { http_client: http_client.clone() },

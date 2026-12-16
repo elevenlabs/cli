@@ -5,7 +5,10 @@ use super::*;
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ResellerLlmTokenUsage {
     pub charge_type: LlmChargeType,
-    /// Tokens, summed across models.
+    /// The LLM, as on your usage invoice; null for resellers not billed per model.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub model: Option<Llm>,
+    /// Tokens.
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers")]
     pub quantity: f64,
@@ -21,12 +24,18 @@ impl ResellerLlmTokenUsage {
 #[non_exhaustive]
 pub struct ResellerLlmTokenUsageBuilder {
     charge_type: Option<LlmChargeType>,
+    model: Option<Llm>,
     quantity: Option<f64>,
 }
 
 impl ResellerLlmTokenUsageBuilder {
     pub fn charge_type(mut self, value: LlmChargeType) -> Self {
         self.charge_type = Some(value);
+        self
+    }
+
+    pub fn model(mut self, value: Llm) -> Self {
+        self.model = Some(value);
         self
     }
 
@@ -42,6 +51,7 @@ impl ResellerLlmTokenUsageBuilder {
     pub fn build(self) -> Result<ResellerLlmTokenUsage, BuildError> {
         Ok(ResellerLlmTokenUsage {
             charge_type: self.charge_type.ok_or_else(|| BuildError::missing_field("charge_type"))?,
+            model: self.model,
             quantity: self.quantity.ok_or_else(|| BuildError::missing_field("quantity"))?,
         })
     }

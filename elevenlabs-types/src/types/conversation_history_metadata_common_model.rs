@@ -30,6 +30,8 @@ pub struct ConversationHistoryMetadataCommonModel {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub batch_call: Option<ConversationHistoryBatchCallModel>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub campaign: Option<BatchCallingCampaignInformation>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub termination_reason: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<ConversationHistoryErrorCommonModel>,
@@ -95,6 +97,7 @@ pub struct ConversationHistoryMetadataCommonModelBuilder {
     charging: Option<ConversationChargingCommonModel>,
     phone_call: Option<ConversationHistoryMetadataCommonModelPhoneCall>,
     batch_call: Option<ConversationHistoryBatchCallModel>,
+    campaign: Option<BatchCallingCampaignInformation>,
     termination_reason: Option<String>,
     error: Option<ConversationHistoryErrorCommonModel>,
     warnings: Option<Vec<String>>,
@@ -170,6 +173,11 @@ impl ConversationHistoryMetadataCommonModelBuilder {
 
     pub fn batch_call(mut self, value: ConversationHistoryBatchCallModel) -> Self {
         self.batch_call = Some(value);
+        self
+    }
+
+    pub fn campaign(mut self, value: BatchCallingCampaignInformation) -> Self {
+        self.campaign = Some(value);
         self
     }
 
@@ -290,6 +298,7 @@ impl ConversationHistoryMetadataCommonModelBuilder {
             charging: self.charging,
             phone_call: self.phone_call,
             batch_call: self.batch_call,
+            campaign: self.campaign,
             termination_reason: self.termination_reason,
             error: self.error,
             warnings: self.warnings,

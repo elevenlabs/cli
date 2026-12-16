@@ -13,7 +13,7 @@ pub struct WidgetTextContents {
     /// Text and ARIA label for the start chat button (text only)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub start_chat: Option<String>,
-    /// Text and ARIA label for the new call button. Displayed when the caller already finished at least one call in order ot start the next one.
+    /// Text and ARIA label for the new call button. Displayed when the caller already finished at least one call in order to start the next one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub new_call: Option<String>,
     /// Text and ARIA label for the button that resumes the conversation.

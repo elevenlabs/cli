@@ -232,6 +232,7 @@ impl TextToVoiceClient {
     ///                 remixing_session_id: None,
     ///                 remixing_session_iteration_id: None,
     ///                 prompt_strength: None,
+    ///                 model_id: None,
     ///             },
     ///             None,
     ///         )
