@@ -201,7 +201,8 @@ your_project/
 ├── tests.json          # Test registry
 ├── agent_configs/      # Agent configuration files
 ├── tool_configs/       # Tool configuration files
-└── test_configs/       # Test configuration files
+├── test_configs/       # Test configuration files
+└── .elevenlabs/        # Local sync state (ignores itself in git; never commit it)
 ```
 
 ### Commands
@@ -217,8 +218,9 @@ elevenlabs agents add [name] --from-file <path>
 # Show the status of locally-configured agents
 elevenlabs agents status
 
-# Sync configs with ElevenLabs (push force-overrides main + registered branches)
-elevenlabs agents push [--agent <agent_id>] [--branch <name|id>] [--version-description <text>] [--dry-run]
+# Sync configs with ElevenLabs (push updates main + registered branches, and refuses to
+# overwrite a change made outside the CLI unless --force is given)
+elevenlabs agents push [--agent <agent_id>] [--branch <name|id>] [--version-description <text>] [--force] [--dry-run]
 elevenlabs agents pull [--agent <agent_id>] [--branch <name|id>] [--all-branches] [--update] [--all] [--sparse] [--config-format json|yaml|toml] [--dry-run]
 
 # List available agent templates, or print one's full configuration
@@ -238,6 +240,39 @@ elevenlabs agents workflow diagram <config-path|agent_id|name> [--format ascii|m
 elevenlabs agents graph [config-path|agent_id|name] [--format ascii|mermaid|mermaid-md]
 elevenlabs agents graph --uses <id|name>
 ```
+
+### Pushing safely, and from CI
+
+`agents push` will not overwrite a change someone made to an agent outside the CLI, such as an edit published from the dashboard. Before it updates an agent or a branch, it looks at the version that is live:
+
+- **It is the version this checkout last pulled or pushed.** Nothing changed, so the push goes ahead. The CLI keeps that version in `.elevenlabs/state.json`, which stays out of git.
+- **It was made by a CLI push**, from another checkout or from CI. The push goes ahead: the configs in git are the source of truth for those. The CLI recognises its own versions by the `[elevenlabs-cli]` tag it adds to the description of every version it pushes. With `GITHUB_SHA` set the tag names the commit, for example `Tighten greeting [elevenlabs-cli 0123abc]`.
+- **Anything else** is refused. The agent is skipped, the others are still pushed, and the command exits non-zero. So does an agent whose live version could not be looked up.
+
+To keep a change that was refused, pull it into your config files and commit it. To discard it, push with `--force`:
+
+```bash
+# Keep it: bring the live config into the local file, then review and commit the diff
+elevenlabs agents pull --agent <agent_id> --update
+
+# Discard it: overwrite whatever is live
+elevenlabs agents push --force
+```
+
+This makes a GitOps setup work without CI writing anything back to the repository. Check for changes made outside the CLI on every pull request, and push when it merges:
+
+```yaml
+# On pull requests: fails if an agent was changed outside the CLI
+- run: elevenlabs agents push --dry-run
+
+# On merge to main
+- run: elevenlabs agents push
+```
+
+Two things to know when you adopt this:
+
+- **The first push for an agent the CLI has not pushed before.** Its live version has no tag, so a checkout that never pulled it (a CI job, say) is refused. Push once from the checkout that pulled it, or run the first CI push with `--force`.
+- **Drafts are not versions.** An edit left unpublished on the dashboard is not seen by the check.
 
 ### Config file formats
 

@@ -55,7 +55,9 @@ pub struct AgentDefinition {
     pub id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub branch_id: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// Read for files an older CLI wrote, never written: the version this
+    /// checkout last synced now lives in [`super::version_state`].
+    #[serde(default, skip_serializing)]
     pub version_id: Option<String>,
     /// Per-branch configs, keyed by branch name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -68,7 +70,8 @@ pub struct BranchDefinition {
     /// Path to this branch's config file, relative to the project root.
     pub config: String,
     pub branch_id: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// Read but never written; see [`AgentDefinition::version_id`].
+    #[serde(default, skip_serializing)]
     pub version_id: Option<String>,
 }
 

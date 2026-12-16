@@ -44,6 +44,8 @@ fn ok(out: Output, what: &str) -> String {
 fn live_agent() -> Value {
     json!({
         "agent_id": "agent_1",
+        // The version `pull` records and `push` then finds still live.
+        "version_id": "ver_1",
         "name": "Support",
         "conversation_config": {
             "agent": {

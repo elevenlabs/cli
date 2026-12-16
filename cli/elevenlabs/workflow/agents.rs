@@ -16,7 +16,10 @@ use fern_cli_sdk::openapi::AppContext;
 use serde_json::{json, Value};
 
 use super::config_format::{is_literal_key, ConfigFormat, FORMAT_NAMES};
-use super::util::{downcast_ctx, dry_run_flag, opt_string, plan_pull_action, PullAction};
+use super::util::{
+    downcast_ctx, dry_run_flag, format_utc, opt_string, plan_pull_action, PullAction,
+};
+use super::version_state::VersionState;
 use super::{api, project, settings, templates, verify};
 
 /// Register the `agents` command group.
@@ -176,7 +179,8 @@ struct InitArgs {
 /// files that do not exist. Secrets belong in .env or in workspace secrets,
 /// which pulled configs reference by locator rather than by value.
 const GITIGNORE_BODY: &str =
-    "# Credentials — never commit these. Use .env.example as the tracked template.\n.env\n";
+    "# Credentials — never commit these. Use .env.example as the tracked template.\n.env\n\
+     # What this checkout last pulled or pushed — differs per checkout.\n.elevenlabs/\n";
 
 fn handle_init(args: InitArgs, _ctx: &AppContext) -> Result<(), CliError> {
     let _scope = api::command_scope("agents.init");
@@ -431,14 +435,17 @@ fn handle_add(args: AddArgs, ctx: &AppContext) -> Result<(), CliError> {
         ),
     }
 
+    let mut state = VersionState::load(&registry);
     registry.agents.push(project::AgentDefinition {
         config: config_path.clone(),
-        id: Some(agent_id),
+        id: Some(agent_id.clone()),
         branch_id: None,
         version_id: None,
         branches: None,
     });
     project::save_agents(&registry)?;
+    tag_new_agent(ctx, &agent_name, &agent_id, &agent_config, &mut state);
+    state.save_or_warn();
     println!("Added agent '{agent_name}' to agents.json");
     println!(
         "Edit {config_path} to customize your agent, then run 'elevenlabs agents push' to update"
@@ -458,6 +465,7 @@ fn handle_status(_args: NoArgs, _ctx: &AppContext) -> Result<(), CliError> {
         println!("No agents configured");
         return Ok(());
     }
+    let state = VersionState::load(&config);
     println!("Agent Status:");
     println!("{}", "=".repeat(50));
     for agent in &config.agents {
@@ -470,7 +478,8 @@ fn handle_status(_args: NoArgs, _ctx: &AppContext) -> Result<(), CliError> {
         if let Some(branch_id) = &agent.branch_id {
             println!("   Branch ID: {branch_id}");
         }
-        if let Some(version_id) = &agent.version_id {
+        // The version this checkout last pulled or pushed, not a live lookup.
+        if let Some(version_id) = agent.id.as_deref().and_then(|id| state.get(id, None)) {
             println!("   Version ID: {version_id}");
         }
         let config_path = Path::new(&agent.config);
@@ -681,6 +690,166 @@ fn push_command() -> clap::Command {
                 .long("version-description")
                 .help("Version description recorded with the update"),
         )
+        .arg(
+            clap::Arg::new("force")
+                .long("force")
+                .action(clap::ArgAction::SetTrue)
+                .help(
+                    "Push without checking whether the agent was changed outside the CLI \
+                     (on the dashboard, for instance), overwriting any such change",
+                ),
+        )
+}
+
+/// The live version of an agent, or of one of its branches, that a push would
+/// replace.
+struct LiveVersion {
+    id: String,
+    description: String,
+    committed_secs: Option<i64>,
+}
+
+/// How the live version relates to what the CLI last put there.
+enum Remote {
+    /// It is the version this checkout last pulled or pushed.
+    InSync,
+    /// Another CLI push made it: a teammate's, or CI's. The configs in git are
+    /// the source of truth for those, so pushing over one loses nothing that
+    /// isn't in git already.
+    PushedByCli,
+    /// It was made outside the CLI, on the dashboard for instance.
+    ChangedElsewhere(LiveVersion),
+}
+
+/// Look up the live version of an agent (of a branch, with `branch_id`) and
+/// work out whether a push would overwrite a change made outside the CLI.
+///
+/// `recorded` is the version this checkout last synced, if any. It is only a
+/// shortcut: a CI job starts with none, so the answer there rests on the tag
+/// the CLI leaves in the description of every version it pushes.
+fn check_remote(
+    ctx: &AppContext,
+    agent_id: &str,
+    branch_id: Option<&str>,
+    recorded: Option<&str>,
+) -> Result<Remote, CliError> {
+    let live = api::get_agent(ctx, agent_id, branch_id)?;
+    let Some(version_id) = live.get("version_id").and_then(Value::as_str) else {
+        return Err(CliError::Validation(
+            "the API did not say which version is live".to_string(),
+        ));
+    };
+    if recorded == Some(version_id) {
+        return Ok(Remote::InSync);
+    }
+    let meta = api::get_agent_version(ctx, agent_id, version_id)?;
+    let description = meta
+        .get("version_description")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    if api::is_cli_version(description) {
+        return Ok(Remote::PushedByCli);
+    }
+    Ok(Remote::ChangedElsewhere(LiveVersion {
+        id: version_id.to_string(),
+        description: description.to_string(),
+        committed_secs: meta.get("time_committed_secs").and_then(Value::as_i64),
+    }))
+}
+
+/// Whether a push may replace the live version. Says why when it may not,
+/// including when the lookup itself failed: a check that could not run must
+/// not wave the push through.
+fn may_push(
+    ctx: &AppContext,
+    label: &str,
+    agent_id: &str,
+    branch_id: Option<&str>,
+    recorded: Option<&str>,
+) -> bool {
+    match check_remote(ctx, agent_id, branch_id, recorded) {
+        Ok(Remote::InSync | Remote::PushedByCli) => true,
+        Ok(Remote::ChangedElsewhere(live)) => {
+            // The description is whatever someone typed on the platform.
+            let description: String = live
+                .description
+                .chars()
+                .filter(|c| !c.is_control())
+                .take(120)
+                .collect();
+            let when = live
+                .committed_secs
+                .map(|secs| format!(", {}", format_utc(secs)))
+                .unwrap_or_default();
+            let scope = if branch_id.is_some() {
+                "--all-branches --update"
+            } else {
+                "--update"
+            };
+            println!("  ✗ {label}: changed on ElevenLabs outside the CLI, not pushed");
+            println!(
+                "      The live version {} (\"{description}\"{when}) was not made by a CLI push.",
+                live.id
+            );
+            println!(
+                "      To keep that change, pull it first (this overwrites the local config \
+                 file): elevenlabs agents pull --agent {agent_id} {scope}"
+            );
+            println!("      To overwrite it, push again with --force.");
+            false
+        }
+        Err(e) => {
+            println!("  ✗ {label}: could not check for changes made outside the CLI: {e}");
+            println!("      Not pushed. Use --force to push without the check.");
+            false
+        }
+    }
+}
+
+/// Follow a create with a tagged push of the same config.
+///
+/// The create endpoint takes no version description, so a new agent's first
+/// version looks like one made outside the CLI, and the first push from a
+/// checkout that never saw it (CI, after the agent was added on a laptop)
+/// would be refused.
+fn tag_new_agent(
+    ctx: &AppContext,
+    label: &str,
+    agent_id: &str,
+    config: &Value,
+    state: &mut VersionState,
+) {
+    match api::update_agent(ctx, agent_id, config, Some("Created with the CLI"), None) {
+        Ok(result) => {
+            if let Some(version_id) = result.version_id {
+                state.set(agent_id, None, &version_id);
+            }
+        }
+        Err(e) => println!(
+            "  ⚠ {label}: could not tag the new agent as created by the CLI ({e}). \
+             Its first push from another checkout will need --force."
+        ),
+    }
+}
+
+/// Confirm the platform kept the CLI tag on the version a push just made.
+/// Every later check depends on it, so losing it is worth saying now rather
+/// than as an unexplained refusal on the next push. A failed lookup is not:
+/// the push itself went through.
+fn warn_if_untagged(ctx: &AppContext, label: &str, agent_id: &str, version_id: &str) {
+    let Ok(meta) = api::get_agent_version(ctx, agent_id, version_id) else {
+        return;
+    };
+    let description = meta
+        .get("version_description")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    if !api::is_cli_version(description) {
+        println!(
+            "  ⚠ {label}: ElevenLabs did not keep the CLI tag on this version, so the next \
+             push from another checkout (CI, for instance) will be refused unless it uses --force."
+        );
+    }
 }
 
 fn handle_push(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliError> {
@@ -689,8 +858,10 @@ fn handle_push(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
     let branch = opt_string(matches, "branch");
     let version_description = opt_string(matches, "version-description");
     let dry_run = dry_run_flag(matches);
+    let force = matches.get_flag("force");
 
     let mut registry = require_agents()?;
+    let mut state = VersionState::load(&registry);
 
     let indices: Vec<usize> = registry
         .agents
@@ -712,7 +883,7 @@ fn handle_push(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
     }
 
     println!("Pushing {} agent(s) to ElevenLabs...", indices.len());
-    let mut changes_made = false;
+    let mut registry_changed = false;
     let mut failed: usize = 0;
 
     for idx in indices {
@@ -742,18 +913,10 @@ fn handle_push(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
             .unwrap_or("Unnamed Agent")
             .to_string();
 
-        println!("{name}: Will push (force override)");
-
-        if dry_run {
-            println!("[DRY RUN] Would update agent: {name}");
-            if let Some(branch) = &branch {
-                println!("  [DRY RUN] Would push to branch '{branch}'");
-            } else if let (Some(brs), Some(_)) = (&branches, &current_id) {
-                for branch_name in brs.keys() {
-                    println!("  [DRY RUN] Would push branch '{branch_name}'");
-                }
-            }
-            continue;
+        if force {
+            println!("{name}: Will push (force override)");
+        } else {
+            println!("{name}: Will push");
         }
 
         // Resolve a target branch id when --branch is given.
@@ -772,44 +935,73 @@ fn handle_push(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
             _ => None,
         };
 
-        match &current_id {
-            None => match api::create_agent(ctx, &agent_config) {
-                Ok(new_id) => {
-                    println!("Created agent {name} (ID: {new_id})");
-                    registry.agents[idx].id = Some(new_id.clone());
-                    changes_made = true;
-                    verify::verify_agent_push(ctx, &name, &new_id, &agent_config, None);
-                }
-                Err(e) => {
-                    println!("Error processing {name}: {e}");
-                    failed += 1;
-                    continue;
-                }
-            },
-            Some(id) => match api::update_agent(
-                ctx,
-                id,
-                &agent_config,
-                version_description.as_deref(),
-                branch_id.as_deref(),
-            ) {
-                Ok(result) => {
-                    println!("Updated agent {name} (ID: {id})");
-                    if let Some(v) = result.version_id {
-                        registry.agents[idx].version_id = Some(v);
+        // A refused agent takes its registered branches with it, like any
+        // other failure to push the agent itself.
+        if let (Some(id), false) = (&current_id, force) {
+            let recorded = state.get(id, branch_id.as_deref());
+            if !may_push(ctx, &name, id, branch_id.as_deref(), recorded) {
+                failed += 1;
+                continue;
+            }
+        }
+
+        if dry_run {
+            println!("[DRY RUN] Would update agent: {name}");
+            if let Some(branch) = &branch {
+                println!("  [DRY RUN] Would push to branch '{branch}'");
+            }
+        } else {
+            match &current_id {
+                None => match api::create_agent(ctx, &agent_config) {
+                    Ok(new_id) => {
+                        println!("Created agent {name} (ID: {new_id})");
+                        registry.agents[idx].id = Some(new_id.clone());
+                        registry_changed = true;
+                        tag_new_agent(ctx, &name, &new_id, &agent_config, &mut state);
+                        verify::verify_agent_push(ctx, &name, &new_id, &agent_config, None);
                     }
-                    if let Some(b) = result.branch_id {
-                        registry.agents[idx].branch_id = Some(b);
+                    Err(e) => {
+                        println!("Error processing {name}: {e}");
+                        failed += 1;
+                        continue;
                     }
-                    changes_made = true;
-                    verify::verify_agent_push(ctx, &name, id, &agent_config, branch_id.as_deref());
-                }
-                Err(e) => {
-                    println!("Error processing {name}: {e}");
-                    failed += 1;
-                    continue;
-                }
-            },
+                },
+                Some(id) => match api::update_agent(
+                    ctx,
+                    id,
+                    &agent_config,
+                    version_description.as_deref(),
+                    branch_id.as_deref(),
+                ) {
+                    Ok(result) => {
+                        println!("Updated agent {name} (ID: {id})");
+                        // A push to --branch says nothing about the agent's
+                        // own (main) branch, so only a plain push records it.
+                        if let (None, Some(b)) = (&branch_id, result.branch_id) {
+                            if registry.agents[idx].branch_id.as_deref() != Some(b.as_str()) {
+                                registry.agents[idx].branch_id = Some(b);
+                                registry_changed = true;
+                            }
+                        }
+                        verify::verify_agent_push(
+                            ctx,
+                            &name,
+                            id,
+                            &agent_config,
+                            branch_id.as_deref(),
+                        );
+                        if let Some(version_id) = &result.version_id {
+                            state.set(id, branch_id.as_deref(), version_id);
+                            warn_if_untagged(ctx, &name, id, version_id);
+                        }
+                    }
+                    Err(e) => {
+                        println!("Error processing {name}: {e}");
+                        failed += 1;
+                        continue;
+                    }
+                },
+            }
         }
 
         // Auto-push every registered branch config, unless a specific
@@ -832,32 +1024,31 @@ fn handle_push(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
                             continue;
                         }
                     };
+                    let label = format!("{name} (branch '{branch_name}')");
+                    let bid = branch_def.branch_id.as_str();
+                    if !force && !may_push(ctx, &label, &id, Some(bid), state.get(&id, Some(bid))) {
+                        failed += 1;
+                        continue;
+                    }
+                    if dry_run {
+                        println!("  [DRY RUN] Would push branch '{branch_name}'");
+                        continue;
+                    }
                     println!("  Pushing branch '{branch_name}'...");
                     match api::update_agent(
                         ctx,
                         &id,
                         &branch_config,
                         version_description.as_deref(),
-                        Some(&branch_def.branch_id),
+                        Some(bid),
                     ) {
                         Ok(result) => {
-                            if let Some(v) = result.version_id {
-                                if let Some(entry) = registry.agents[idx]
-                                    .branches
-                                    .as_mut()
-                                    .and_then(|m| m.get_mut(branch_name))
-                                {
-                                    entry.version_id = Some(v);
-                                }
-                            }
                             println!("  ✓ Pushed branch '{branch_name}'");
-                            verify::verify_agent_push(
-                                ctx,
-                                &format!("{name} (branch '{branch_name}')"),
-                                &id,
-                                &branch_config,
-                                Some(&branch_def.branch_id),
-                            );
+                            verify::verify_agent_push(ctx, &label, &id, &branch_config, Some(bid));
+                            if let Some(version_id) = &result.version_id {
+                                state.set(&id, Some(bid), version_id);
+                                warn_if_untagged(ctx, &label, &id, version_id);
+                            }
                         }
                         Err(e) => {
                             println!("  ✗ Error pushing branch '{branch_name}': {e}");
@@ -869,7 +1060,10 @@ fn handle_push(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
         }
     }
 
-    if changes_made {
+    if !dry_run {
+        state.save_or_warn();
+    }
+    if registry_changed {
         project::save_agents(&registry)?;
     }
     if failed > 0 {
@@ -992,6 +1186,7 @@ fn handle_pull(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
         project::save_agents(&registry)?;
         registry
     };
+    let mut state = VersionState::load(&registry);
 
     // Build the remote work list: (agent_id, name).
     let remote: Vec<(String, String)> = if let Some(agent) = &agent {
@@ -1115,6 +1310,10 @@ fn handle_pull(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
             .get("branch_id")
             .and_then(Value::as_str)
             .map(String::from);
+        // With --branch the live config is that branch's, and so is its version.
+        if let Some(v) = &version_id {
+            state.set(id, branch_id.as_deref(), v);
+        }
 
         let entry_idx = match existing_idx {
             Some(i) => {
@@ -1131,9 +1330,6 @@ fn handle_pull(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
                     println!("  ✗ Error saving '{name}': {e}");
                     failed += 1;
                     continue;
-                }
-                if let Some(v) = &version_id {
-                    registry.agents[*i].version_id = Some(v.clone());
                 }
                 if let Some(b) = &live_branch_id {
                     registry.agents[*i].branch_id = Some(b.clone());
@@ -1164,7 +1360,7 @@ fn handle_pull(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
                     config: cfg_path.clone(),
                     id: Some(id.clone()),
                     branch_id: live_branch_id.clone(),
-                    version_id: version_id.clone(),
+                    version_id: None,
                     branches: None,
                 });
                 println!("  ✓ Added '{name}' (config: {cfg_path})");
@@ -1219,7 +1415,7 @@ fn handle_pull(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
                 project::BranchDefinition {
                     config: branch_path.clone(),
                     branch_id: bid.clone(),
-                    version_id: version_id.clone(),
+                    version_id: None,
                 },
             );
             println!("  ✓ Stored branch '{branch}' config ({branch_path})");
@@ -1232,6 +1428,7 @@ fn handle_pull(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
                 name,
                 entry_idx,
                 &mut registry,
+                &mut state,
                 &output_dir,
                 config_format,
                 sparse,
@@ -1246,6 +1443,7 @@ fn handle_pull(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
     }
 
     if !dry_run && processed > 0 {
+        state.save_or_warn();
         project::save_agents(&registry)?;
         println!("\nUpdated {}", project::AGENTS_FILE);
     }
@@ -1287,6 +1485,7 @@ fn pull_all_branches(
     agent_name: &str,
     entry_idx: usize,
     registry: &mut project::AgentsConfig,
+    state: &mut VersionState,
     output_dir: &str,
     config_format: Option<ConfigFormat>,
     sparse: bool,
@@ -1327,10 +1526,9 @@ fn pull_all_branches(
             }
         };
         let full = build_pulled_config(agent_name, &live);
-        let version_id = live
-            .get("version_id")
-            .and_then(Value::as_str)
-            .map(String::from);
+        if let Some(version_id) = live.get("version_id").and_then(Value::as_str) {
+            state.set(agent_id, Some(bid), version_id);
+        }
 
         let existing_path = registry.agents[entry_idx]
             .branches
@@ -1365,7 +1563,7 @@ fn pull_all_branches(
             project::BranchDefinition {
                 config: branch_path.clone(),
                 branch_id: bid.to_string(),
-                version_id,
+                version_id: None,
             },
         );
         println!("  ✓ Branch '{bname}' ({branch_path})");
