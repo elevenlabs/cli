@@ -280,6 +280,20 @@ pub fn write_config_in_project(path_str: &str, value: &Value) -> Result<(), CliE
     write_config(&resolve_in_project(path_str)?, value)
 }
 
+/// Create a text file inside the project unless something is already at its
+/// path, with containment + symlink checks.
+///
+/// "Something" includes a dangling symlink, which `Path::exists` reports as
+/// absent: writing there would follow the link and create its target, outside
+/// the project if that is where it points.
+pub fn create_text_in_project(path_str: &str, text: &str) -> Result<(), CliError> {
+    let path = resolve_in_project(path_str)?;
+    if std::fs::symlink_metadata(&path).is_ok() {
+        return Ok(());
+    }
+    write_text(&path, text)
+}
+
 /// Delete a config file named by an index file, with containment + symlink
 /// checks. Returns whether a file was removed.
 pub fn remove_in_project(path_str: &str) -> Result<bool, CliError> {

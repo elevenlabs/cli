@@ -19,7 +19,7 @@ use super::config_format::{is_literal_key, ConfigFormat, FORMAT_NAMES};
 use super::util::{
     downcast_ctx, dry_run_flag, format_utc, opt_string, plan_pull_action, PullAction,
 };
-use super::version_state::VersionState;
+use super::version_state::{state_branch, VersionState};
 use super::{api, project, settings, templates, verify};
 
 /// Register the `agents` command group.
@@ -724,14 +724,16 @@ enum Remote {
 /// Look up the live version of an agent (of a branch, with `branch_id`) and
 /// work out whether a push would overwrite a change made outside the CLI.
 ///
-/// `recorded` is the version this checkout last synced, if any. It is only a
-/// shortcut: a CI job starts with none, so the answer there rests on the tag
-/// the CLI leaves in the description of every version it pushes.
+/// The version this checkout last synced (in `state`) is only a shortcut: a
+/// CI job starts with none, so the answer there rests on the tag the CLI
+/// leaves in the description of every version it pushes. `known_main` is the
+/// agent's main branch as `agents.json` has it, for when the API does not say.
 fn check_remote(
     ctx: &AppContext,
     agent_id: &str,
     branch_id: Option<&str>,
-    recorded: Option<&str>,
+    state: &VersionState,
+    known_main: Option<&str>,
 ) -> Result<Remote, CliError> {
     let live = api::get_agent(ctx, agent_id, branch_id)?;
     let Some(version_id) = live.get("version_id").and_then(Value::as_str) else {
@@ -739,7 +741,11 @@ fn check_remote(
             "the API did not say which version is live".to_string(),
         ));
     };
-    if recorded == Some(version_id) {
+    let main = live
+        .get("main_branch_id")
+        .and_then(Value::as_str)
+        .or(known_main);
+    if state.get(agent_id, state_branch(branch_id, main)) == Some(version_id) {
         return Ok(Remote::InSync);
     }
     let meta = api::get_agent_version(ctx, agent_id, version_id)?;
@@ -765,9 +771,10 @@ fn may_push(
     label: &str,
     agent_id: &str,
     branch_id: Option<&str>,
-    recorded: Option<&str>,
+    state: &VersionState,
+    known_main: Option<&str>,
 ) -> bool {
-    match check_remote(ctx, agent_id, branch_id, recorded) {
+    match check_remote(ctx, agent_id, branch_id, state, known_main) {
         Ok(Remote::InSync | Remote::PushedByCli) => true,
         Ok(Remote::ChangedElsewhere(live)) => {
             // The description is whatever someone typed on the platform.
@@ -890,6 +897,8 @@ fn handle_push(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
         let config_path = registry.agents[idx].config.clone();
         let current_id = registry.agents[idx].id.clone();
         let branches = registry.agents[idx].branches.clone();
+        let known_main = registry.agents[idx].branch_id.clone();
+        let known_main = known_main.as_deref();
 
         if config_path.is_empty() {
             println!("Warning: No config path found for agent");
@@ -938,8 +947,7 @@ fn handle_push(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
         // A refused agent takes its registered branches with it, like any
         // other failure to push the agent itself.
         if let (Some(id), false) = (&current_id, force) {
-            let recorded = state.get(id, branch_id.as_deref());
-            if !may_push(ctx, &name, id, branch_id.as_deref(), recorded) {
+            if !may_push(ctx, &name, id, branch_id.as_deref(), &state, known_main) {
                 failed += 1;
                 continue;
             }
@@ -991,7 +999,8 @@ fn handle_push(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
                             branch_id.as_deref(),
                         );
                         if let Some(version_id) = &result.version_id {
-                            state.set(id, branch_id.as_deref(), version_id);
+                            let main = result.main_branch_id.as_deref().or(known_main);
+                            state.set(id, state_branch(branch_id.as_deref(), main), version_id);
                             warn_if_untagged(ctx, &name, id, version_id);
                         }
                     }
@@ -1026,7 +1035,7 @@ fn handle_push(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
                     };
                     let label = format!("{name} (branch '{branch_name}')");
                     let bid = branch_def.branch_id.as_str();
-                    if !force && !may_push(ctx, &label, &id, Some(bid), state.get(&id, Some(bid))) {
+                    if !force && !may_push(ctx, &label, &id, Some(bid), &state, known_main) {
                         failed += 1;
                         continue;
                     }
@@ -1046,7 +1055,8 @@ fn handle_push(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
                             println!("  ✓ Pushed branch '{branch_name}'");
                             verify::verify_agent_push(ctx, &label, &id, &branch_config, Some(bid));
                             if let Some(version_id) = &result.version_id {
-                                state.set(&id, Some(bid), version_id);
+                                let main = result.main_branch_id.as_deref().or(known_main);
+                                state.set(&id, state_branch(Some(bid), main), version_id);
                                 warn_if_untagged(ctx, &label, &id, version_id);
                             }
                         }
@@ -1310,10 +1320,7 @@ fn handle_pull(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
             .get("branch_id")
             .and_then(Value::as_str)
             .map(String::from);
-        // With --branch the live config is that branch's, and so is its version.
-        if let Some(v) = &version_id {
-            state.set(id, branch_id.as_deref(), v);
-        }
+        let live_main = live.get("main_branch_id").and_then(Value::as_str);
 
         let entry_idx = match existing_idx {
             Some(i) => {
@@ -1368,6 +1375,13 @@ fn handle_pull(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
             }
         };
         processed += 1;
+        // Recorded only now that the file holds the live config: a version
+        // marked as synced whose config never reached disk would let the next
+        // push overwrite it. With --branch the version is that branch's, and
+        // is recorded once the branch file is written too.
+        if let (None, Some(v)) = (&branch_id, &version_id) {
+            state.set(id, None, v);
+        }
 
         // --branch: persist the branch config alongside the main one.
         if let (Some(branch), Some(bid)) = (&branch, &branch_id) {
@@ -1418,6 +1432,9 @@ fn handle_pull(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
                     version_id: None,
                 },
             );
+            if let Some(v) = &version_id {
+                state.set(id, state_branch(Some(bid), live_main), v);
+            }
             println!("  ✓ Stored branch '{branch}' config ({branch_path})");
         }
 
@@ -1526,9 +1543,6 @@ fn pull_all_branches(
             }
         };
         let full = build_pulled_config(agent_name, &live);
-        if let Some(version_id) = live.get("version_id").and_then(Value::as_str) {
-            state.set(agent_id, Some(bid), version_id);
-        }
 
         let existing_path = registry.agents[entry_idx]
             .branches
@@ -1566,6 +1580,11 @@ fn pull_all_branches(
                 version_id: None,
             },
         );
+        // Only once the file is written; see the same step in `handle_pull`.
+        if let Some(version_id) = live.get("version_id").and_then(Value::as_str) {
+            let main = live.get("main_branch_id").and_then(Value::as_str);
+            state.set(agent_id, state_branch(Some(bid), main), version_id);
+        }
         println!("  ✓ Branch '{bname}' ({branch_path})");
     }
 

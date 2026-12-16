@@ -39,6 +39,13 @@ fn key(agent_id: &str, branch_id: Option<&str>) -> String {
     }
 }
 
+/// The branch to file a version under: `None` for the agent's main branch,
+/// whether or not it was named. `push --branch <main>` and a plain push
+/// update the same branch, so they have to read and write the same entry.
+pub fn state_branch<'a>(branch_id: Option<&'a str>, main_branch_id: Option<&str>) -> Option<&'a str> {
+    branch_id.filter(|branch_id| Some(*branch_id) != main_branch_id)
+}
+
 impl VersionState {
     /// The state on disk, plus any version ids an older CLI left in
     /// `agents.json`. Those are no longer written there, so they are copied
@@ -96,16 +103,7 @@ impl VersionState {
             return Ok(());
         }
         project::write_json(&project::resolve_in_project(STATE_FILE)?, self)?;
-        let gitignore = project::resolve_in_project(STATE_GITIGNORE)?;
-        if !gitignore.exists() {
-            std::fs::write(&gitignore, "*\n").map_err(|e| {
-                CliError::Other(anyhow::anyhow!(
-                    "Could not write {}: {e}",
-                    gitignore.display()
-                ))
-            })?;
-        }
-        Ok(())
+        project::create_text_in_project(STATE_GITIGNORE, "*\n")
     }
 
     /// [`Self::save`], for callers whose work already succeeded: losing the
@@ -162,6 +160,16 @@ mod tests {
             state.get("agent_1", Some("agtbrch_beta")),
             Some("ver_beta_old")
         );
+    }
+
+    #[test]
+    fn the_main_branch_shares_the_agents_own_entry() {
+        let main = Some("agtbrch_main");
+        assert_eq!(state_branch(None, main), None);
+        assert_eq!(state_branch(Some("agtbrch_main"), main), None);
+        assert_eq!(state_branch(Some("agtbrch_beta"), main), Some("agtbrch_beta"));
+        // Main unknown: a named branch keeps its own entry.
+        assert_eq!(state_branch(Some("agtbrch_main"), None), Some("agtbrch_main"));
     }
 
     #[test]

@@ -270,6 +270,7 @@ pub struct UpdateResult {
     pub agent_id: String,
     pub version_id: Option<String>,
     pub branch_id: Option<String>,
+    pub main_branch_id: Option<String>,
 }
 
 /// Create a new agent (raw JSON). Returns the new `agent_id`.
@@ -357,6 +358,10 @@ pub fn update_agent(
             .map(String::from),
         branch_id: resp
             .get("branch_id")
+            .and_then(Value::as_str)
+            .map(String::from),
+        main_branch_id: resp
+            .get("main_branch_id")
             .and_then(Value::as_str)
             .map(String::from),
     })

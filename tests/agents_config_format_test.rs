@@ -371,4 +371,13 @@ async fn a_config_toml_cannot_hold_does_not_lose_the_others() {
     assert_eq!(agents.len(), 1, "{agents:?}");
     assert_eq!(agents[0]["id"], "agent_1");
     assert!(dir.join(agents[0]["config"].as_str().unwrap()).exists());
+
+    // Only the agent whose config reached disk counts as synced. Recording
+    // Sales too would let the next push overwrite a live version that was
+    // never pulled.
+    let state: Value = serde_json::from_str(
+        &std::fs::read_to_string(dir.join(".elevenlabs/state.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(state["versions"], json!({"agent_1": "ver_1"}));
 }

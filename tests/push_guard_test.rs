@@ -538,3 +538,111 @@ async fn a_created_agent_is_tagged_so_its_next_push_is_not_refused() {
         "ver_2"
     );
 }
+
+/// The agent's main branch, named explicitly, is at `version_id`.
+async fn live_named_main(server: &MockServer, version_id: &str) {
+    Mock::given(method("GET"))
+        .and(path(AGENT))
+        .and(query_param("branch_id", "agtbrch_main"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "agent_id": "agent_1",
+            "name": "Support",
+            "version_id": version_id,
+            "branch_id": "agtbrch_main",
+            "main_branch_id": "agtbrch_main",
+            "conversation_config": {"agent": {"first_message": "Hello"}}
+        })))
+        .mount(server)
+        .await;
+}
+
+#[tokio::test]
+async fn naming_the_main_branch_reads_and_writes_the_agents_own_record() {
+    let server = MockServer::start().await;
+    live_named_main(&server, "ver_1").await;
+    // No metadata for ver_1: the push only goes through if the version a plain
+    // pull recorded for the agent is found for `--branch <main>` too.
+    Mock::given(method("PATCH"))
+        .and(path(AGENT))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "agent_id": "agent_1",
+            "version_id": "ver_2",
+            "branch_id": "agtbrch_main",
+            "main_branch_id": "agtbrch_main"
+        })))
+        .mount(&server)
+        .await;
+
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    project(dir, Some(json!({"agent_1": "ver_1"})));
+
+    let out = cli(
+        dir,
+        &server.uri(),
+        &["agents", "push", "--branch", "agtbrch_main"],
+    );
+    assert!(out.status.success(), "expected exit 0:\n{}", stdout(&out));
+    assert_eq!(pushes(&server).await.len(), 1);
+    assert_eq!(
+        read(dir, ".elevenlabs/state.json")["versions"],
+        json!({"agent_1": "ver_2"}),
+        "main has one record, however the push named it"
+    );
+}
+
+#[tokio::test]
+async fn pulling_the_main_branch_by_name_records_it_for_a_plain_push() {
+    let server = MockServer::start().await;
+    live_named_main(&server, "ver_1").await;
+
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    project(dir, None);
+
+    let out = cli(
+        dir,
+        &server.uri(),
+        &[
+            "agents",
+            "pull",
+            "--agent",
+            "agent_1",
+            "--branch",
+            "agtbrch_main",
+            "--update",
+            "--yes",
+        ],
+    );
+    assert!(out.status.success(), "expected exit 0:\n{}", stdout(&out));
+    assert_eq!(
+        read(dir, ".elevenlabs/state.json")["versions"],
+        json!({"agent_1": "ver_1"})
+    );
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_dangling_gitignore_symlink_is_not_written_through() {
+    let server = MockServer::start().await;
+    live_main(&server, "ver_1").await;
+    accept_pushes(&server, "ver_2").await;
+
+    let outside = tempfile::tempdir().unwrap();
+    let planted = outside.path().join("planted");
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    project(dir, Some(json!({"agent_1": "ver_1"})));
+    std::os::unix::fs::symlink(&planted, dir.join(".elevenlabs/.gitignore")).unwrap();
+
+    let out = cli(dir, &server.uri(), &["agents", "push"]);
+    assert!(out.status.success(), "expected exit 0:\n{}", stdout(&out));
+    assert!(
+        !planted.exists(),
+        "the symlink's target outside the project must not be created"
+    );
+    assert_eq!(
+        read(dir, ".elevenlabs/state.json")["versions"]["agent_1"],
+        "ver_2"
+    );
+}
