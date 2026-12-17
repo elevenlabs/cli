@@ -15,6 +15,7 @@
 //! - **Access to voices created either by you or ElevenLabs.**
 //! - **Access, create and convert Studio Projects programmatically.**
 //! - **AudioNative**
+//! - **Lipsync**
 //! - **Dub audio and video content into other languages while preserving the original speaker's voice.**
 //! - **Access the different models of the platform.**
 //! - **ContentProvenance**
@@ -53,6 +54,7 @@ pub mod environments;
 pub mod flows;
 pub mod forced_alignment;
 pub mod history;
+pub mod lipsync;
 pub mod models;
 pub mod music;
 pub mod productions;
@@ -90,6 +92,7 @@ pub struct ApiClient {
     pub voices: VoicesClient,
     pub studio: StudioClient,
     pub audio_native: AudioNativeClient,
+    pub lipsync: LipsyncClient,
     pub dubbing: DubbingClient,
     pub models: ModelsClient,
     pub content_provenance: ContentProvenanceClient,
@@ -131,6 +134,7 @@ impl ApiClient {
             voices: VoicesClient::new(config.clone())?,
             studio: StudioClient::new(config.clone())?,
             audio_native: AudioNativeClient::new(config.clone())?,
+            lipsync: LipsyncClient::new(config.clone())?,
             dubbing: DubbingClient::new(config.clone())?,
             models: ModelsClient::new(config.clone())?,
             content_provenance: ContentProvenanceClient::new(config.clone())?,
@@ -170,6 +174,7 @@ pub use environments::EnvironmentsClient;
 pub use flows::FlowsClient;
 pub use forced_alignment::ForcedAlignmentClient;
 pub use history::HistoryClient;
+pub use lipsync::LipsyncClient;
 pub use models::ModelsClient;
 pub use music::MusicClient;
 pub use productions::ProductionsClient;

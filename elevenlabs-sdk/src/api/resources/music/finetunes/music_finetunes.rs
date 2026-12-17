@@ -106,7 +106,7 @@ impl FinetunesClient {
     ///         .music
     ///         .finetunes
     ///         .create(
-    ///             &CreateRequest9 {
+    ///             &CreateRequest10 {
     ///                 files: vec![b"test file 1".to_vec(), b"test file 2".to_vec()],
     ///                 name: "name".to_string(),
     ///                 primary_genre: "primary_genre".to_string(),

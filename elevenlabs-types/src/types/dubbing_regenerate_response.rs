@@ -5,7 +5,7 @@ use super::*;
 /// The accepted re-dub: what it covers and what it cost.
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
 pub struct DubbingRegenerateResponse {
-    /// The segments this re-dub re-synthesizes: those with edits to apply.
+    /// The segments this re-dub re-synthesizes: those with edits to apply and those named in `segment_ids`.
     #[serde(default)]
     pub regenerated_segment_ids: Vec<String>,
     /// Seconds of audio this re-dub covers — the edited regions only, never the whole target. `charged_seconds` is the part of it that was billed.

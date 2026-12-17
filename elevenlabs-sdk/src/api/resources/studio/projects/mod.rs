@@ -87,7 +87,7 @@ impl ProjectsClient {
     ///         .studio
     ///         .projects
     ///         .create(
-    ///             &CreateRequest10 {
+    ///             &CreateRequest11 {
     ///                 from_document: b"test file content".to_vec(),
     ///                 name: "name".to_string(),
     ///                 default_title_voice_id: None,

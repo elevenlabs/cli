@@ -52,6 +52,7 @@ impl ToolConfigsClient {
     ///                 tool_call_sound: None,
     ///                 tool_call_sound_behavior: None,
     ///                 execution_mode: None,
+    ///                 large_result_handling: None,
     ///                 response_timeout_secs: None,
     ///                 assignments: None,
     ///                 input_overrides: None,

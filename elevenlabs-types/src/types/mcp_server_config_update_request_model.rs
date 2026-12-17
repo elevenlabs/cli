@@ -28,6 +28,9 @@ pub struct McpServerConfigUpdateRequestModel {
     /// If set, overrides the server's execution_mode setting for this tool
     #[serde(skip_serializing_if = "Option::is_none")]
     pub execution_mode: Option<ToolExecutionMode>,
+    /// If set, changes how the agent receives large results from the tools of this MCP server.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub large_result_handling: Option<LargeResultHandling>,
     /// The maximum time in seconds to wait for each MCP tool call to complete.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub response_timeout_secs: Option<i64>,
@@ -65,6 +68,7 @@ pub struct McpServerConfigUpdateRequestModelBuilder {
     tool_call_sound: Option<ToolCallSoundType>,
     tool_call_sound_behavior: Option<ToolCallSoundBehavior>,
     execution_mode: Option<ToolExecutionMode>,
+    large_result_handling: Option<LargeResultHandling>,
     response_timeout_secs: Option<i64>,
     request_headers: Option<HashMap<String, Option<McpServerConfigUpdateRequestModelRequestHeadersValue>>>,
     request_meta: Option<HashMap<String, Option<McpServerConfigUpdateRequestModelRequestMetaValue>>>,
@@ -114,6 +118,11 @@ impl McpServerConfigUpdateRequestModelBuilder {
         self
     }
 
+    pub fn large_result_handling(mut self, value: LargeResultHandling) -> Self {
+        self.large_result_handling = Some(value);
+        self
+    }
+
     pub fn response_timeout_secs(mut self, value: i64) -> Self {
         self.response_timeout_secs = Some(value);
         self
@@ -155,6 +164,7 @@ impl McpServerConfigUpdateRequestModelBuilder {
             tool_call_sound: self.tool_call_sound,
             tool_call_sound_behavior: self.tool_call_sound_behavior,
             execution_mode: self.execution_mode,
+            large_result_handling: self.large_result_handling,
             response_timeout_secs: self.response_timeout_secs,
             request_headers: self.request_headers,
             request_meta: self.request_meta,

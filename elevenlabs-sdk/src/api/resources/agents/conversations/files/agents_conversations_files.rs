@@ -140,7 +140,7 @@ impl FilesClient {
     ///         .files
     ///         .create(
     ///             &"conversation_id".to_string(),
-    ///             &CreateRequest6 {
+    ///             &CreateRequest7 {
     ///                 file: b"test file content".to_vec(),
     ///             },
     ///             None,
