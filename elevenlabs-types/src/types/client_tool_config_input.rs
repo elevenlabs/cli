@@ -37,6 +37,9 @@ pub struct ClientToolConfigInput {
     /// Controls how tool errors are processed before being shared with the agent. 'auto' determines handling based on tool type (summarized for native integrations, hide for others), 'summarized' sends an LLM-generated summary, 'passthrough' sends the raw error, 'hide' does not share the error with the agent.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tool_error_handling_mode: Option<ToolErrorHandlingMode>,
+    /// How the agent receives a result too large to keep in the conversation. With enabled true, the agent sees a preview of a large result and reads the parts it needs; webhook and API integration tools then accept responses up to 2 MiB when the conversation has read_tool_result. With enabled false, the agent always gets the whole result, and webhook and API integration responses over 256 KiB fail. When omitted or null, a new tool gets enabled true and an update keeps the stored value. A tool returned with null behaves as enabled false.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub large_result_handling: Option<LargeResultHandling>,
     /// Schema for any parameters to pass to the client
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parameters: Option<ObjectJsonSchemaPropertyInput>,
@@ -71,6 +74,7 @@ pub struct ClientToolConfigInputBuilder {
     tool_call_sound: Option<ToolCallSoundType>,
     tool_call_sound_behavior: Option<ToolCallSoundBehavior>,
     tool_error_handling_mode: Option<ToolErrorHandlingMode>,
+    large_result_handling: Option<LargeResultHandling>,
     parameters: Option<ObjectJsonSchemaPropertyInput>,
     expects_response: Option<bool>,
     dynamic_variables: Option<DynamicVariablesConfig>,
@@ -133,6 +137,11 @@ impl ClientToolConfigInputBuilder {
         self
     }
 
+    pub fn large_result_handling(mut self, value: LargeResultHandling) -> Self {
+        self.large_result_handling = Some(value);
+        self
+    }
+
     pub fn parameters(mut self, value: ObjectJsonSchemaPropertyInput) -> Self {
         self.parameters = Some(value);
         self
@@ -170,6 +179,7 @@ impl ClientToolConfigInputBuilder {
             tool_call_sound: self.tool_call_sound,
             tool_call_sound_behavior: self.tool_call_sound_behavior,
             tool_error_handling_mode: self.tool_error_handling_mode,
+            large_result_handling: self.large_result_handling,
             parameters: self.parameters,
             expects_response: self.expects_response,
             dynamic_variables: self.dynamic_variables,

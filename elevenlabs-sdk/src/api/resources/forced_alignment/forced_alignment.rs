@@ -37,7 +37,7 @@ impl ForcedAlignmentClient {
     ///     client
     ///         .forced_alignment
     ///         .create(
-    ///             &CreateRequest3 {
+    ///             &CreateRequest4 {
     ///                 file: b"test file content".to_vec(),
     ///                 text: "text".to_string(),
     ///             },

@@ -119,6 +119,7 @@ pub fn client(ctx: &AppContext) -> elevenlabs_sdk::api::ApiClient {
             },
         },
         audio_native: elevenlabs_sdk::api::AudioNativeClient { http_client: http_client.clone() },
+        lipsync: elevenlabs_sdk::api::LipsyncClient { http_client: http_client.clone() },
         dubbing: elevenlabs_sdk::api::DubbingClient {
             http_client: http_client.clone(),
             project: elevenlabs_sdk::api::resources::dubbing::ProjectClient {

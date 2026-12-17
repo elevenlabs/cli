@@ -20,6 +20,13 @@ pub enum AuthConnectionsCreateResponse {
             data: RefreshTokenAuthResponse,
         },
 
+        #[serde(rename = "oauth2_password_grant")]
+        #[non_exhaustive]
+        Oauth2PasswordGrant {
+            #[serde(flatten)]
+            data: OAuth2PasswordGrantResponse,
+        },
+
         #[serde(rename = "basic_auth")]
         #[non_exhaustive]
         BasicAuth {
@@ -111,6 +118,10 @@ impl AuthConnectionsCreateResponse {
 
     pub fn refresh_token_auth(data: RefreshTokenAuthResponse) -> Self {
         Self::RefreshTokenAuth { data }
+    }
+
+    pub fn oauth2password_grant(data: OAuth2PasswordGrantResponse) -> Self {
+        Self::Oauth2PasswordGrant { data }
     }
 
     pub fn basic_auth(data: BasicAuthResponse) -> Self {

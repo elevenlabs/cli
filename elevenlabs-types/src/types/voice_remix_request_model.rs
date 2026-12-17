@@ -4,7 +4,7 @@ use super::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
 pub struct VoiceRemixRequestModel {
-    /// Description of the changes to make to the voice.
+    /// The change to make to the voice, such as 'Make this sound older.'
     #[serde(default)]
     pub voice_description: String,
     /// Text to generate, text length has to be between 100 and 1000.
@@ -13,7 +13,7 @@ pub struct VoiceRemixRequestModel {
     /// Whether to automatically generate a text suitable for the voice description.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub auto_generate_text: Option<bool>,
-    /// Controls the volume level of the generated voice. -1 is quietest, 1 is loudest, 0 corresponds to roughly -24 LUFS.
+    /// Controls the volume level of the generated voice. -1 is quietest, 1 is loudest, 0 corresponds to roughly -24 LUFS. Not supported with eleven_ttv_v4; describe the loudness in the voice description instead, such as 'a soft, whispery voice'.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::option")]
@@ -21,7 +21,7 @@ pub struct VoiceRemixRequestModel {
     /// Random number that controls the voice generation. Same seed with same inputs produces same voice.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<i64>,
-    /// Controls how closely the AI follows the prompt. Lower numbers give the AI more freedom to be creative, while higher numbers force it to stick more to the prompt. High numbers can cause voice to sound artificial or robotic. We recommend to use longer, more detailed prompts at lower Guidance Scale.
+    /// Controls how closely the AI follows the prompt. Lower numbers give the AI more freedom to be creative, while higher numbers force it to stick more to the prompt. High numbers can cause voice to sound artificial or robotic. We recommend to use longer, more detailed prompts at lower Guidance Scale. With eleven_ttv_v4, values are limited to 2.5 to 7.5, and remixes don't use it.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::option")]
@@ -35,7 +35,7 @@ pub struct VoiceRemixRequestModel {
     /// The id of the remixing session iteration where these generations should be attached to. If not provided, a new iteration will be created.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remixing_session_iteration_id: Option<String>,
-    /// Controls the balance of prompt versus reference audio when generating voice samples. 0 means almost no prompt influence, 1 means almost no reference audio influence. Only supported when using the eleven_ttv_v3 model.
+    /// How strongly the prompt edits the voice, from 0 (subtle) to 1 (full edit). Higher values follow the prompt more closely but can sound less like the original voice. Defaults to 0.6 with eleven_ttv_v4.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::option")]
