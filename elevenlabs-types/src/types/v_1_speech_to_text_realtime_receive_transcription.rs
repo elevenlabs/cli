@@ -9,6 +9,10 @@ pub enum ReceiveTranscription {
 
         PartialTranscriptPayload(PartialTranscriptPayload),
 
+        EagerEndOfTurn(EagerEndOfTurn),
+
+        TurnResumed(TurnResumed),
+
         CommittedTranscriptPayload(CommittedTranscriptPayload),
 
         DiarizedTranscript(DiarizedTranscript),
@@ -67,6 +71,14 @@ impl ReceiveTranscription {
 
     pub fn is_partial_transcript_payload(&self) -> bool {
         matches!(self, Self::PartialTranscriptPayload(_))
+    }
+
+    pub fn is_eager_end_of_turn(&self) -> bool {
+        matches!(self, Self::EagerEndOfTurn(_))
+    }
+
+    pub fn is_turn_resumed(&self) -> bool {
+        matches!(self, Self::TurnResumed(_))
     }
 
     pub fn is_committed_transcript_payload(&self) -> bool {
@@ -194,6 +206,34 @@ impl ReceiveTranscription {
     pub fn into_partial_transcript_payload(self) -> Option<PartialTranscriptPayload> {
         match self {
                     Self::PartialTranscriptPayload(value) => Some(value),
+                    _ => None,
+                }
+    }
+
+    pub fn as_eager_end_of_turn(&self) -> Option<&EagerEndOfTurn> {
+        match self {
+                    Self::EagerEndOfTurn(value) => Some(value),
+                    _ => None,
+                }
+    }
+
+    pub fn into_eager_end_of_turn(self) -> Option<EagerEndOfTurn> {
+        match self {
+                    Self::EagerEndOfTurn(value) => Some(value),
+                    _ => None,
+                }
+    }
+
+    pub fn as_turn_resumed(&self) -> Option<&TurnResumed> {
+        match self {
+                    Self::TurnResumed(value) => Some(value),
+                    _ => None,
+                }
+    }
+
+    pub fn into_turn_resumed(self) -> Option<TurnResumed> {
+        match self {
+                    Self::TurnResumed(value) => Some(value),
                     _ => None,
                 }
     }
@@ -554,6 +594,8 @@ impl fmt::Display for ReceiveTranscription {
         match self {
             Self::SessionStartedPayload(value) => write!(f, "{}", serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))),
             Self::PartialTranscriptPayload(value) => write!(f, "{}", serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))),
+            Self::EagerEndOfTurn(value) => write!(f, "{}", serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))),
+            Self::TurnResumed(value) => write!(f, "{}", serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))),
             Self::CommittedTranscriptPayload(value) => write!(f, "{}", serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))),
             Self::DiarizedTranscript(value) => write!(f, "{}", serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))),
             Self::SpeakersMerged(value) => write!(f, "{}", serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))),

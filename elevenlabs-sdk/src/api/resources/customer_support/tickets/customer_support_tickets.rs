@@ -118,14 +118,9 @@ impl TicketsClient {
     ///         .tickets
     ///         .create(
     ///             &CreateTicketRequest {
-    ///                 requester: CreateTicketRequestRequester::Email {
-    ///                     data: TicketRequesterByEmailRequest {
-    ///                         value: "value".to_string(),
-    ///                         ..Default::default()
-    ///                     },
-    ///                 },
     ///                 author: CreateTicketRequestAuthor::human_agent(),
     ///                 subject: "subject".to_string(),
+    ///                 requester: None,
     ///                 description: None,
     ///                 priority: None,
     ///                 deadline_at_unix_secs: None,

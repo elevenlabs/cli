@@ -13,8 +13,8 @@ pub struct GetTicketResponse {
     pub status: TicketStatus,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub priority: Option<TicketPriority>,
-    #[serde(default)]
-    pub requester: TicketRequesterResponse,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub requester: Option<TicketRequesterResponse>,
     #[serde(default)]
     pub tag_ids: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -142,7 +142,6 @@ impl GetTicketResponseBuilder {
     /// - [`id`](GetTicketResponseBuilder::id)
     /// - [`subject`](GetTicketResponseBuilder::subject)
     /// - [`status`](GetTicketResponseBuilder::status)
-    /// - [`requester`](GetTicketResponseBuilder::requester)
     /// - [`tag_ids`](GetTicketResponseBuilder::tag_ids)
     /// - [`subscribers`](GetTicketResponseBuilder::subscribers)
     /// - [`created_at_unix_secs`](GetTicketResponseBuilder::created_at_unix_secs)
@@ -155,7 +154,7 @@ impl GetTicketResponseBuilder {
             description: self.description,
             status: self.status.ok_or_else(|| BuildError::missing_field("status"))?,
             priority: self.priority,
-            requester: self.requester.ok_or_else(|| BuildError::missing_field("requester"))?,
+            requester: self.requester,
             tag_ids: self.tag_ids.ok_or_else(|| BuildError::missing_field("tag_ids"))?,
             assignee: self.assignee,
             secondary_assignee: self.secondary_assignee,

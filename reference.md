@@ -103,6 +103,7 @@ Full command reference for `elevenlabs`.
 - [`elevenlabs flows video`](#elevenlabs-flows-video)
 - [`elevenlabs forced-alignment`](#elevenlabs-forced-alignment)
 - [`elevenlabs history`](#elevenlabs-history)
+- [`elevenlabs lipsync`](#elevenlabs-lipsync)
 - [`elevenlabs models`](#elevenlabs-models)
 - [`elevenlabs music`](#elevenlabs-music)
 - [`elevenlabs music composition-plan`](#elevenlabs-music-composition-plan)
@@ -3211,6 +3212,7 @@ Get a list of agents depending on this tool
 | `--tool-id` | `string` | Yes | ID of the requested tool. |
 | `--cursor` | `string` | No | Used for fetching next page. Cursor is returned in the response. |
 | `--page-size` | `integer` | No | How many documents to return at maximum. Can not exceed 100, defaults to 30. |
+| `--include-branches` | `boolean` | No | Whether to also return the branches that reference this tool. Set this to false for a faster response if you only need the agents. |
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 
 #### `elevenlabs agents tools list`
@@ -4231,7 +4233,7 @@ A language target's transcript: source segments with their translations. Availab
 
 #### `elevenlabs dubbing project language transcript regenerate`
 
-Enterprise only. Re-dub a target from its edited transcript, re-synthesizing only the edited regions (charged like a generation, less the free-regeneration allowance). Accepted asynchronously: the target returns to `processing` and sends a `dubbing_language_completed` event to the project's `webhook_ids` when the re-dub lands, carrying the new output URLs. Returns a conflict when the target has no edits to apply — nothing is dispatched and nothing is charged.
+Enterprise only. Re-dub a target from its edited transcript, re-synthesizing only the edited regions plus any segments named in `segment_ids` (charged like a generation, less the free-regeneration allowance). Name unedited segments in `segment_ids` to get a fresh take of them. Accepted asynchronously: the target returns to `processing` and sends a `dubbing_language_completed` event to the project's `webhook_ids` when the re-dub lands, carrying the new output URLs. Returns a conflict when the target has no edits to apply and no `segment_ids` are given — nothing is dispatched and nothing is charged.
 
 `POST /v1/dubbing/project/{project_id}/language/{language_id}/transcript/regenerate`
 
@@ -4920,6 +4922,47 @@ Returns a list of your generated audio (e.g. text to speech, speech to speech, S
 | `--search` | `string` | No | search term used for filtering |
 | `--source` | `string` | No | Source of the generated history item |
 | `--sources` | `string` | No | Sources of the generated history items, matching any of them. Cannot be combined with source. |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+
+---
+
+### `elevenlabs lipsync`
+
+#### `elevenlabs lipsync create`
+
+Create a lipsync job, which re-renders the speakers' lip movements in a video to match an audio track: the video's own audio, or separately supplied audio (`audio_file` or `audio_url`) that replaces it.
+
+Returns as soon as the job exists, before the media has been fetched. The job starts `processing`; fetch it until it is `completed`, when `outputs.synced_video` holds the lipsynced video, or `failed`.
+
+The video can be at most 60 minutes long. The lipsynced video keeps the source's resolution, up to 4K. Videos above 1080p can be at most 15 minutes long. A workspace can have at most 2 jobs processing at once, or 5 on an enterprise plan.
+
+`POST /v1/lipsync`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | No | Request body as JSON (or use individual body-field flags) |
+
+#### `elevenlabs lipsync delete`
+
+Delete a lipsync job and all of its media, including the lipsynced video. The job can no longer be fetched.
+
+`DELETE /v1/lipsync/{lipsync_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--lipsync-id` | `string` | Yes | Identifier of the lipsync job to delete. |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+
+#### `elevenlabs lipsync get`
+
+Get a lipsync job's status. Once it is `completed`, `outputs.synced_video` holds a signed download URL for the lipsynced video; if it `failed`, `error` says why.
+
+`GET /v1/lipsync/{lipsync_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--lipsync-id` | `string` | Yes | Identifier of the lipsync job to fetch. |
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 
 ---

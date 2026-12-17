@@ -37,6 +37,9 @@ pub struct McpToolConfigOutput {
     /// Controls how tool errors are processed before being shared with the agent. 'auto' determines handling based on tool type (summarized for native integrations, hide for others), 'summarized' sends an LLM-generated summary, 'passthrough' sends the raw error, 'hide' does not share the error with the agent.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tool_error_handling_mode: Option<ToolErrorHandlingMode>,
+    /// How the agent receives a result too large to keep in the conversation. With enabled true, the agent sees a preview of a large result and reads the parts it needs; webhook and API integration tools then accept responses up to 2 MiB when the conversation has read_tool_result. With enabled false, the agent always gets the whole result, and webhook and API integration responses over 256 KiB fail. When omitted or null, a new tool gets enabled true and an update keeps the stored value. A tool returned with null behaves as enabled false.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub large_result_handling: Option<LargeResultHandling>,
     /// The type of MCP tool
     pub integration_type: IntegrationType,
     /// Schema for any parameters the LLM needs to provide to the MCP tool.
@@ -88,6 +91,7 @@ pub struct McpToolConfigOutputBuilder {
     tool_call_sound: Option<ToolCallSoundType>,
     tool_call_sound_behavior: Option<ToolCallSoundBehavior>,
     tool_error_handling_mode: Option<ToolErrorHandlingMode>,
+    large_result_handling: Option<LargeResultHandling>,
     integration_type: Option<IntegrationType>,
     parameters: Option<ObjectJsonSchemaPropertyOutput>,
     approval_policy: Option<McpApprovalPolicy>,
@@ -153,6 +157,11 @@ impl McpToolConfigOutputBuilder {
 
     pub fn tool_error_handling_mode(mut self, value: ToolErrorHandlingMode) -> Self {
         self.tool_error_handling_mode = Some(value);
+        self
+    }
+
+    pub fn large_result_handling(mut self, value: LargeResultHandling) -> Self {
+        self.large_result_handling = Some(value);
         self
     }
 
@@ -228,6 +237,7 @@ impl McpToolConfigOutputBuilder {
             tool_call_sound: self.tool_call_sound,
             tool_call_sound_behavior: self.tool_call_sound_behavior,
             tool_error_handling_mode: self.tool_error_handling_mode,
+            large_result_handling: self.large_result_handling,
             integration_type: self.integration_type.ok_or_else(|| BuildError::missing_field("integration_type"))?,
             parameters: self.parameters,
             approval_policy: self.approval_policy,

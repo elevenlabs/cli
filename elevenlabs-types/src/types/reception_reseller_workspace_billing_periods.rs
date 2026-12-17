@@ -8,6 +8,9 @@ pub struct ReceptionResellerWorkspaceBillingPeriods {
     pub workspace_id: String,
     #[serde(default)]
     pub business_name: String,
+    /// Your own key-value pairs for the workspace.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<HashMap<String, String>>,
     /// Closed periods, newest first.
     #[serde(default)]
     pub periods: Vec<ReceptionResellerBillingPeriod>,
@@ -24,6 +27,7 @@ impl ReceptionResellerWorkspaceBillingPeriods {
 pub struct ReceptionResellerWorkspaceBillingPeriodsBuilder {
     workspace_id: Option<String>,
     business_name: Option<String>,
+    metadata: Option<HashMap<String, String>>,
     periods: Option<Vec<ReceptionResellerBillingPeriod>>,
 }
 
@@ -35,6 +39,11 @@ impl ReceptionResellerWorkspaceBillingPeriodsBuilder {
 
     pub fn business_name(mut self, value: impl Into<String>) -> Self {
         self.business_name = Some(value.into());
+        self
+    }
+
+    pub fn metadata(mut self, value: HashMap<String, String>) -> Self {
+        self.metadata = Some(value);
         self
     }
 
@@ -52,6 +61,7 @@ impl ReceptionResellerWorkspaceBillingPeriodsBuilder {
         Ok(ReceptionResellerWorkspaceBillingPeriods {
             workspace_id: self.workspace_id.ok_or_else(|| BuildError::missing_field("workspace_id"))?,
             business_name: self.business_name.ok_or_else(|| BuildError::missing_field("business_name"))?,
+            metadata: self.metadata,
             periods: self.periods.ok_or_else(|| BuildError::missing_field("periods"))?,
         })
     }

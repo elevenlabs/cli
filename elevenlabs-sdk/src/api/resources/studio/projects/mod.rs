@@ -6,16 +6,16 @@ pub mod pronunciation_dictionaries;
 pub use pronunciation_dictionaries::PronunciationDictionariesClient2;
 pub mod content;
 pub use content::ContentClient;
-pub mod snapshots;
-pub use snapshots::SnapshotsClient;
 pub mod chapters;
 pub use chapters::ChaptersClient;
+pub mod snapshots;
+pub use snapshots::SnapshotsClient;
 pub struct ProjectsClient {
     pub http_client: HttpClient,
     pub pronunciation_dictionaries: PronunciationDictionariesClient2,
     pub content: ContentClient,
-    pub snapshots: SnapshotsClient,
     pub chapters: ChaptersClient,
+    pub snapshots: SnapshotsClient,
 }
 
 impl ProjectsClient {
@@ -24,8 +24,8 @@ impl ProjectsClient {
             http_client: HttpClient::new(config.clone())?,
             pronunciation_dictionaries: PronunciationDictionariesClient2::new(config.clone())?,
             content: ContentClient::new(config.clone())?,
-            snapshots: SnapshotsClient::new(config.clone())?,
             chapters: ChaptersClient::new(config.clone())?,
+            snapshots: SnapshotsClient::new(config.clone())?,
         })
     }
 
@@ -87,7 +87,7 @@ impl ProjectsClient {
     ///         .studio
     ///         .projects
     ///         .create(
-    ///             &CreateRequest10 {
+    ///             &CreateRequest11 {
     ///                 from_document: b"test file content".to_vec(),
     ///                 name: "name".to_string(),
     ///                 default_title_voice_id: None,
