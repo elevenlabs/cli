@@ -28,6 +28,9 @@ pub struct McpToolConfigOverrideOutput {
     /// If set, overrides the server's execution_mode setting for this tool
     #[serde(skip_serializing_if = "Option::is_none")]
     pub execution_mode: Option<ToolExecutionMode>,
+    /// If set, replaces the server's whole large_result_handling setting for this tool.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub large_result_handling: Option<LargeResultHandling>,
     /// If set, overrides the server's response timeout for this MCP tool (seconds).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub response_timeout_secs: Option<i64>,
@@ -59,6 +62,7 @@ pub struct McpToolConfigOverrideOutputBuilder {
     tool_call_sound: Option<McpToolConfigOverrideOutputToolCallSound>,
     tool_call_sound_behavior: Option<ToolCallSoundBehavior>,
     execution_mode: Option<ToolExecutionMode>,
+    large_result_handling: Option<LargeResultHandling>,
     response_timeout_secs: Option<i64>,
     assignments: Option<Vec<DynamicVariableAssignment>>,
     input_overrides: Option<HashMap<String, Option<McpToolConfigOverrideOutputInputOverridesValue>>>,
@@ -106,6 +110,11 @@ impl McpToolConfigOverrideOutputBuilder {
         self
     }
 
+    pub fn large_result_handling(mut self, value: LargeResultHandling) -> Self {
+        self.large_result_handling = Some(value);
+        self
+    }
+
     pub fn response_timeout_secs(mut self, value: i64) -> Self {
         self.response_timeout_secs = Some(value);
         self
@@ -139,6 +148,7 @@ impl McpToolConfigOverrideOutputBuilder {
             tool_call_sound: self.tool_call_sound,
             tool_call_sound_behavior: self.tool_call_sound_behavior,
             execution_mode: self.execution_mode,
+            large_result_handling: self.large_result_handling,
             response_timeout_secs: self.response_timeout_secs,
             assignments: self.assignments,
             input_overrides: self.input_overrides,

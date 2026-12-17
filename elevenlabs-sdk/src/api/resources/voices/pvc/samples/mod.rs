@@ -53,7 +53,7 @@ impl SamplesClient2 {
     ///         .samples
     ///         .create(
     ///             &"21m00Tcm4TlvDq8ikWAM".to_string(),
-    ///             &CreateRequest12 {
+    ///             &CreateRequest13 {
     ///                 files: vec![b"test file 1".to_vec(), b"test file 2".to_vec()],
     ///                 remove_background_noise: None,
     ///             },
