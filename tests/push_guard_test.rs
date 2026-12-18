@@ -224,6 +224,7 @@ async fn refuses_to_overwrite_a_version_made_outside_the_cli() {
         "ver_9",
         "2025-01-01 00:00 UTC",
         "elevenlabs agents pull --agent agent_1 --update",
+        "then push from the same checkout",
         "--force",
     ] {
         assert!(text.contains(expected), "missing {expected:?} in:\n{text}");
@@ -233,6 +234,39 @@ async fn refuses_to_overwrite_a_version_made_outside_the_cli() {
         "ver_8",
         "a refused push records nothing"
     );
+}
+
+/// Keeping a change made on the dashboard takes a pull and then a push from
+/// the same checkout. The pull is recorded in that checkout's state only, so
+/// a checkout that just has the pulled config (CI, after the config was
+/// committed) is still refused until the push has made a tagged version.
+#[tokio::test]
+async fn a_pulled_change_is_accepted_only_in_the_checkout_that_pulled_it() {
+    let server = MockServer::start().await;
+    live_main(&server, "ver_9").await;
+    version(&server, "ver_9", "Add cooking persona trait").await;
+    accept_pushes(&server, "ver_10").await;
+
+    let laptop = tempfile::tempdir().unwrap();
+    let laptop = laptop.path();
+    project(laptop, Some(json!({"agent_1": "ver_8"})));
+    let pull = ["agents", "pull", "--agent", "agent_1", "--update", "--yes"];
+    let out = cli(laptop, &server.uri(), &pull);
+    assert!(out.status.success(), "pull failed:\n{}", stdout(&out));
+
+    // The same files as the laptop would commit, and no state.
+    let ci = tempfile::tempdir().unwrap();
+    let ci = ci.path();
+    project(ci, None);
+    let out = cli(ci, &server.uri(), &["agents", "push"]);
+    assert!(!out.status.success(), "CI must still be refused");
+    assert!(pushes(&server).await.is_empty());
+
+    let out = cli(laptop, &server.uri(), &["agents", "push"]);
+    assert!(out.status.success(), "push refused:\n{}", stdout(&out));
+    let pushes = pushes(&server).await;
+    assert_eq!(pushes.len(), 1);
+    assert_eq!(description(&pushes[0]), "[elevenlabs-cli]");
 }
 
 #[tokio::test]

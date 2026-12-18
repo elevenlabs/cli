@@ -810,9 +810,17 @@ fn may_push(
                 "      The live version {} (\"{description}\"{when}) was not made by a CLI push.",
                 live.id
             );
+            // The pull alone does not unblock other checkouts: it is recorded
+            // in the state file of the checkout that ran it, which CI never
+            // sees. The push that follows makes a tagged version, which every
+            // checkout accepts.
             println!(
-                "      To keep that change, pull it first (this overwrites the local config \
-                 file): elevenlabs agents pull --agent {agent_id} {scope}"
+                "      To keep that change, pull it (this overwrites the local config file), \
+                 then push from the same checkout: elevenlabs agents pull --agent {agent_id} {scope}"
+            );
+            println!(
+                "      Other checkouts and CI keep refusing until that push: the pull is \
+                 recorded only in the checkout that ran it."
             );
             println!("      To overwrite it, push again with --force.");
             false

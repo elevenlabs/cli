@@ -249,11 +249,13 @@ elevenlabs agents graph --uses <id|name>
 - **It was made by a CLI push**, from another checkout or from CI. The push goes ahead: the configs in git are the source of truth for those. The CLI recognises its own versions by the `[elevenlabs-cli]` tag it adds to the description of every version it pushes. With `GITHUB_SHA` set the tag names the commit, for example `Tighten greeting [elevenlabs-cli 0123abc]`.
 - **Anything else** is refused. The agent is skipped, the others are still pushed, and the command exits non-zero. So does an agent whose live version could not be looked up.
 
-To keep a change that was refused, pull it into your config files and commit it. To discard it, push with `--force`:
+To keep a change that was refused, pull it into your config files, push from the same checkout, and commit the diff. The pull records the live version in that checkout only, which is what lets the push through. The push creates a version with the CLI tag, which every other checkout and CI accept. Committing the pulled config without that push leaves CI refusing. To discard the change, push with `--force`:
 
 ```bash
-# Keep it: bring the live config into the local file, then review and commit the diff
+# Keep it: bring the live config into the local file, push it back so the
+# live version carries the CLI tag, then review and commit the diff
 elevenlabs agents pull --agent <agent_id> --update
+elevenlabs agents push --agent <agent_id>
 
 # Discard it: overwrite whatever is live
 elevenlabs agents push --force
@@ -272,6 +274,7 @@ This makes a GitOps setup work without CI writing anything back to the repositor
 Two things to know when you adopt this:
 
 - **The first push for an agent the CLI has not pushed before.** Its live version has no tag, so a checkout that never pulled it (a CI job, say) is refused. Push once from the checkout that pulled it, or run the first CI push with `--force`.
+- **Keeping a dashboard change when only CI may push.** Pull the change and merge it without the local push, then run that one CI push with `--force`. The merged config already holds the change, so nothing is lost.
 - **Drafts are not versions.** An edit left unpublished on the dashboard is not seen by the check.
 
 ### Config file formats
