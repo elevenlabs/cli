@@ -796,6 +796,11 @@ fn may_push(
                 .map(|secs| format!(", {}", format_utc(secs)))
                 .unwrap_or_default();
             let scope = match (named_branch, branch_id) {
+                // The command is there to be copied, so a name a shell would
+                // split or expand gives way to the branch's ID.
+                (Some(name), Some(id)) if !is_shell_safe(name) => {
+                    format!("--branch {id} --update")
+                }
                 (Some(branch), _) => format!("--branch {branch} --update"),
                 (None, Some(_)) => "--all-branches --update".to_string(),
                 (None, None) => "--update".to_string(),
@@ -818,6 +823,16 @@ fn may_push(
             false
         }
     }
+}
+
+/// Whether `word` can be pasted into a shell command as one argument, with
+/// no quoting, in POSIX shells, PowerShell and cmd alike.
+fn is_shell_safe(word: &str) -> bool {
+    !word.is_empty()
+        && !word.starts_with('-')
+        && word
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | '/'))
 }
 
 /// Follow a create with a tagged push of the same config.
@@ -1337,6 +1352,14 @@ fn handle_pull(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
             .and_then(Value::as_str)
             .map(String::from);
         let live_main = live.get("main_branch_id").and_then(Value::as_str);
+        // The agent's entry names its main branch. A plain pull reads that
+        // branch; with --branch the one read is some other branch, which must
+        // not take its place: push and `--all-branches` would then treat it
+        // as main.
+        let agent_main = match &branch_id {
+            None => live_branch_id.clone(),
+            Some(_) => live_main.map(String::from),
+        };
 
         let entry_idx = match existing_idx {
             Some(i) => {
@@ -1354,7 +1377,7 @@ fn handle_pull(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
                     failed += 1;
                     continue;
                 }
-                if let Some(b) = &live_branch_id {
+                if let Some(b) = &agent_main {
                     registry.agents[*i].branch_id = Some(b.clone());
                 }
                 println!("  ✓ Updated '{name}' (config: {cfg_path})");
@@ -1382,7 +1405,7 @@ fn handle_pull(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
                 registry.agents.push(project::AgentDefinition {
                     config: cfg_path.clone(),
                     id: Some(id.clone()),
-                    branch_id: live_branch_id.clone(),
+                    branch_id: agent_main.clone(),
                     version_id: None,
                     branches: None,
                 });
@@ -1449,7 +1472,10 @@ fn handle_pull(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
                 },
             );
             if let Some(v) = &version_id {
-                state.set(id, state_branch(Some(bid), live_main), v);
+                // The same main branch a push will go by: the API's, else the
+                // one in agents.json.
+                let main = live_main.or(registry.agents[entry_idx].branch_id.as_deref());
+                state.set(id, state_branch(Some(bid), main), v);
             }
             println!("  ✓ Stored branch '{branch}' config ({branch_path})");
         }
@@ -1598,7 +1624,10 @@ fn pull_all_branches(
         );
         // Only once the file is written; see the same step in `handle_pull`.
         if let Some(version_id) = live.get("version_id").and_then(Value::as_str) {
-            let main = live.get("main_branch_id").and_then(Value::as_str);
+            let main = live
+                .get("main_branch_id")
+                .and_then(Value::as_str)
+                .or(parent_branch_id.as_deref());
             state.set(agent_id, state_branch(Some(bid), main), version_id);
         }
         println!("  ✓ Branch '{bname}' ({branch_path})");
@@ -1836,6 +1865,25 @@ fn finish_sparse_config(full: &Value, mut value: Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_words_no_shell_would_split_or_expand_are_printed_bare() {
+        for word in ["beta", "agtbrch_01abc", "release/2.1", "qa-tests"] {
+            assert!(is_shell_safe(word), "{word:?}");
+        }
+        for word in [
+            "",
+            "QA tests",
+            "-beta",
+            "a;b",
+            "$HOME",
+            "it's",
+            "a\"b",
+            "caf\u{e9}",
+        ] {
+            assert!(!is_shell_safe(word), "{word:?}");
+        }
+    }
 
     /// Every command in the next-steps must be one a new user can paste and
     /// run. A tester copied these and hit a 422 on the tool name and a

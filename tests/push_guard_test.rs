@@ -376,6 +376,95 @@ async fn a_refused_push_to_a_named_branch_suggests_pulling_that_branch() {
 }
 
 #[tokio::test]
+async fn the_suggested_pull_names_the_branch_by_id_when_its_name_needs_quoting() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path(format!("{AGENT}/branches")))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "results": [{"id": "agtbrch_qa", "name": "QA tests"}]
+        })))
+        .mount(&server)
+        .await;
+    live_branch(&server, "agtbrch_qa", "ver_q9").await;
+    version(&server, "ver_q9", "Tweaked on the dashboard").await;
+    accept_pushes(&server, "ver_2").await;
+
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    project(dir, Some(json!({"agent_1": "ver_1"})));
+
+    let out = cli(
+        dir,
+        &server.uri(),
+        &["agents", "push", "--branch", "QA tests"],
+    );
+    let text = stdout(&out);
+    assert!(!out.status.success(), "expected a non-zero exit:\n{text}");
+    assert!(pushes(&server).await.is_empty(), "{text}");
+    // Pasted as it stands, `--branch QA tests` is two arguments.
+    assert!(
+        text.contains("elevenlabs agents pull --agent agent_1 --branch agtbrch_qa --update"),
+        "{text}"
+    );
+}
+
+/// The suggested recovery, end to end, against an API that does not say which
+/// branch is main: the pull must not make the pulled branch the agent's main
+/// one, or the retry looks for its version under the wrong key and is refused.
+#[tokio::test]
+async fn pulling_a_named_branch_lets_the_retried_push_through() {
+    let server = MockServer::start().await;
+    live_branch(&server, "agtbrch_beta", "ver_b9").await;
+    Mock::given(method("PATCH"))
+        .and(path(AGENT))
+        .and(query_param("branch_id", "agtbrch_beta"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "agent_id": "agent_1",
+            "version_id": "ver_b10",
+            "branch_id": "agtbrch_beta"
+        })))
+        .mount(&server)
+        .await;
+
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    write(
+        dir,
+        "agents.json",
+        &json!({"agents": [{
+            "config": "agent_configs/support.json",
+            "id": "agent_1",
+            "branch_id": "agtbrch_main"
+        }]}),
+    );
+    write(dir, "agent_configs/support.json", &agent_config("Support"));
+    write(
+        dir,
+        ".elevenlabs/state.json",
+        &json!({"versions": {"agent_1": "ver_1", "agent_1/agtbrch_beta": "ver_b1"}}),
+    );
+
+    let branch = ["--agent", "agent_1", "--branch", "agtbrch_beta"];
+    let pull = [&["agents", "pull"], &branch[..], &["--update", "--yes"]].concat();
+    let out = cli(dir, &server.uri(), &pull);
+    assert!(out.status.success(), "pull failed:\n{}", stdout(&out));
+    assert_eq!(
+        read(dir, "agents.json")["agents"][0]["branch_id"],
+        "agtbrch_main",
+        "the pulled branch must not become the agent's main branch"
+    );
+    let versions = &read(dir, ".elevenlabs/state.json")["versions"];
+    assert_eq!(versions["agent_1/agtbrch_beta"], "ver_b9");
+    assert_eq!(versions["agent_1"], "ver_1", "main was not pulled");
+
+    // No version lookup is mocked, so this passes only on the recorded version.
+    let push = [&["agents", "push"], &branch[..]].concat();
+    let out = cli(dir, &server.uri(), &push);
+    assert!(out.status.success(), "push refused:\n{}", stdout(&out));
+    assert_eq!(pushes(&server).await.len(), 1);
+}
+
+#[tokio::test]
 async fn a_description_that_only_resembles_the_tag_is_refused() {
     let server = MockServer::start().await;
     live_main(&server, "ver_9").await;
