@@ -510,14 +510,28 @@ pub fn create_tool(ctx: &AppContext, config: &Value) -> Result<Value, CliError> 
     )
 }
 
-/// Update a tool (raw JSON). Returns the full response (contains
-/// `tool_config` for verification).
-pub fn update_tool(ctx: &AppContext, tool_id: &str, config: &Value) -> Result<Value, CliError> {
+/// Update a tool (raw JSON). Includes `response_mocks` in the PATCH body when
+/// `Some` and non-null because the API clears `response_mocks` when the field
+/// is omitted. Callers that fetch the current tool first have a read-modify-write
+/// window in which concurrent server-side edits to `response_mocks` are
+/// overwritten. Returns the full response (contains `tool_config` for
+/// verification).
+pub fn update_tool(
+    ctx: &AppContext,
+    tool_id: &str,
+    config: &Value,
+    response_mocks: Option<&Value>,
+) -> Result<Value, CliError> {
+    let mut body = serde_json::Map::new();
+    body.insert("tool_config".to_string(), config.clone());
+    if let Some(mocks) = response_mocks.filter(|v| !v.is_null()) {
+        body.insert("response_mocks".to_string(), mocks.clone());
+    }
     raw_request(
         ctx,
         Method::PATCH,
         &format!("v1/convai/tools/{tool_id}"),
-        Some(json!({ "tool_config": config })),
+        Some(Value::Object(body)),
         None,
     )
 }

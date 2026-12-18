@@ -210,6 +210,13 @@ fn setup_tools_project(dir: &Path, tools_json: &Value) {
 #[tokio::test]
 async fn tools_push_success_exits_zero() {
     let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/v1/convai/tools/tool_1"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(
+            json!({"id": "tool_1", "tool_config": tool_config(), "response_mocks": null}),
+        ))
+        .mount(&server)
+        .await;
     Mock::given(method("PATCH"))
         .and(path("/v1/convai/tools/tool_1"))
         .respond_with(
@@ -232,9 +239,18 @@ async fn tools_push_success_exits_zero() {
 #[tokio::test]
 async fn tools_push_api_error_exits_nonzero() {
     let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/v1/convai/tools/tool_1"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(
+            json!({"id": "tool_1", "tool_config": tool_config(), "response_mocks": null}),
+        ))
+        .expect(1)
+        .mount(&server)
+        .await;
     Mock::given(method("PATCH"))
         .and(path("/v1/convai/tools/tool_1"))
         .respond_with(ResponseTemplate::new(500).set_body_json(json!({"detail": "server error"})))
+        .expect(1)
         .mount(&server)
         .await;
 
