@@ -62,6 +62,13 @@ fn setup_agents_project(dir: &Path, agents_json: &Value, configs: &[(&str, &str)
     write(dir, "agents.json", &agents_json.to_string());
 }
 
+/// `agents push` with `--force`: these tests are about the exit code once a
+/// push is attempted, not the check that runs before it (see
+/// `push_guard_test.rs`), so they skip it rather than mock the live agent.
+fn push_agents(dir: &Path, server: &str) -> Output {
+    cli(dir, server, &["agents", "push", "--force"])
+}
+
 #[tokio::test]
 async fn agents_push_success_exits_zero() {
     let server = MockServer::start().await;
@@ -79,7 +86,7 @@ async fn agents_push_success_exits_zero() {
         &[("agent_configs/support.json", "Support")],
     );
 
-    let out = cli(dir, &server.uri(), &["agents", "push"]);
+    let out = push_agents(dir, &server.uri());
     assert!(out.status.success(), "expected exit 0:\n{}", stdout(&out));
 }
 
@@ -100,7 +107,7 @@ async fn agents_push_api_error_exits_nonzero() {
         &[("agent_configs/support.json", "Support")],
     );
 
-    let out = cli(dir, &server.uri(), &["agents", "push"]);
+    let out = push_agents(dir, &server.uri());
     assert!(!out.status.success(), "expected non-zero exit:\n{}", stdout(&out));
 }
 
@@ -132,7 +139,7 @@ async fn agents_push_partial_failure_pushes_others() {
         ],
     );
 
-    let out = cli(dir, &server.uri(), &["agents", "push"]);
+    let out = push_agents(dir, &server.uri());
     assert!(!out.status.success(), "expected non-zero exit on partial failure:\n{}", stdout(&out));
 
     let requests = server.received_requests().await.unwrap();
@@ -176,7 +183,7 @@ async fn agents_push_branch_failure_exits_nonzero() {
         ],
     );
 
-    let out = cli(dir, &server.uri(), &["agents", "push"]);
+    let out = push_agents(dir, &server.uri());
     assert!(!out.status.success(), "expected non-zero exit on branch failure:\n{}", stdout(&out));
 }
 

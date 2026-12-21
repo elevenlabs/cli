@@ -1244,7 +1244,7 @@
       ],
       "response": {
         "status": 200,
-        "body": "{\n  \"voices\": [\n    {\n      \"public_owner_id\": \"63e84100a6bf7874ba37a1bab9a31828a379ec94b891b401653b655c5110880f\",\n      \"voice_id\": \"sB1b5zUrxQVAFl2PhZFp\",\n      \"date_unix\": 1714423232,\n      \"name\": \"Alita\",\n      \"accent\": \"american\",\n      \"gender\": \"Female\",\n      \"age\": \"young\",\n      \"descriptive\": \"calm\",\n      \"use_case\": \"characters_animation\",\n      \"category\": \"professional\",\n      \"language\": \"en\",\n      \"locale\": \"locale\",\n      \"description\": \"Perfectly calm, neutral and strong voice. Great for a young female protagonist.\",\n      \"preview_url\": \"https://storage.googleapis.com/eleven-public-prod/wqkMCd9huxXHX1dy5mLJn4QEQHj1/voices/sB1b5zUrxQVAFl2PhZFp/55e71aac-5cb7-4b3d-8241-429388160509.mp3\",\n      \"usage_character_count_1y\": 12852,\n      \"usage_character_count_7d\": 12852,\n      \"play_api_usage_character_count_1y\": 12852,\n      \"cloned_by_count\": 11,\n      \"rate\": 1,\n      \"fiat_rate\": 1.1,\n      \"free_users_allowed\": true,\n      \"live_moderation_enabled\": false,\n      \"featured\": false,\n      \"verified_languages\": [\n        {\n          \"language\": \"en\",\n          \"model_id\": \"eleven_multilingual_v2\",\n          \"accent\": \"american\",\n          \"locale\": \"en-US\",\n          \"preview_url\": \"https://storage.googleapis.com/eleven-public-prod/wqkMCd9huxXHX1dy5mLJn4QEQHj1/voices/sB1b5zUrxQVAFl2PhZFp/55e71aac-5cb7-4b3d-8241-429388160509.mp3\"\n        }\n      ],\n      \"notice_period\": 1,\n      \"instagram_username\": \"instagram_username\",\n      \"twitter_username\": \"twitter_username\",\n      \"youtube_username\": \"youtube_username\",\n      \"tiktok_username\": \"tiktok_username\",\n      \"image_url\": \"image_url\",\n      \"is_added_by_user\": true,\n      \"is_bookmarked\": true\n    }\n  ],\n  \"has_more\": false,\n  \"total_count\": 0,\n  \"last_sort_id\": \"last_sort_id\"\n}"
+        "body": "{\n  \"voices\": [\n    {\n      \"public_owner_id\": \"63e84100a6bf7874ba37a1bab9a31828a379ec94b891b401653b655c5110880f\",\n      \"voice_id\": \"sB1b5zUrxQVAFl2PhZFp\",\n      \"date_unix\": 1714423232,\n      \"name\": \"Alita\",\n      \"accent\": \"american\",\n      \"gender\": \"Female\",\n      \"age\": \"young\",\n      \"descriptive\": \"calm\",\n      \"use_case\": \"characters_animation\",\n      \"category\": \"professional\",\n      \"language\": \"en\",\n      \"locale\": \"locale\",\n      \"description\": \"Perfectly calm, neutral and strong voice. Great for a young female protagonist.\",\n      \"preview_url\": \"https://storage.googleapis.com/eleven-public-prod/wqkMCd9huxXHX1dy5mLJn4QEQHj1/voices/sB1b5zUrxQVAFl2PhZFp/55e71aac-5cb7-4b3d-8241-429388160509.mp3\",\n      \"usage_character_count_1y\": 12852,\n      \"usage_character_count_7d\": 12852,\n      \"play_api_usage_character_count_1y\": 12852,\n      \"cloned_by_count\": 11,\n      \"rate\": 1,\n      \"fiat_rate\": 1.1,\n      \"free_users_allowed\": true,\n      \"live_moderation_enabled\": false,\n      \"featured\": false,\n      \"verified_languages\": [\n        {\n          \"language\": \"en\",\n          \"model_id\": \"eleven_multilingual_v2\",\n          \"accent\": \"american\",\n          \"locale\": \"en-US\",\n          \"preview_url\": \"https://storage.googleapis.com/eleven-public-prod/wqkMCd9huxXHX1dy5mLJn4QEQHj1/voices/sB1b5zUrxQVAFl2PhZFp/55e71aac-5cb7-4b3d-8241-429388160509.mp3\"\n        }\n      ],\n      \"notice_period\": 1,\n      \"instagram_username\": \"instagram_username\",\n      \"twitter_username\": \"twitter_username\",\n      \"youtube_username\": \"youtube_username\",\n      \"tiktok_username\": \"tiktok_username\",\n      \"image_url\": \"image_url\",\n      \"is_added_by_user\": true,\n      \"is_bookmarked\": true,\n      \"add_blocked_reason\": \"custom_rates_disabled_by_workspace\"\n    }\n  ],\n  \"has_more\": false,\n  \"total_count\": 0,\n  \"last_sort_id\": \"last_sort_id\"\n}"
       }
     },
     {
@@ -1351,7 +1351,7 @@
       "requiresAuth": true,
       "response": {
         "status": 200,
-        "body": "{\n  \"voices\": [\n    {\n      \"public_owner_id\": \"63e84100a6bf7874ba37a1bab9a31828a379ec94b891b401653b655c5110880f\",\n      \"voice_id\": \"sB1b5zUrxQVAFl2PhZFp\",\n      \"date_unix\": 1714423232,\n      \"name\": \"Alita\",\n      \"accent\": \"american\",\n      \"gender\": \"Female\",\n      \"age\": \"young\",\n      \"descriptive\": \"calm\",\n      \"use_case\": \"characters_animation\",\n      \"category\": \"professional\",\n      \"language\": \"en\",\n      \"locale\": \"locale\",\n      \"description\": \"Perfectly calm, neutral and strong voice. Great for a young female protagonist.\",\n      \"preview_url\": \"https://storage.googleapis.com/eleven-public-prod/wqkMCd9huxXHX1dy5mLJn4QEQHj1/voices/sB1b5zUrxQVAFl2PhZFp/55e71aac-5cb7-4b3d-8241-429388160509.mp3\",\n      \"usage_character_count_1y\": 12852,\n      \"usage_character_count_7d\": 12852,\n      \"play_api_usage_character_count_1y\": 12852,\n      \"cloned_by_count\": 11,\n      \"rate\": 1,\n      \"fiat_rate\": 1.1,\n      \"free_users_allowed\": true,\n      \"live_moderation_enabled\": false,\n      \"featured\": false,\n      \"verified_languages\": [\n        {\n          \"language\": \"en\",\n          \"model_id\": \"eleven_multilingual_v2\",\n          \"accent\": \"american\",\n          \"locale\": \"en-US\",\n          \"preview_url\": \"https://storage.googleapis.com/eleven-public-prod/wqkMCd9huxXHX1dy5mLJn4QEQHj1/voices/sB1b5zUrxQVAFl2PhZFp/55e71aac-5cb7-4b3d-8241-429388160509.mp3\"\n        }\n      ],\n      \"notice_period\": 1,\n      \"instagram_username\": \"instagram_username\",\n      \"twitter_username\": \"twitter_username\",\n      \"youtube_username\": \"youtube_username\",\n      \"tiktok_username\": \"tiktok_username\",\n      \"image_url\": \"image_url\",\n      \"is_added_by_user\": true,\n      \"is_bookmarked\": true\n    }\n  ],\n  \"has_more\": false,\n  \"total_count\": 0,\n  \"last_sort_id\": \"last_sort_id\"\n}"
+        "body": "{\n  \"voices\": [\n    {\n      \"public_owner_id\": \"63e84100a6bf7874ba37a1bab9a31828a379ec94b891b401653b655c5110880f\",\n      \"voice_id\": \"sB1b5zUrxQVAFl2PhZFp\",\n      \"date_unix\": 1714423232,\n      \"name\": \"Alita\",\n      \"accent\": \"american\",\n      \"gender\": \"Female\",\n      \"age\": \"young\",\n      \"descriptive\": \"calm\",\n      \"use_case\": \"characters_animation\",\n      \"category\": \"professional\",\n      \"language\": \"en\",\n      \"locale\": \"locale\",\n      \"description\": \"Perfectly calm, neutral and strong voice. Great for a young female protagonist.\",\n      \"preview_url\": \"https://storage.googleapis.com/eleven-public-prod/wqkMCd9huxXHX1dy5mLJn4QEQHj1/voices/sB1b5zUrxQVAFl2PhZFp/55e71aac-5cb7-4b3d-8241-429388160509.mp3\",\n      \"usage_character_count_1y\": 12852,\n      \"usage_character_count_7d\": 12852,\n      \"play_api_usage_character_count_1y\": 12852,\n      \"cloned_by_count\": 11,\n      \"rate\": 1,\n      \"fiat_rate\": 1.1,\n      \"free_users_allowed\": true,\n      \"live_moderation_enabled\": false,\n      \"featured\": false,\n      \"verified_languages\": [\n        {\n          \"language\": \"en\",\n          \"model_id\": \"eleven_multilingual_v2\",\n          \"accent\": \"american\",\n          \"locale\": \"en-US\",\n          \"preview_url\": \"https://storage.googleapis.com/eleven-public-prod/wqkMCd9huxXHX1dy5mLJn4QEQHj1/voices/sB1b5zUrxQVAFl2PhZFp/55e71aac-5cb7-4b3d-8241-429388160509.mp3\"\n        }\n      ],\n      \"notice_period\": 1,\n      \"instagram_username\": \"instagram_username\",\n      \"twitter_username\": \"twitter_username\",\n      \"youtube_username\": \"youtube_username\",\n      \"tiktok_username\": \"tiktok_username\",\n      \"image_url\": \"image_url\",\n      \"is_added_by_user\": true,\n      \"is_bookmarked\": true,\n      \"add_blocked_reason\": \"custom_rates_disabled_by_workspace\"\n    }\n  ],\n  \"has_more\": false,\n  \"total_count\": 0,\n  \"last_sort_id\": \"last_sort_id\"\n}"
       }
     },
     {
@@ -7158,6 +7158,31 @@
           "value": "source_branch_id"
         }
       ],
+      "headerMatchers": [
+        {
+          "name": "Authorization",
+          "matches": "Bearer .+"
+        }
+      ],
+      "requiresAuth": true,
+      "response": {
+        "status": 200,
+        "body": "{\n  \"key\": \"value\"\n}"
+      }
+    },
+    {
+      "id": "revert",
+      "method": "POST",
+      "path": "/v1/convai/agents/{agent_id}/branches/{branch_id}/revert",
+      "params": {
+        "agent_id": "agent_3701k3ttaq12ewp8b7qv5rfyszkz",
+        "branch_id": "agtbrch_8901k4t9z5defmb8vh3e9361y7nj"
+      },
+      "body": {
+        "version_id": "agtvrsn_0901k4aafjxxfxt93gd841r7tv5t",
+        "expected_tip_version_id": "agtvrsn_0901k4aafjxxfxt93gd841r7tv5t"
+      },
+      "queryMatchers": [],
       "headerMatchers": [
         {
           "name": "Authorization",
@@ -14528,6 +14553,97 @@
       }
     },
     {
+      "id": "list_66",
+      "method": "GET",
+      "path": "/v1/reception/conversations",
+      "params": {
+        "agent_id": "agent_id",
+        "cursor": "cursor",
+        "page_size": 1,
+        "call_start_after_unix": 1,
+        "call_start_before_unix": 1,
+        "xi-workspace-id": "xi-workspace-id"
+      },
+      "body": null,
+      "queryMatchers": [
+        {
+          "name": "agent_id",
+          "value": "agent_id"
+        },
+        {
+          "name": "cursor",
+          "value": "cursor"
+        },
+        {
+          "name": "page_size",
+          "value": "1"
+        },
+        {
+          "name": "call_start_after_unix",
+          "value": "1"
+        },
+        {
+          "name": "call_start_before_unix",
+          "value": "1"
+        }
+      ],
+      "headerMatchers": [
+        {
+          "name": "Authorization",
+          "matches": "Bearer .+"
+        }
+      ],
+      "requiresAuth": true,
+      "response": {
+        "status": 200,
+        "body": "{\n  \"conversations\": [\n    {\n      \"conversation_id\": \"conversation_id\",\n      \"workspace_id\": \"workspace_id\",\n      \"agent_id\": \"agent_id\",\n      \"channel\": \"phone\",\n      \"direction\": \"inbound\",\n      \"call_sid\": \"call_sid\",\n      \"status\": \"initiated\",\n      \"start_time_unix_secs\": 1,\n      \"call_duration_secs\": 1,\n      \"usage\": {\n        \"channels\": [\n          {\n            \"channel\": \"phone\",\n            \"quantity\": 1.1\n          }\n        ],\n        \"llm_tokens\": [\n          {\n            \"charge_type\": \"llm_input_tokens\",\n            \"model\": null,\n            \"quantity\": 1.1\n          }\n        ],\n        \"state\": null\n      },\n      \"analysis\": {\n        \"title\": null,\n        \"summary\": null,\n        \"intent\": null,\n        \"priority\": null,\n        \"is_spam\": true\n      }\n    }\n  ],\n  \"next_cursor\": \"next_cursor\",\n  \"has_more\": true\n}"
+      }
+    },
+    {
+      "id": "get_78",
+      "method": "GET",
+      "path": "/v1/reception/conversations/{conversation_id}",
+      "params": {
+        "conversation_id": "conversation_id",
+        "xi-workspace-id": "xi-workspace-id"
+      },
+      "body": null,
+      "queryMatchers": [],
+      "headerMatchers": [
+        {
+          "name": "Authorization",
+          "matches": "Bearer .+"
+        }
+      ],
+      "requiresAuth": true,
+      "response": {
+        "status": 200,
+        "body": "{\n  \"conversation_id\": \"conversation_id\",\n  \"workspace_id\": \"workspace_id\",\n  \"agent_id\": \"agent_id\",\n  \"channel\": \"phone\",\n  \"direction\": \"inbound\",\n  \"call_sid\": \"call_sid\",\n  \"status\": \"initiated\",\n  \"start_time_unix_secs\": 1,\n  \"call_duration_secs\": 1,\n  \"usage\": {\n    \"channels\": [\n      {\n        \"channel\": \"phone\",\n        \"quantity\": 1.1\n      }\n    ],\n    \"llm_tokens\": [\n      {\n        \"charge_type\": \"llm_input_tokens\",\n        \"model\": null,\n        \"quantity\": 1.1\n      }\n    ],\n    \"state\": \"within_allowance\"\n  },\n  \"analysis\": {\n    \"title\": \"title\",\n    \"summary\": \"summary\",\n    \"intent\": \"intent\",\n    \"priority\": \"emergency\",\n    \"is_spam\": true\n  },\n  \"recording_available\": true,\n  \"transcript\": [\n    {\n      \"role\": \"receptionist\",\n      \"message\": \"message\",\n      \"time_in_call_secs\": 1\n    }\n  ],\n  \"messages\": [\n    {\n      \"message_id\": \"message_id\",\n      \"body\": \"body\",\n      \"from_name\": \"from_name\",\n      \"from_phone\": \"from_phone\",\n      \"phone_verified\": true,\n      \"label\": \"label\",\n      \"priority\": \"emergency\",\n      \"created_at_unix\": 1\n    }\n  ],\n  \"knowledge_gaps\": [\n    {\n      \"knowledge_gap_id\": \"knowledge_gap_id\",\n      \"question\": \"question\",\n      \"answer\": \"answer\",\n      \"status\": \"open\",\n      \"created_at_unix\": 1\n    }\n  ]\n}"
+      }
+    },
+    {
+      "id": "get_recording",
+      "method": "GET",
+      "path": "/v1/reception/conversations/{conversation_id}/recording",
+      "params": {
+        "conversation_id": "conversation_id",
+        "xi-workspace-id": "xiWorkspaceId"
+      },
+      "body": null,
+      "queryMatchers": [],
+      "headerMatchers": [
+        {
+          "name": "Authorization",
+          "matches": "Bearer .+"
+        }
+      ],
+      "requiresAuth": true,
+      "response": {
+        "status": 200,
+        "body": "\"\""
+      }
+    },
+    {
       "id": "set_2",
       "method": "PATCH",
       "path": "/v1/reception/products/{product_id}/stock",
@@ -14653,7 +14769,7 @@
       }
     },
     {
-      "id": "list_66",
+      "id": "list_67",
       "method": "GET",
       "path": "/v1/reception/customer-facing-agents/{agent_id}/procedures",
       "params": {
@@ -14825,7 +14941,50 @@
       }
     },
     {
-      "id": "list_67",
+      "id": "list_68",
+      "method": "GET",
+      "path": "/v1/reception/customer-facing-agents/{agent_id}/conversations",
+      "params": {
+        "agent_id": "agent_4801jx8k3m5n7p9q2r4s6t8v0w2y",
+        "cursor": "cursor",
+        "page_size": 1,
+        "call_start_after_unix": 1,
+        "call_start_before_unix": 1,
+        "xi-workspace-id": "xi-workspace-id"
+      },
+      "body": null,
+      "queryMatchers": [
+        {
+          "name": "cursor",
+          "value": "cursor"
+        },
+        {
+          "name": "page_size",
+          "value": "1"
+        },
+        {
+          "name": "call_start_after_unix",
+          "value": "1"
+        },
+        {
+          "name": "call_start_before_unix",
+          "value": "1"
+        }
+      ],
+      "headerMatchers": [
+        {
+          "name": "Authorization",
+          "matches": "Bearer .+"
+        }
+      ],
+      "requiresAuth": true,
+      "response": {
+        "status": 200,
+        "body": "{\n  \"conversations\": [\n    {\n      \"conversation_id\": \"conversation_id\",\n      \"workspace_id\": \"workspace_id\",\n      \"agent_id\": \"agent_id\",\n      \"channel\": \"phone\",\n      \"direction\": \"inbound\",\n      \"call_sid\": \"call_sid\",\n      \"status\": \"initiated\",\n      \"start_time_unix_secs\": 1,\n      \"call_duration_secs\": 1,\n      \"usage\": {\n        \"channels\": [\n          {\n            \"channel\": \"phone\",\n            \"quantity\": 1.1\n          }\n        ],\n        \"llm_tokens\": [\n          {\n            \"charge_type\": \"llm_input_tokens\",\n            \"model\": null,\n            \"quantity\": 1.1\n          }\n        ],\n        \"state\": null\n      },\n      \"analysis\": {\n        \"title\": null,\n        \"summary\": null,\n        \"intent\": null,\n        \"priority\": null,\n        \"is_spam\": true\n      }\n    }\n  ],\n  \"next_cursor\": \"next_cursor\",\n  \"has_more\": true\n}"
+      }
+    },
+    {
+      "id": "list_69",
       "method": "GET",
       "path": "/v1/reception/team/members",
       "params": {
@@ -14892,7 +15051,7 @@
       }
     },
     {
-      "id": "list_68",
+      "id": "list_70",
       "method": "GET",
       "path": "/v1/reception/team/invites",
       "params": {
@@ -14959,7 +15118,7 @@
       }
     },
     {
-      "id": "list_69",
+      "id": "list_71",
       "method": "GET",
       "path": "/v1/reception/reseller/workspaces/usage",
       "params": {
@@ -15000,7 +15159,7 @@
       }
     },
     {
-      "id": "get_78",
+      "id": "get_79",
       "method": "GET",
       "path": "/v1/reception/reseller/workspaces/{workspace_id}/usage",
       "params": {
@@ -15032,7 +15191,7 @@
       }
     },
     {
-      "id": "list_70",
+      "id": "list_72",
       "method": "GET",
       "path": "/v1/reception/reseller/workspaces/billing-periods",
       "params": {
@@ -15073,7 +15232,7 @@
       }
     },
     {
-      "id": "get_79",
+      "id": "get_80",
       "method": "GET",
       "path": "/v1/reception/reseller/workspaces/{workspace_id}/billing-periods",
       "params": {
@@ -15105,7 +15264,7 @@
       }
     },
     {
-      "id": "get_80",
+      "id": "get_81",
       "method": "GET",
       "path": "/v1/reception/reseller/workspaces/{workspace_id}/team",
       "params": {
@@ -15217,7 +15376,7 @@
       }
     },
     {
-      "id": "list_71",
+      "id": "list_73",
       "method": "GET",
       "path": "/v1/service-accounts/{service_account_user_id}/api-keys",
       "params": {
@@ -15328,7 +15487,7 @@
       }
     },
     {
-      "id": "get_81",
+      "id": "get_82",
       "method": "GET",
       "path": "/v1/speech-to-text/transcripts/{transcription_id}",
       "params": {
@@ -15370,7 +15529,7 @@
       }
     },
     {
-      "id": "list_72",
+      "id": "list_74",
       "method": "GET",
       "path": "/v1/studio/projects",
       "params": {},
@@ -15557,7 +15716,7 @@
       }
     },
     {
-      "id": "get_82",
+      "id": "get_83",
       "method": "GET",
       "path": "/v1/studio/projects/{project_id}",
       "params": {
@@ -15634,10 +15793,16 @@
       "method": "POST",
       "path": "/v1/studio/projects/{project_id}/convert",
       "params": {
-        "project_id": "21m00Tcm4TlvDq8ikWAM"
+        "project_id": "21m00Tcm4TlvDq8ikWAM",
+        "regenerate_outdated": true
       },
       "body": null,
-      "queryMatchers": [],
+      "queryMatchers": [
+        {
+          "name": "regenerate_outdated",
+          "value": "true"
+        }
+      ],
       "headerMatchers": [
         {
           "name": "Authorization",
@@ -15748,10 +15913,16 @@
       "path": "/v1/studio/projects/{project_id}/chapters/{chapter_id}/convert",
       "params": {
         "project_id": "21m00Tcm4TlvDq8ikWAM",
-        "chapter_id": "21m00Tcm4TlvDq8ikWAM"
+        "chapter_id": "21m00Tcm4TlvDq8ikWAM",
+        "regenerate_outdated": true
       },
       "body": null,
-      "queryMatchers": [],
+      "queryMatchers": [
+        {
+          "name": "regenerate_outdated",
+          "value": "true"
+        }
+      ],
       "headerMatchers": [
         {
           "name": "Authorization",
@@ -15765,7 +15936,7 @@
       }
     },
     {
-      "id": "list_73",
+      "id": "list_75",
       "method": "GET",
       "path": "/v1/studio/projects/{project_id}/chapters",
       "params": {
@@ -15809,7 +15980,7 @@
       }
     },
     {
-      "id": "get_83",
+      "id": "get_84",
       "method": "GET",
       "path": "/v1/studio/projects/{project_id}/chapters/{chapter_id}",
       "params": {
@@ -15875,7 +16046,7 @@
       }
     },
     {
-      "id": "list_74",
+      "id": "list_76",
       "method": "GET",
       "path": "/v1/studio/projects/{project_id}/snapshots",
       "params": {
@@ -15896,7 +16067,7 @@
       }
     },
     {
-      "id": "get_84",
+      "id": "get_85",
       "method": "GET",
       "path": "/v1/studio/projects/{project_id}/snapshots/{project_snapshot_id}",
       "params": {
@@ -15962,7 +16133,7 @@
       }
     },
     {
-      "id": "list_75",
+      "id": "list_77",
       "method": "GET",
       "path": "/v1/studio/projects/{project_id}/chapters/{chapter_id}/snapshots",
       "params": {
@@ -15984,7 +16155,7 @@
       }
     },
     {
-      "id": "get_85",
+      "id": "get_86",
       "method": "GET",
       "path": "/v1/studio/projects/{project_id}/chapters/{chapter_id}/snapshots/{chapter_snapshot_id}",
       "params": {
@@ -16078,7 +16249,7 @@
       }
     },
     {
-      "id": "get_86",
+      "id": "get_87",
       "method": "GET",
       "path": "/v1/user/subscription",
       "params": {},
@@ -16097,7 +16268,7 @@
       }
     },
     {
-      "id": "list_76",
+      "id": "list_78",
       "method": "GET",
       "path": "/v1/voices/collections",
       "params": {},
@@ -16138,7 +16309,7 @@
       }
     },
     {
-      "id": "get_87",
+      "id": "get_88",
       "method": "GET",
       "path": "/v1/voices/collections/{collection_id}",
       "params": {
@@ -16264,7 +16435,7 @@
       }
     },
     {
-      "id": "get_88",
+      "id": "get_89",
       "method": "GET",
       "path": "/v1/voices/{voice_id}/settings",
       "params": {
@@ -16312,7 +16483,7 @@
       }
     },
     {
-      "id": "get_89",
+      "id": "get_90",
       "method": "GET",
       "path": "/v1/voices/accents",
       "params": {
@@ -16565,7 +16736,7 @@
       }
     },
     {
-      "id": "get_90",
+      "id": "get_91",
       "method": "GET",
       "path": "/v1/voices/pvc/{voice_id}/samples/{sample_id}/audio",
       "params": {
@@ -16593,7 +16764,7 @@
       }
     },
     {
-      "id": "get_91",
+      "id": "get_92",
       "method": "GET",
       "path": "/v1/voices/pvc/{voice_id}/samples/{sample_id}/waveform",
       "params": {
@@ -16615,7 +16786,7 @@
       }
     },
     {
-      "id": "get_92",
+      "id": "get_93",
       "method": "GET",
       "path": "/v1/voices/pvc/{voice_id}/samples/{sample_id}/speakers",
       "params": {
@@ -16659,7 +16830,7 @@
       }
     },
     {
-      "id": "get_93",
+      "id": "get_94",
       "method": "GET",
       "path": "/v1/voices/pvc/{voice_id}/samples/{sample_id}/speakers/{speaker_id}/audio",
       "params": {
@@ -16682,7 +16853,7 @@
       }
     },
     {
-      "id": "get_94",
+      "id": "get_95",
       "method": "GET",
       "path": "/v1/voices/pvc/{voice_id}/captcha",
       "params": {
@@ -16731,7 +16902,7 @@
       }
     },
     {
-      "id": "get_95",
+      "id": "get_96",
       "method": "GET",
       "path": "/v1/voices/{voice_id}/samples/{sample_id}/audio",
       "params": {
@@ -16753,7 +16924,7 @@
       }
     },
     {
-      "id": "list_77",
+      "id": "list_79",
       "method": "GET",
       "path": "/v1/workspace/audit-logs",
       "params": {
@@ -16809,7 +16980,7 @@
       }
     },
     {
-      "id": "list_78",
+      "id": "list_80",
       "method": "GET",
       "path": "/v1/workspace/auth-connections",
       "params": {},
@@ -16850,7 +17021,7 @@
       "requiresAuth": true,
       "response": {
         "status": 200,
-        "body": "{\n  \"name\": \"name\",\n  \"provider\": \"provider\",\n  \"client_id\": \"client_id\",\n  \"token_url\": \"token_url\",\n  \"scopes\": [\n    \"scopes\"\n  ],\n  \"extra_params\": {\n    \"key\": \"value\"\n  },\n  \"basic_auth_in_header\": true,\n  \"id\": \"id\",\n  \"used_by\": {\n    \"tools\": [\n      {\n        \"id\": \"id\",\n        \"name\": \"name\",\n        \"created_at_unix_secs\": 1,\n        \"access_level\": \"admin\",\n        \"type\": \"available\"\n      }\n    ],\n    \"mcp_servers\": [\n      {\n        \"id\": \"id\",\n        \"name\": \"name\",\n        \"created_at_unix_secs\": 1,\n        \"access_level\": \"admin\",\n        \"type\": \"available\"\n      }\n    ],\n    \"integration_connections\": [\n      {\n        \"id\": \"id\",\n        \"name\": \"name\"\n      }\n    ]\n  },\n  \"status\": \"active\",\n  \"status_detail\": \"status_detail\",\n  \"status_updated_at\": \"status_updated_at\",\n  \"custom_headers\": {\n    \"key\": \"value\"\n  },\n  \"auth_type\": \"oauth2_client_credentials\"\n}"
+        "body": "{\n  \"name\": \"name\",\n  \"provider\": \"provider\",\n  \"client_id\": \"client_id\",\n  \"token_url\": \"token_url\",\n  \"scopes\": [\n    \"scopes\"\n  ],\n  \"extra_params\": {\n    \"key\": \"value\"\n  },\n  \"basic_auth_in_header\": true,\n  \"id\": \"id\",\n  \"used_by\": {\n    \"tools\": [\n      {\n        \"id\": \"id\",\n        \"name\": \"name\",\n        \"created_at_unix_secs\": 1,\n        \"access_level\": \"admin\",\n        \"type\": \"available\"\n      }\n    ],\n    \"mcp_servers\": [\n      {\n        \"id\": \"id\",\n        \"name\": \"name\",\n        \"created_at_unix_secs\": 1,\n        \"access_level\": \"admin\",\n        \"type\": \"available\"\n      }\n    ],\n    \"integration_connections\": [\n      {\n        \"id\": \"id\",\n        \"name\": \"name\"\n      }\n    ],\n    \"environment_variables\": [\n      {\n        \"id\": \"id\",\n        \"label\": \"label\"\n      }\n    ]\n  },\n  \"status\": \"active\",\n  \"status_detail\": \"status_detail\",\n  \"status_updated_at\": \"status_updated_at\",\n  \"custom_headers\": {\n    \"key\": \"value\"\n  },\n  \"auth_type\": \"oauth2_client_credentials\"\n}"
       }
     },
     {
@@ -16894,11 +17065,11 @@
       "requiresAuth": true,
       "response": {
         "status": 200,
-        "body": "{\n  \"name\": \"name\",\n  \"provider\": \"provider\",\n  \"client_id\": \"client_id\",\n  \"token_url\": \"token_url\",\n  \"scopes\": [\n    \"scopes\"\n  ],\n  \"extra_params\": {\n    \"key\": \"value\"\n  },\n  \"basic_auth_in_header\": true,\n  \"id\": \"id\",\n  \"used_by\": {\n    \"tools\": [\n      {\n        \"id\": \"id\",\n        \"name\": \"name\",\n        \"created_at_unix_secs\": 1,\n        \"access_level\": \"admin\",\n        \"type\": \"available\"\n      }\n    ],\n    \"mcp_servers\": [\n      {\n        \"id\": \"id\",\n        \"name\": \"name\",\n        \"created_at_unix_secs\": 1,\n        \"access_level\": \"admin\",\n        \"type\": \"available\"\n      }\n    ],\n    \"integration_connections\": [\n      {\n        \"id\": \"id\",\n        \"name\": \"name\"\n      }\n    ]\n  },\n  \"status\": \"active\",\n  \"status_detail\": \"status_detail\",\n  \"status_updated_at\": \"status_updated_at\",\n  \"custom_headers\": {\n    \"key\": \"value\"\n  },\n  \"auth_type\": \"oauth2_client_credentials\"\n}"
+        "body": "{\n  \"name\": \"name\",\n  \"provider\": \"provider\",\n  \"client_id\": \"client_id\",\n  \"token_url\": \"token_url\",\n  \"scopes\": [\n    \"scopes\"\n  ],\n  \"extra_params\": {\n    \"key\": \"value\"\n  },\n  \"basic_auth_in_header\": true,\n  \"id\": \"id\",\n  \"used_by\": {\n    \"tools\": [\n      {\n        \"id\": \"id\",\n        \"name\": \"name\",\n        \"created_at_unix_secs\": 1,\n        \"access_level\": \"admin\",\n        \"type\": \"available\"\n      }\n    ],\n    \"mcp_servers\": [\n      {\n        \"id\": \"id\",\n        \"name\": \"name\",\n        \"created_at_unix_secs\": 1,\n        \"access_level\": \"admin\",\n        \"type\": \"available\"\n      }\n    ],\n    \"integration_connections\": [\n      {\n        \"id\": \"id\",\n        \"name\": \"name\"\n      }\n    ],\n    \"environment_variables\": [\n      {\n        \"id\": \"id\",\n        \"label\": \"label\"\n      }\n    ]\n  },\n  \"status\": \"active\",\n  \"status_detail\": \"status_detail\",\n  \"status_updated_at\": \"status_updated_at\",\n  \"custom_headers\": {\n    \"key\": \"value\"\n  },\n  \"auth_type\": \"oauth2_client_credentials\"\n}"
       }
     },
     {
-      "id": "list_79",
+      "id": "list_81",
       "method": "GET",
       "path": "/v1/workspace/groups",
       "params": {},
@@ -17031,7 +17202,7 @@
       }
     },
     {
-      "id": "list_80",
+      "id": "list_82",
       "method": "GET",
       "path": "/v1/workspace/members",
       "params": {},
@@ -17115,7 +17286,7 @@
       }
     },
     {
-      "id": "get_96",
+      "id": "get_97",
       "method": "GET",
       "path": "/v1/workspace/resources/{resource_id}",
       "params": {
@@ -17234,7 +17405,7 @@
       }
     },
     {
-      "id": "get_97",
+      "id": "get_98",
       "method": "POST",
       "path": "/v1/workspace/analytics/requests",
       "params": {},
@@ -24682,6 +24853,32 @@
           "value": "source_branch_id"
         }
       ],
+      "headerMatchers": [
+        {
+          "name": "Authorization",
+          "matches": "Bearer .+"
+        }
+      ],
+      "requiresAuth": true,
+      "response": {
+        "status": 422,
+        "body": "{\"error\":{\"code\":422,\"message\":\"wire-test forced error response\"}}"
+      },
+      "expectError": true
+    },
+    {
+      "id": "revert_error",
+      "method": "POST",
+      "path": "/v1/convai/agents/{agent_id}/branches/{branch_id}/revert",
+      "params": {
+        "agent_id": "agent_3701k3ttaq12ewp8b7qv5rfyszkz",
+        "branch_id": "agtbrch_8901k4t9z5defmb8vh3e9361y7nj"
+      },
+      "body": {
+        "version_id": "agtvrsn_0901k4aafjxxfxt93gd841r7tv5t",
+        "expected_tip_version_id": "agtvrsn_0901k4aafjxxfxt93gd841r7tv5t"
+      },
+      "queryMatchers": [],
       "headerMatchers": [
         {
           "name": "Authorization",
@@ -32325,6 +32522,100 @@
       "expectError": true
     },
     {
+      "id": "list_66_error",
+      "method": "GET",
+      "path": "/v1/reception/conversations",
+      "params": {
+        "agent_id": "agent_id",
+        "cursor": "cursor",
+        "page_size": 1,
+        "call_start_after_unix": 1,
+        "call_start_before_unix": 1,
+        "xi-workspace-id": "xi-workspace-id"
+      },
+      "body": null,
+      "queryMatchers": [
+        {
+          "name": "agent_id",
+          "value": "agent_id"
+        },
+        {
+          "name": "cursor",
+          "value": "cursor"
+        },
+        {
+          "name": "page_size",
+          "value": "1"
+        },
+        {
+          "name": "call_start_after_unix",
+          "value": "1"
+        },
+        {
+          "name": "call_start_before_unix",
+          "value": "1"
+        }
+      ],
+      "headerMatchers": [
+        {
+          "name": "Authorization",
+          "matches": "Bearer .+"
+        }
+      ],
+      "requiresAuth": true,
+      "response": {
+        "status": 422,
+        "body": "{\"error\":{\"code\":422,\"message\":\"wire-test forced error response\"}}"
+      },
+      "expectError": true
+    },
+    {
+      "id": "get_78_error",
+      "method": "GET",
+      "path": "/v1/reception/conversations/{conversation_id}",
+      "params": {
+        "conversation_id": "conversation_id",
+        "xi-workspace-id": "xi-workspace-id"
+      },
+      "body": null,
+      "queryMatchers": [],
+      "headerMatchers": [
+        {
+          "name": "Authorization",
+          "matches": "Bearer .+"
+        }
+      ],
+      "requiresAuth": true,
+      "response": {
+        "status": 422,
+        "body": "{\"error\":{\"code\":422,\"message\":\"wire-test forced error response\"}}"
+      },
+      "expectError": true
+    },
+    {
+      "id": "get_recording_error",
+      "method": "GET",
+      "path": "/v1/reception/conversations/{conversation_id}/recording",
+      "params": {
+        "conversation_id": "conversation_id",
+        "xi-workspace-id": "xiWorkspaceId"
+      },
+      "body": null,
+      "queryMatchers": [],
+      "headerMatchers": [
+        {
+          "name": "Authorization",
+          "matches": "Bearer .+"
+        }
+      ],
+      "requiresAuth": true,
+      "response": {
+        "status": 422,
+        "body": "{\"error\":{\"code\":422,\"message\":\"wire-test forced error response\"}}"
+      },
+      "expectError": true
+    },
+    {
       "id": "set_2_error",
       "method": "PATCH",
       "path": "/v1/reception/products/{product_id}/stock",
@@ -32455,7 +32746,7 @@
       "expectError": true
     },
     {
-      "id": "list_66_error",
+      "id": "list_67_error",
       "method": "GET",
       "path": "/v1/reception/customer-facing-agents/{agent_id}/procedures",
       "params": {
@@ -32634,7 +32925,51 @@
       "expectError": true
     },
     {
-      "id": "list_67_error",
+      "id": "list_68_error",
+      "method": "GET",
+      "path": "/v1/reception/customer-facing-agents/{agent_id}/conversations",
+      "params": {
+        "agent_id": "agent_4801jx8k3m5n7p9q2r4s6t8v0w2y",
+        "cursor": "cursor",
+        "page_size": 1,
+        "call_start_after_unix": 1,
+        "call_start_before_unix": 1,
+        "xi-workspace-id": "xi-workspace-id"
+      },
+      "body": null,
+      "queryMatchers": [
+        {
+          "name": "cursor",
+          "value": "cursor"
+        },
+        {
+          "name": "page_size",
+          "value": "1"
+        },
+        {
+          "name": "call_start_after_unix",
+          "value": "1"
+        },
+        {
+          "name": "call_start_before_unix",
+          "value": "1"
+        }
+      ],
+      "headerMatchers": [
+        {
+          "name": "Authorization",
+          "matches": "Bearer .+"
+        }
+      ],
+      "requiresAuth": true,
+      "response": {
+        "status": 422,
+        "body": "{\"error\":{\"code\":422,\"message\":\"wire-test forced error response\"}}"
+      },
+      "expectError": true
+    },
+    {
+      "id": "list_69_error",
       "method": "GET",
       "path": "/v1/reception/team/members",
       "params": {
@@ -32704,7 +33039,7 @@
       "expectError": true
     },
     {
-      "id": "list_68_error",
+      "id": "list_70_error",
       "method": "GET",
       "path": "/v1/reception/team/invites",
       "params": {
@@ -32774,7 +33109,7 @@
       "expectError": true
     },
     {
-      "id": "list_69_error",
+      "id": "list_71_error",
       "method": "GET",
       "path": "/v1/reception/reseller/workspaces/usage",
       "params": {
@@ -32816,7 +33151,7 @@
       "expectError": true
     },
     {
-      "id": "get_78_error",
+      "id": "get_79_error",
       "method": "GET",
       "path": "/v1/reception/reseller/workspaces/{workspace_id}/usage",
       "params": {
@@ -32849,7 +33184,7 @@
       "expectError": true
     },
     {
-      "id": "list_70_error",
+      "id": "list_72_error",
       "method": "GET",
       "path": "/v1/reception/reseller/workspaces/billing-periods",
       "params": {
@@ -32891,7 +33226,7 @@
       "expectError": true
     },
     {
-      "id": "get_79_error",
+      "id": "get_80_error",
       "method": "GET",
       "path": "/v1/reception/reseller/workspaces/{workspace_id}/billing-periods",
       "params": {
@@ -32924,7 +33259,7 @@
       "expectError": true
     },
     {
-      "id": "get_80_error",
+      "id": "get_81_error",
       "method": "GET",
       "path": "/v1/reception/reseller/workspaces/{workspace_id}/team",
       "params": {
@@ -33041,7 +33376,7 @@
       "expectError": true
     },
     {
-      "id": "list_71_error",
+      "id": "list_73_error",
       "method": "GET",
       "path": "/v1/service-accounts/{service_account_user_id}/api-keys",
       "params": {
@@ -33157,7 +33492,7 @@
       "expectError": true
     },
     {
-      "id": "get_81_error",
+      "id": "get_82_error",
       "method": "GET",
       "path": "/v1/speech-to-text/transcripts/{transcription_id}",
       "params": {
@@ -33201,7 +33536,7 @@
       "expectError": true
     },
     {
-      "id": "list_72_error",
+      "id": "list_74_error",
       "method": "GET",
       "path": "/v1/studio/projects",
       "params": {},
@@ -33390,7 +33725,7 @@
       "expectError": true
     },
     {
-      "id": "get_82_error",
+      "id": "get_83_error",
       "method": "GET",
       "path": "/v1/studio/projects/{project_id}",
       "params": {
@@ -33470,10 +33805,16 @@
       "method": "POST",
       "path": "/v1/studio/projects/{project_id}/convert",
       "params": {
-        "project_id": "21m00Tcm4TlvDq8ikWAM"
+        "project_id": "21m00Tcm4TlvDq8ikWAM",
+        "regenerate_outdated": true
       },
       "body": null,
-      "queryMatchers": [],
+      "queryMatchers": [
+        {
+          "name": "regenerate_outdated",
+          "value": "true"
+        }
+      ],
       "headerMatchers": [
         {
           "name": "Authorization",
@@ -33588,10 +33929,16 @@
       "path": "/v1/studio/projects/{project_id}/chapters/{chapter_id}/convert",
       "params": {
         "project_id": "21m00Tcm4TlvDq8ikWAM",
-        "chapter_id": "21m00Tcm4TlvDq8ikWAM"
+        "chapter_id": "21m00Tcm4TlvDq8ikWAM",
+        "regenerate_outdated": true
       },
       "body": null,
-      "queryMatchers": [],
+      "queryMatchers": [
+        {
+          "name": "regenerate_outdated",
+          "value": "true"
+        }
+      ],
       "headerMatchers": [
         {
           "name": "Authorization",
@@ -33606,7 +33953,7 @@
       "expectError": true
     },
     {
-      "id": "list_73_error",
+      "id": "list_75_error",
       "method": "GET",
       "path": "/v1/studio/projects/{project_id}/chapters",
       "params": {
@@ -33652,7 +33999,7 @@
       "expectError": true
     },
     {
-      "id": "get_83_error",
+      "id": "get_84_error",
       "method": "GET",
       "path": "/v1/studio/projects/{project_id}/chapters/{chapter_id}",
       "params": {
@@ -33721,7 +34068,7 @@
       "expectError": true
     },
     {
-      "id": "list_74_error",
+      "id": "list_76_error",
       "method": "GET",
       "path": "/v1/studio/projects/{project_id}/snapshots",
       "params": {
@@ -33743,7 +34090,7 @@
       "expectError": true
     },
     {
-      "id": "get_84_error",
+      "id": "get_85_error",
       "method": "GET",
       "path": "/v1/studio/projects/{project_id}/snapshots/{project_snapshot_id}",
       "params": {
@@ -33812,7 +34159,7 @@
       "expectError": true
     },
     {
-      "id": "list_75_error",
+      "id": "list_77_error",
       "method": "GET",
       "path": "/v1/studio/projects/{project_id}/chapters/{chapter_id}/snapshots",
       "params": {
@@ -33835,7 +34182,7 @@
       "expectError": true
     },
     {
-      "id": "get_85_error",
+      "id": "get_86_error",
       "method": "GET",
       "path": "/v1/studio/projects/{project_id}/chapters/{chapter_id}/snapshots/{chapter_snapshot_id}",
       "params": {
@@ -33933,7 +34280,7 @@
       "expectError": true
     },
     {
-      "id": "get_86_error",
+      "id": "get_87_error",
       "method": "GET",
       "path": "/v1/user/subscription",
       "params": {},
@@ -33953,7 +34300,7 @@
       "expectError": true
     },
     {
-      "id": "list_76_error",
+      "id": "list_78_error",
       "method": "GET",
       "path": "/v1/voices/collections",
       "params": {},
@@ -33996,7 +34343,7 @@
       "expectError": true
     },
     {
-      "id": "get_87_error",
+      "id": "get_88_error",
       "method": "GET",
       "path": "/v1/voices/collections/{collection_id}",
       "params": {
@@ -34128,7 +34475,7 @@
       "expectError": true
     },
     {
-      "id": "get_88_error",
+      "id": "get_89_error",
       "method": "GET",
       "path": "/v1/voices/{voice_id}/settings",
       "params": {
@@ -34178,7 +34525,7 @@
       "expectError": true
     },
     {
-      "id": "get_89_error",
+      "id": "get_90_error",
       "method": "GET",
       "path": "/v1/voices/accents",
       "params": {
@@ -34440,7 +34787,7 @@
       "expectError": true
     },
     {
-      "id": "get_90_error",
+      "id": "get_91_error",
       "method": "GET",
       "path": "/v1/voices/pvc/{voice_id}/samples/{sample_id}/audio",
       "params": {
@@ -34469,7 +34816,7 @@
       "expectError": true
     },
     {
-      "id": "get_91_error",
+      "id": "get_92_error",
       "method": "GET",
       "path": "/v1/voices/pvc/{voice_id}/samples/{sample_id}/waveform",
       "params": {
@@ -34492,7 +34839,7 @@
       "expectError": true
     },
     {
-      "id": "get_92_error",
+      "id": "get_93_error",
       "method": "GET",
       "path": "/v1/voices/pvc/{voice_id}/samples/{sample_id}/speakers",
       "params": {
@@ -34538,7 +34885,7 @@
       "expectError": true
     },
     {
-      "id": "get_93_error",
+      "id": "get_94_error",
       "method": "GET",
       "path": "/v1/voices/pvc/{voice_id}/samples/{sample_id}/speakers/{speaker_id}/audio",
       "params": {
@@ -34562,7 +34909,7 @@
       "expectError": true
     },
     {
-      "id": "get_94_error",
+      "id": "get_95_error",
       "method": "GET",
       "path": "/v1/voices/pvc/{voice_id}/captcha",
       "params": {
@@ -34613,7 +34960,7 @@
       "expectError": true
     },
     {
-      "id": "get_95_error",
+      "id": "get_96_error",
       "method": "GET",
       "path": "/v1/voices/{voice_id}/samples/{sample_id}/audio",
       "params": {
@@ -34636,7 +34983,7 @@
       "expectError": true
     },
     {
-      "id": "list_77_error",
+      "id": "list_79_error",
       "method": "GET",
       "path": "/v1/workspace/audit-logs",
       "params": {
@@ -34693,7 +35040,7 @@
       "expectError": true
     },
     {
-      "id": "list_78_error",
+      "id": "list_80_error",
       "method": "GET",
       "path": "/v1/workspace/auth-connections",
       "params": {},
@@ -34786,7 +35133,7 @@
       "expectError": true
     },
     {
-      "id": "list_79_error",
+      "id": "list_81_error",
       "method": "GET",
       "path": "/v1/workspace/groups",
       "params": {},
@@ -34925,7 +35272,7 @@
       "expectError": true
     },
     {
-      "id": "list_80_error",
+      "id": "list_82_error",
       "method": "GET",
       "path": "/v1/workspace/members",
       "params": {},
@@ -35013,7 +35360,7 @@
       "expectError": true
     },
     {
-      "id": "get_96_error",
+      "id": "get_97_error",
       "method": "GET",
       "path": "/v1/workspace/resources/{resource_id}",
       "params": {
@@ -35137,7 +35484,7 @@
       "expectError": true
     },
     {
-      "id": "get_97_error",
+      "id": "get_98_error",
       "method": "POST",
       "path": "/v1/workspace/analytics/requests",
       "params": {},
@@ -35360,7 +35707,7 @@
       ],
       "response": {
         "status": 200,
-        "body": "{\n  \"voices\": [\n    {\n      \"public_owner_id\": \"63e84100a6bf7874ba37a1bab9a31828a379ec94b891b401653b655c5110880f\",\n      \"voice_id\": \"sB1b5zUrxQVAFl2PhZFp\",\n      \"date_unix\": 1714423232,\n      \"name\": \"Alita\",\n      \"accent\": \"american\",\n      \"gender\": \"Female\",\n      \"age\": \"young\",\n      \"descriptive\": \"calm\",\n      \"use_case\": \"characters_animation\",\n      \"category\": \"professional\",\n      \"language\": \"en\",\n      \"locale\": \"locale\",\n      \"description\": \"Perfectly calm, neutral and strong voice. Great for a young female protagonist.\",\n      \"preview_url\": \"https://storage.googleapis.com/eleven-public-prod/wqkMCd9huxXHX1dy5mLJn4QEQHj1/voices/sB1b5zUrxQVAFl2PhZFp/55e71aac-5cb7-4b3d-8241-429388160509.mp3\",\n      \"usage_character_count_1y\": 12852,\n      \"usage_character_count_7d\": 12852,\n      \"play_api_usage_character_count_1y\": 12852,\n      \"cloned_by_count\": 11,\n      \"rate\": 1,\n      \"fiat_rate\": 1.1,\n      \"free_users_allowed\": true,\n      \"live_moderation_enabled\": false,\n      \"featured\": false,\n      \"verified_languages\": [\n        {\n          \"language\": \"en\",\n          \"model_id\": \"eleven_multilingual_v2\",\n          \"accent\": \"american\",\n          \"locale\": \"en-US\",\n          \"preview_url\": \"https://storage.googleapis.com/eleven-public-prod/wqkMCd9huxXHX1dy5mLJn4QEQHj1/voices/sB1b5zUrxQVAFl2PhZFp/55e71aac-5cb7-4b3d-8241-429388160509.mp3\"\n        }\n      ],\n      \"notice_period\": 1,\n      \"instagram_username\": \"instagram_username\",\n      \"twitter_username\": \"twitter_username\",\n      \"youtube_username\": \"youtube_username\",\n      \"tiktok_username\": \"tiktok_username\",\n      \"image_url\": \"image_url\",\n      \"is_added_by_user\": true,\n      \"is_bookmarked\": true\n    }\n  ],\n  \"has_more\": false,\n  \"total_count\": 0,\n  \"last_sort_id\": \"last_sort_id\"\n}"
+        "body": "{\n  \"voices\": [\n    {\n      \"public_owner_id\": \"63e84100a6bf7874ba37a1bab9a31828a379ec94b891b401653b655c5110880f\",\n      \"voice_id\": \"sB1b5zUrxQVAFl2PhZFp\",\n      \"date_unix\": 1714423232,\n      \"name\": \"Alita\",\n      \"accent\": \"american\",\n      \"gender\": \"Female\",\n      \"age\": \"young\",\n      \"descriptive\": \"calm\",\n      \"use_case\": \"characters_animation\",\n      \"category\": \"professional\",\n      \"language\": \"en\",\n      \"locale\": \"locale\",\n      \"description\": \"Perfectly calm, neutral and strong voice. Great for a young female protagonist.\",\n      \"preview_url\": \"https://storage.googleapis.com/eleven-public-prod/wqkMCd9huxXHX1dy5mLJn4QEQHj1/voices/sB1b5zUrxQVAFl2PhZFp/55e71aac-5cb7-4b3d-8241-429388160509.mp3\",\n      \"usage_character_count_1y\": 12852,\n      \"usage_character_count_7d\": 12852,\n      \"play_api_usage_character_count_1y\": 12852,\n      \"cloned_by_count\": 11,\n      \"rate\": 1,\n      \"fiat_rate\": 1.1,\n      \"free_users_allowed\": true,\n      \"live_moderation_enabled\": false,\n      \"featured\": false,\n      \"verified_languages\": [\n        {\n          \"language\": \"en\",\n          \"model_id\": \"eleven_multilingual_v2\",\n          \"accent\": \"american\",\n          \"locale\": \"en-US\",\n          \"preview_url\": \"https://storage.googleapis.com/eleven-public-prod/wqkMCd9huxXHX1dy5mLJn4QEQHj1/voices/sB1b5zUrxQVAFl2PhZFp/55e71aac-5cb7-4b3d-8241-429388160509.mp3\"\n        }\n      ],\n      \"notice_period\": 1,\n      \"instagram_username\": \"instagram_username\",\n      \"twitter_username\": \"twitter_username\",\n      \"youtube_username\": \"youtube_username\",\n      \"tiktok_username\": \"tiktok_username\",\n      \"image_url\": \"image_url\",\n      \"is_added_by_user\": true,\n      \"is_bookmarked\": true,\n      \"add_blocked_reason\": \"custom_rates_disabled_by_workspace\"\n    }\n  ],\n  \"has_more\": false,\n  \"total_count\": 0,\n  \"last_sort_id\": \"last_sort_id\"\n}"
       },
       "omitOptionalFiles": true
     },

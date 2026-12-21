@@ -15,7 +15,7 @@
 //! - **Access to voices created either by you or ElevenLabs.**
 //! - **Access, create and convert Studio Projects programmatically.**
 //! - **AudioNative**
-//! - **Lipsync**
+//! - **Create and manage lipsync jobs, which re-render the speakers' lip movements in a video to match an audio track.**
 //! - **Dub audio and video content into other languages while preserving the original speaker's voice.**
 //! - **Access the different models of the platform.**
 //! - **ContentProvenance**

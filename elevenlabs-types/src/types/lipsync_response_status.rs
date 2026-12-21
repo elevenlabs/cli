@@ -2,7 +2,7 @@ pub use crate::prelude::*;
 #[allow(unused_imports)]
 use super::*;
 
-/// `processing` while the media is being prepared and lipsynced, `completed` once the lipsynced video is ready, or `failed`.
+/// `preparing` while the media is fetched and prepared, `queued` while it waits for a lipsync worker, `processing` while it is lipsynced, `completed` once the lipsynced video is ready, `rejected` when the source can't be lipsynced (too long, no audio, unreadable), or `failed`.
 #[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum LipsyncResponseStatus {
@@ -11,6 +11,7 @@ pub enum LipsyncResponseStatus {
     Processing,
     Completed,
     Failed,
+    Rejected,
     /// This variant is used for forward compatibility.
     /// If the server sends a value not recognized by the current SDK version,
     /// it will be captured here with the raw string value.
@@ -24,6 +25,7 @@ impl Serialize for LipsyncResponseStatus {
             Self::Processing => serializer.serialize_str("processing"),
             Self::Completed => serializer.serialize_str("completed"),
             Self::Failed => serializer.serialize_str("failed"),
+            Self::Rejected => serializer.serialize_str("rejected"),
             Self::__Unknown(val) => serializer.serialize_str(val),
         }
     }
@@ -38,6 +40,7 @@ impl<'de> Deserialize<'de> for LipsyncResponseStatus {
             "processing" => Ok(Self::Processing),
             "completed" => Ok(Self::Completed),
             "failed" => Ok(Self::Failed),
+            "rejected" => Ok(Self::Rejected),
             _ => Ok(Self::__Unknown(value)),
         }
     }
@@ -51,6 +54,7 @@ impl fmt::Display for LipsyncResponseStatus {
             Self::Processing => write!(f, "processing"),
             Self::Completed => write!(f, "completed"),
             Self::Failed => write!(f, "failed"),
+            Self::Rejected => write!(f, "rejected"),
             Self::__Unknown(val) => write!(f, "{}", val),
         }
     }

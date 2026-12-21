@@ -41,6 +41,7 @@ mod tool_diagram;
 mod tools;
 mod util;
 mod verify;
+mod version_state;
 
 /// Point the generated login flow at the configured data-residency region;
 /// see [`oauth_region`].

@@ -216,7 +216,9 @@ async fn workflow_command_uses_wif() {
     let out = cli(Run {
         dir: dir.path(),
         server: &server.uri(),
-        args: &["agents", "push"],
+        // --force: this is about which credential the push carries, not the
+        // check that runs before it.
+        args: &["agents", "push", "--force"],
         env: &[("ELEVENLABS_WIF_CONFIG", &config)],
     });
     assert!(out.status.success(), "{}", describe(&out));
