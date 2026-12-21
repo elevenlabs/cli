@@ -7,7 +7,7 @@ pub struct LipsyncResponse {
     /// Unique identifier of the lipsync job.
     #[serde(default)]
     pub lipsync_id: String,
-    /// `processing` while the media is being prepared and lipsynced, `completed` once the lipsynced video is ready, or `failed`.
+    /// `preparing` while the media is fetched and prepared, `queued` while it waits for a lipsync worker, `processing` while it is lipsynced, `completed` once the lipsynced video is ready, `rejected` when the source can't be lipsynced (too long, no audio, unreadable), or `failed`.
     pub status: LipsyncResponseStatus,
     /// Identifier of the lipsync model used for the job.
     #[serde(default)]
@@ -15,27 +15,27 @@ pub struct LipsyncResponse {
     /// The `reference` passed at creation, echoed verbatim.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reference: Option<String>,
-    /// Duration of the source video, in seconds; null until the video has been processed.
+    /// Duration of the source video, in seconds; `null` until the video has been processed.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::option")]
     pub duration_s: Option<f64>,
-    /// Signed output URLs; null unless `status` is `completed`.
+    /// Signed output URLs; `null` unless `status` is `completed`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub outputs: Option<LipsyncOutputs>,
-    /// Why the job failed; null unless `status` is `failed`.
+    /// Why the job failed; `null` unless `status` is `failed` or `rejected`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<DubbingError>,
     /// When the job was created.
     #[serde(default)]
     #[serde(with = "crate::core::flexible_datetime::offset")]
     pub created_at: DateTime<FixedOffset>,
-    /// When the job completed or failed; null while it is in progress.
+    /// When the job completed or failed; `null` while it is in progress.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
     #[serde(with = "crate::core::flexible_datetime::offset::option")]
     pub completed_at: Option<DateTime<FixedOffset>>,
-    /// When the job and its output are scheduled for deletion; null while it is in progress.
+    /// When the job and its output are scheduled for deletion; from then on the job can no longer be fetched. `null` while it is in progress.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
     #[serde(with = "crate::core::flexible_datetime::offset::option")]

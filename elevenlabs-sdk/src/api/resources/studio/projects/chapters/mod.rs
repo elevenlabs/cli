@@ -1,5 +1,5 @@
 use crate::api::*;
-use crate::{ApiError, ClientConfig, HttpClient, RequestOptions};
+use crate::{ApiError, ClientConfig, HttpClient, QueryBuilder, RequestOptions};
 use reqwest::Method;
 
 pub mod snapshots;
@@ -23,6 +23,7 @@ impl ChaptersClient {
     ///
     /// * `project_id` - The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
     /// * `chapter_id` - The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
+    /// * `regenerate_outdated` - Whether to also regenerate the converted paragraphs whose audio no longer matches the current settings.
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns
@@ -47,6 +48,10 @@ impl ChaptersClient {
     ///         .convert(
     ///             &"21m00Tcm4TlvDq8ikWAM".to_string(),
     ///             &"21m00Tcm4TlvDq8ikWAM".to_string(),
+    ///             &StudioProjectsChaptersConvertQueryRequest {
+    ///                 regenerate_outdated: Some(true),
+    ///                 ..Default::default()
+    ///             },
     ///             None,
     ///         )
     ///         .await;
@@ -56,6 +61,7 @@ impl ChaptersClient {
         &self,
         project_id: &str,
         chapter_id: &str,
+        request: &StudioProjectsChaptersConvertQueryRequest,
         options: Option<RequestOptions>,
     ) -> Result<ConvertChapterResponseModel, ApiError> {
         self.http_client
@@ -66,7 +72,9 @@ impl ChaptersClient {
                     project_id, chapter_id
                 ),
                 None,
-                None,
+                QueryBuilder::new()
+                    .bool("regenerate_outdated", request.regenerate_outdated.clone())
+                    .build(),
                 options,
             )
             .await

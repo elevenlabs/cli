@@ -106,6 +106,9 @@ pub struct LibraryVoiceResponse {
     /// Whether the voice is bookmarked by the current user. Only relevant when is_added_by_user is True.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub is_bookmarked: Option<bool>,
+    /// Set when a workspace setting stops the requesting workspace from adding this voice. Null does not guarantee that adding it succeeds. custom_rates_disabled_by_workspace: the voice has a custom rate and the workspace has turned off voices with custom rates.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub add_blocked_reason: Option<String>,
 }
 
 impl LibraryVoiceResponse {
@@ -149,6 +152,7 @@ pub struct LibraryVoiceResponseBuilder {
     image_url: Option<String>,
     is_added_by_user: Option<bool>,
     is_bookmarked: Option<bool>,
+    add_blocked_reason: Option<String>,
 }
 
 impl LibraryVoiceResponseBuilder {
@@ -312,6 +316,11 @@ impl LibraryVoiceResponseBuilder {
         self
     }
 
+    pub fn add_blocked_reason(mut self, value: impl Into<String>) -> Self {
+        self.add_blocked_reason = Some(value.into());
+        self
+    }
+
     /// Consumes the builder and constructs a [`LibraryVoiceResponse`].
     /// This method will fail if any of the following fields are not set:
     /// - [`public_owner_id`](LibraryVoiceResponseBuilder::public_owner_id)
@@ -365,6 +374,7 @@ impl LibraryVoiceResponseBuilder {
             image_url: self.image_url,
             is_added_by_user: self.is_added_by_user,
             is_bookmarked: self.is_bookmarked,
+            add_blocked_reason: self.add_blocked_reason,
         })
     }
 }

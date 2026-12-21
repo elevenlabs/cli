@@ -505,4 +505,63 @@ impl BranchesClient {
             )
             .await
     }
+
+    /// Commit a new version on the branch with the content of an earlier version of the agent. The request fails with 409 if the branch tip is no longer `expected_tip_version_id`.
+    ///
+    /// # Arguments
+    ///
+    /// * `agent_id` - The id of an agent. This is returned on agent creation.
+    /// * `branch_id` - Unique identifier for the branch.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use elevenlabs_sdk::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         ..Default::default()
+    ///     };
+    ///     let client = ElevenlabsClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .agents
+    ///         .branches
+    ///         .revert(
+    ///             &"agent_3701k3ttaq12ewp8b7qv5rfyszkz".to_string(),
+    ///             &"agtbrch_8901k4t9z5defmb8vh3e9361y7nj".to_string(),
+    ///             &BodyRevertABranchToAVersionV1ConvaiAgentsAgentIdBranchesBranchIdRevertPost {
+    ///                 version_id: "agtvrsn_0901k4aafjxxfxt93gd841r7tv5t".to_string(),
+    ///                 expected_tip_version_id: "agtvrsn_0901k4aafjxxfxt93gd841r7tv5t".to_string(),
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn revert(
+        &self,
+        agent_id: &str,
+        branch_id: &str,
+        request: &BodyRevertABranchToAVersionV1ConvaiAgentsAgentIdBranchesBranchIdRevertPost,
+        options: Option<RequestOptions>,
+    ) -> Result<serde_json::Value, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::POST,
+                &format!(
+                    "v1/convai/agents/{}/branches/{}/revert",
+                    agent_id, branch_id
+                ),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
 }

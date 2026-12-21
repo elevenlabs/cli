@@ -303,6 +303,7 @@ impl ProjectsClient {
     /// # Arguments
     ///
     /// * `project_id` - The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
+    /// * `regenerate_outdated` - Whether to also regenerate the converted paragraphs whose audio no longer matches the current settings.
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns
@@ -323,13 +324,21 @@ impl ProjectsClient {
     ///     client
     ///         .studio
     ///         .projects
-    ///         .convert(&"21m00Tcm4TlvDq8ikWAM".to_string(), None)
+    ///         .convert(
+    ///             &"21m00Tcm4TlvDq8ikWAM".to_string(),
+    ///             &StudioProjectsConvertQueryRequest {
+    ///                 regenerate_outdated: Some(true),
+    ///                 ..Default::default()
+    ///             },
+    ///             None,
+    ///         )
     ///         .await;
     /// }
     /// ```
     pub async fn convert(
         &self,
         project_id: &str,
+        request: &StudioProjectsConvertQueryRequest,
         options: Option<RequestOptions>,
     ) -> Result<ConvertProjectResponseModel, ApiError> {
         self.http_client
@@ -337,7 +346,9 @@ impl ProjectsClient {
                 Method::POST,
                 &format!("v1/studio/projects/{}/convert", project_id),
                 None,
-                None,
+                QueryBuilder::new()
+                    .bool("regenerate_outdated", request.regenerate_outdated.clone())
+                    .build(),
                 options,
             )
             .await

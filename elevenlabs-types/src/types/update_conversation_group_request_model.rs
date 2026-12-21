@@ -3,7 +3,7 @@ pub use crate::prelude::*;
 use super::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
-pub struct UpdateRealtimeConversationGroupRequestModel {
+pub struct UpdateConversationGroupRequestModel {
     /// Name of the conversation group. Names are unique per workspace, ignoring case and extra whitespace, and at most 64 characters.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
@@ -12,20 +12,20 @@ pub struct UpdateRealtimeConversationGroupRequestModel {
     pub description: Option<String>,
 }
 
-impl UpdateRealtimeConversationGroupRequestModel {
-    pub fn builder() -> UpdateRealtimeConversationGroupRequestModelBuilder {
-        <UpdateRealtimeConversationGroupRequestModelBuilder as Default>::default()
+impl UpdateConversationGroupRequestModel {
+    pub fn builder() -> UpdateConversationGroupRequestModelBuilder {
+        <UpdateConversationGroupRequestModelBuilder as Default>::default()
     }
 }
 
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
-pub struct UpdateRealtimeConversationGroupRequestModelBuilder {
+pub struct UpdateConversationGroupRequestModelBuilder {
     title: Option<String>,
     description: Option<String>,
 }
 
-impl UpdateRealtimeConversationGroupRequestModelBuilder {
+impl UpdateConversationGroupRequestModelBuilder {
     pub fn title(mut self, value: impl Into<String>) -> Self {
         self.title = Some(value.into());
         self
@@ -36,9 +36,9 @@ impl UpdateRealtimeConversationGroupRequestModelBuilder {
         self
     }
 
-    /// Consumes the builder and constructs a [`UpdateRealtimeConversationGroupRequestModel`].
-    pub fn build(self) -> Result<UpdateRealtimeConversationGroupRequestModel, BuildError> {
-        Ok(UpdateRealtimeConversationGroupRequestModel {
+    /// Consumes the builder and constructs a [`UpdateConversationGroupRequestModel`].
+    pub fn build(self) -> Result<UpdateConversationGroupRequestModel, BuildError> {
+        Ok(UpdateConversationGroupRequestModel {
             title: self.title,
             description: self.description,
         })
