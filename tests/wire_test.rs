@@ -163,8 +163,9 @@ struct ExpectedResponse {
     body: String,
 }
 
-fn load_manifest() -> Manifest {
-    serde_json::from_str(MANIFEST).expect("wire-test-cases.json is valid JSON")
+fn load_manifest() -> &'static Manifest {
+    static PARSED: std::sync::OnceLock<Manifest> = std::sync::OnceLock::new();
+    PARSED.get_or_init(|| serde_json::from_str(MANIFEST).expect("wire-test-cases.json is valid JSON"))
 }
 
 /// Matcher asserting a substring is **absent** from the request body.
@@ -379,22 +380,33 @@ fn collect_spec_commands(
     }
 }
 
+/// Every command in the baked specs the binary runs on, built once per test
+/// process: parsing the specs is the expensive part and the result is the same
+/// for every case.
+fn all_commands(manifest: &Manifest) -> &'static [CommandInfo] {
+    static COMMANDS: std::sync::OnceLock<Vec<CommandInfo>> = std::sync::OnceLock::new();
+    COMMANDS.get_or_init(|| {
+        let mut commands: Vec<CommandInfo> = Vec::new();
+        for spec in &manifest.specs {
+            let spec_path = format!("{}/{}", env!("CARGO_MANIFEST_DIR"), spec.file);
+            let contents = std::fs::read_to_string(&spec_path)
+                .unwrap_or_else(|e| panic!("failed to read baked spec {spec_path}: {e}"));
+            let doc = load_openapi_spec(&contents, &manifest.binary_name)
+                .unwrap_or_else(|e| panic!("failed to parse baked spec {spec_path}: {e:?}"));
+            let mut root_prefix: Vec<String> = Vec::new();
+            if let Some(root_group) = &manifest.root_group {
+                root_prefix.push(root_group.clone());
+            }
+            collect_spec_commands(&doc.resources, &root_prefix, spec.namespace.as_deref(), &mut commands);
+        }
+        commands
+    })
+}
+
 /// Resolve the CLI command for a `(method, path)` by loading the baked specs
 /// the binary runs on and matching against the SDK's discovery tree.
 fn resolve_command(manifest: &Manifest, method: &str, path: &str) -> CommandInfo {
-    let mut commands: Vec<CommandInfo> = Vec::new();
-    for spec in &manifest.specs {
-        let spec_path = format!("{}/{}", env!("CARGO_MANIFEST_DIR"), spec.file);
-        let contents = std::fs::read_to_string(&spec_path)
-            .unwrap_or_else(|e| panic!("failed to read baked spec {spec_path}: {e}"));
-        let doc = load_openapi_spec(&contents, &manifest.binary_name)
-            .unwrap_or_else(|e| panic!("failed to parse baked spec {spec_path}: {e:?}"));
-        let mut root_prefix: Vec<String> = Vec::new();
-        if let Some(root_group) = &manifest.root_group {
-            root_prefix.push(root_group.clone());
-        }
-        collect_spec_commands(&doc.resources, &root_prefix, spec.namespace.as_deref(), &mut commands);
-    }
+    let commands = all_commands(manifest);
 
     let want_method = method.to_uppercase();
     let want_path = canonicalize_path_template(path);
@@ -605,6 +617,56 @@ async fn assert_request_matched(
     );
 }
 
+/// Run `auth login --with-token` once per test process, in a HOME of its own.
+/// Each case copies the resulting credential store instead of spawning the
+/// binary a second time.
+fn seeded_login_home(setup: &LoginTokenSetup, binary_name: &str) -> &'static std::path::Path {
+    static HOME: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+    HOME.get_or_init(|| {
+        use std::io::Write;
+        let home = std::env::temp_dir().join(format!("{binary_name}-wire-login-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&home);
+        std::fs::create_dir_all(&home).expect("create login HOME");
+        let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_elevenlabs"))
+            .args(["auth", "login", "--with-token", "--scheme", setup.scheme_name.as_str()])
+            .env("HOME", &home)
+            .env("FERN_CLI_CREDENTIAL_STORE", "file")
+            .env("NO_COLOR", "1")
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .expect("spawn auth login --with-token");
+        child
+            .stdin
+            .take()
+            .expect("login stdin")
+            .write_all(setup.token.as_bytes())
+            .expect("write token to auth login stdin");
+        let out = child.wait_with_output().expect("auth login --with-token output");
+        assert!(
+            out.status.success(),
+            "auth login --with-token failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        home
+    })
+}
+
+fn copy_dir_all(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_dir_all(&entry.path(), &target)?;
+        } else {
+            std::fs::copy(entry.path(), &target)?;
+        }
+    }
+    Ok(())
+}
+
 async fn run_case(id: &str) {
     let manifest = load_manifest();
     let case = manifest
@@ -766,31 +828,8 @@ async fn run_case(id: &str) {
     std::fs::create_dir_all(&auth_home).expect("create isolated keyring HOME");
 
     if let Some(setup) = &manifest.login_token_setup {
-        use tokio::io::AsyncWriteExt;
-        let home = &auth_home;
-        let mut login = tokio::process::Command::new(env!("CARGO_BIN_EXE_elevenlabs"));
-        login
-            .args(["auth", "login", "--with-token", "--scheme", setup.scheme_name.as_str()])
-            .env("HOME", &home)
-            .env("FERN_CLI_CREDENTIAL_STORE", "file")
-            .env("NO_COLOR", "1")
-            .stdin(std::process::Stdio::piped())
-            .stdout(std::process::Stdio::piped())
-            .stderr(std::process::Stdio::piped());
-        let mut child = login.spawn().expect("spawn auth login --with-token");
-        {
-            let mut stdin = child.stdin.take().expect("login stdin");
-            stdin
-                .write_all(setup.token.as_bytes())
-                .await
-                .expect("write token to auth login stdin");
-        }
-        let login_out = child.wait_with_output().await.expect("auth login --with-token output");
-        assert!(
-            login_out.status.success(),
-            "auth login --with-token failed: {}",
-            String::from_utf8_lossy(&login_out.stderr)
-        );
+        copy_dir_all(seeded_login_home(setup, &manifest.binary_name), &auth_home)
+            .expect("copy seeded credential store into the case HOME");
     }
 
     let server = MockServer::start().await;
