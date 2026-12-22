@@ -2151,6 +2151,11 @@ async fn wire_rebase() {
 }
 
 #[tokio::test]
+async fn wire_revert() {
+    run_case("revert").await;
+}
+
+#[tokio::test]
 async fn wire_get_27() {
     run_case("get_27").await;
 }
@@ -3511,6 +3516,21 @@ async fn wire_get_77() {
 }
 
 #[tokio::test]
+async fn wire_list_66() {
+    run_case("list_66").await;
+}
+
+#[tokio::test]
+async fn wire_get_78() {
+    run_case("get_78").await;
+}
+
+#[tokio::test]
+async fn wire_get_recording() {
+    run_case("get_recording").await;
+}
+
+#[tokio::test]
 async fn wire_set_2() {
     run_case("set_2").await;
 }
@@ -3536,8 +3556,8 @@ async fn wire_delete_48() {
 }
 
 #[tokio::test]
-async fn wire_list_66() {
-    run_case("list_66").await;
+async fn wire_list_67() {
+    run_case("list_67").await;
 }
 
 #[tokio::test]
@@ -3571,8 +3591,13 @@ async fn wire_delete_50() {
 }
 
 #[tokio::test]
-async fn wire_list_67() {
-    run_case("list_67").await;
+async fn wire_list_68() {
+    run_case("list_68").await;
+}
+
+#[tokio::test]
+async fn wire_list_69() {
+    run_case("list_69").await;
 }
 
 #[tokio::test]
@@ -3586,8 +3611,8 @@ async fn wire_update_role() {
 }
 
 #[tokio::test]
-async fn wire_list_68() {
-    run_case("list_68").await;
+async fn wire_list_70() {
+    run_case("list_70").await;
 }
 
 #[tokio::test]
@@ -3601,18 +3626,8 @@ async fn wire_cancel_3() {
 }
 
 #[tokio::test]
-async fn wire_list_69() {
-    run_case("list_69").await;
-}
-
-#[tokio::test]
-async fn wire_get_78() {
-    run_case("get_78").await;
-}
-
-#[tokio::test]
-async fn wire_list_70() {
-    run_case("list_70").await;
+async fn wire_list_71() {
+    run_case("list_71").await;
 }
 
 #[tokio::test]
@@ -3621,8 +3636,18 @@ async fn wire_get_79() {
 }
 
 #[tokio::test]
+async fn wire_list_72() {
+    run_case("list_72").await;
+}
+
+#[tokio::test]
 async fn wire_get_80() {
     run_case("get_80").await;
+}
+
+#[tokio::test]
+async fn wire_get_81() {
+    run_case("get_81").await;
 }
 
 #[tokio::test]
@@ -3646,8 +3671,8 @@ async fn wire_remove_member() {
 }
 
 #[tokio::test]
-async fn wire_list_71() {
-    run_case("list_71").await;
+async fn wire_list_73() {
+    run_case("list_73").await;
 }
 
 #[tokio::test]
@@ -3671,8 +3696,8 @@ async fn wire_disable() {
 }
 
 #[tokio::test]
-async fn wire_get_81() {
-    run_case("get_81").await;
+async fn wire_get_82() {
+    run_case("get_82").await;
 }
 
 #[tokio::test]
@@ -3681,8 +3706,8 @@ async fn wire_delete_52() {
 }
 
 #[tokio::test]
-async fn wire_list_72() {
-    run_case("list_72").await;
+async fn wire_list_74() {
+    run_case("list_74").await;
 }
 
 #[tokio::test]
@@ -3691,8 +3716,8 @@ async fn wire_create_66() {
 }
 
 #[tokio::test]
-async fn wire_get_82() {
-    run_case("get_82").await;
+async fn wire_get_83() {
+    run_case("get_83").await;
 }
 
 #[tokio::test]
@@ -3731,8 +3756,8 @@ async fn wire_convert_6() {
 }
 
 #[tokio::test]
-async fn wire_list_73() {
-    run_case("list_73").await;
+async fn wire_list_75() {
+    run_case("list_75").await;
 }
 
 #[tokio::test]
@@ -3741,8 +3766,8 @@ async fn wire_create_68() {
 }
 
 #[tokio::test]
-async fn wire_get_83() {
-    run_case("get_83").await;
+async fn wire_get_84() {
+    run_case("get_84").await;
 }
 
 #[tokio::test]
@@ -3756,13 +3781,13 @@ async fn wire_delete_54() {
 }
 
 #[tokio::test]
-async fn wire_list_74() {
-    run_case("list_74").await;
+async fn wire_list_76() {
+    run_case("list_76").await;
 }
 
 #[tokio::test]
-async fn wire_get_84() {
-    run_case("get_84").await;
+async fn wire_get_85() {
+    run_case("get_85").await;
 }
 
 #[tokio::test]
@@ -3776,13 +3801,13 @@ async fn wire_stream_archive() {
 }
 
 #[tokio::test]
-async fn wire_list_75() {
-    run_case("list_75").await;
+async fn wire_list_77() {
+    run_case("list_77").await;
 }
 
 #[tokio::test]
-async fn wire_get_85() {
-    run_case("get_85").await;
+async fn wire_get_86() {
+    run_case("get_86").await;
 }
 
 #[tokio::test]
@@ -3801,13 +3826,13 @@ async fn wire_create_69() {
 }
 
 #[tokio::test]
-async fn wire_get_86() {
-    run_case("get_86").await;
+async fn wire_get_87() {
+    run_case("get_87").await;
 }
 
 #[tokio::test]
-async fn wire_list_76() {
-    run_case("list_76").await;
+async fn wire_list_78() {
+    run_case("list_78").await;
 }
 
 #[tokio::test]
@@ -3816,8 +3841,8 @@ async fn wire_create_70() {
 }
 
 #[tokio::test]
-async fn wire_get_87() {
-    run_case("get_87").await;
+async fn wire_get_88() {
+    run_case("get_88").await;
 }
 
 #[tokio::test]
@@ -3846,8 +3871,8 @@ async fn wire_get_default() {
 }
 
 #[tokio::test]
-async fn wire_get_88() {
-    run_case("get_88").await;
+async fn wire_get_89() {
+    run_case("get_89").await;
 }
 
 #[tokio::test]
@@ -3856,8 +3881,8 @@ async fn wire_update_55() {
 }
 
 #[tokio::test]
-async fn wire_get_89() {
-    run_case("get_89").await;
+async fn wire_get_90() {
+    run_case("get_90").await;
 }
 
 #[tokio::test]
@@ -3901,11 +3926,6 @@ async fn wire_request() {
 }
 
 #[tokio::test]
-async fn wire_get_90() {
-    run_case("get_90").await;
-}
-
-#[tokio::test]
 async fn wire_get_91() {
     run_case("get_91").await;
 }
@@ -3916,13 +3936,13 @@ async fn wire_get_92() {
 }
 
 #[tokio::test]
-async fn wire_separate() {
-    run_case("separate").await;
+async fn wire_get_93() {
+    run_case("get_93").await;
 }
 
 #[tokio::test]
-async fn wire_get_93() {
-    run_case("get_93").await;
+async fn wire_separate() {
+    run_case("separate").await;
 }
 
 #[tokio::test]
@@ -3931,23 +3951,28 @@ async fn wire_get_94() {
 }
 
 #[tokio::test]
-async fn wire_verify() {
-    run_case("verify").await;
-}
-
-#[tokio::test]
 async fn wire_get_95() {
     run_case("get_95").await;
 }
 
 #[tokio::test]
-async fn wire_list_77() {
-    run_case("list_77").await;
+async fn wire_verify() {
+    run_case("verify").await;
 }
 
 #[tokio::test]
-async fn wire_list_78() {
-    run_case("list_78").await;
+async fn wire_get_96() {
+    run_case("get_96").await;
+}
+
+#[tokio::test]
+async fn wire_list_79() {
+    run_case("list_79").await;
+}
+
+#[tokio::test]
+async fn wire_list_80() {
+    run_case("list_80").await;
 }
 
 #[tokio::test]
@@ -3966,8 +3991,8 @@ async fn wire_update_58() {
 }
 
 #[tokio::test]
-async fn wire_list_79() {
-    run_case("list_79").await;
+async fn wire_list_81() {
+    run_case("list_81").await;
 }
 
 #[tokio::test]
@@ -3996,8 +4021,8 @@ async fn wire_delete_58() {
 }
 
 #[tokio::test]
-async fn wire_list_80() {
-    run_case("list_80").await;
+async fn wire_list_82() {
+    run_case("list_82").await;
 }
 
 #[tokio::test]
@@ -4016,8 +4041,8 @@ async fn wire_update_usage_limit_1() {
 }
 
 #[tokio::test]
-async fn wire_get_96() {
-    run_case("get_96").await;
+async fn wire_get_97() {
+    run_case("get_97").await;
 }
 
 #[tokio::test]
@@ -4041,8 +4066,8 @@ async fn wire_get_usage() {
 }
 
 #[tokio::test]
-async fn wire_get_97() {
-    run_case("get_97").await;
+async fn wire_get_98() {
+    run_case("get_98").await;
 }
 
 #[tokio::test]
@@ -5143,6 +5168,11 @@ async fn wire_preview_rebase_error() {
 #[tokio::test]
 async fn wire_rebase_error() {
     run_case("rebase_error").await;
+}
+
+#[tokio::test]
+async fn wire_revert_error() {
+    run_case("revert_error").await;
 }
 
 #[tokio::test]
@@ -6506,6 +6536,21 @@ async fn wire_get_77_error() {
 }
 
 #[tokio::test]
+async fn wire_list_66_error() {
+    run_case("list_66_error").await;
+}
+
+#[tokio::test]
+async fn wire_get_78_error() {
+    run_case("get_78_error").await;
+}
+
+#[tokio::test]
+async fn wire_get_recording_error() {
+    run_case("get_recording_error").await;
+}
+
+#[tokio::test]
 async fn wire_set_2_error() {
     run_case("set_2_error").await;
 }
@@ -6531,8 +6576,8 @@ async fn wire_delete_48_error() {
 }
 
 #[tokio::test]
-async fn wire_list_66_error() {
-    run_case("list_66_error").await;
+async fn wire_list_67_error() {
+    run_case("list_67_error").await;
 }
 
 #[tokio::test]
@@ -6566,8 +6611,13 @@ async fn wire_delete_50_error() {
 }
 
 #[tokio::test]
-async fn wire_list_67_error() {
-    run_case("list_67_error").await;
+async fn wire_list_68_error() {
+    run_case("list_68_error").await;
+}
+
+#[tokio::test]
+async fn wire_list_69_error() {
+    run_case("list_69_error").await;
 }
 
 #[tokio::test]
@@ -6581,8 +6631,8 @@ async fn wire_update_role_error() {
 }
 
 #[tokio::test]
-async fn wire_list_68_error() {
-    run_case("list_68_error").await;
+async fn wire_list_70_error() {
+    run_case("list_70_error").await;
 }
 
 #[tokio::test]
@@ -6596,18 +6646,8 @@ async fn wire_cancel_3_error() {
 }
 
 #[tokio::test]
-async fn wire_list_69_error() {
-    run_case("list_69_error").await;
-}
-
-#[tokio::test]
-async fn wire_get_78_error() {
-    run_case("get_78_error").await;
-}
-
-#[tokio::test]
-async fn wire_list_70_error() {
-    run_case("list_70_error").await;
+async fn wire_list_71_error() {
+    run_case("list_71_error").await;
 }
 
 #[tokio::test]
@@ -6616,8 +6656,18 @@ async fn wire_get_79_error() {
 }
 
 #[tokio::test]
+async fn wire_list_72_error() {
+    run_case("list_72_error").await;
+}
+
+#[tokio::test]
 async fn wire_get_80_error() {
     run_case("get_80_error").await;
+}
+
+#[tokio::test]
+async fn wire_get_81_error() {
+    run_case("get_81_error").await;
 }
 
 #[tokio::test]
@@ -6641,8 +6691,8 @@ async fn wire_remove_member_error() {
 }
 
 #[tokio::test]
-async fn wire_list_71_error() {
-    run_case("list_71_error").await;
+async fn wire_list_73_error() {
+    run_case("list_73_error").await;
 }
 
 #[tokio::test]
@@ -6666,8 +6716,8 @@ async fn wire_disable_error() {
 }
 
 #[tokio::test]
-async fn wire_get_81_error() {
-    run_case("get_81_error").await;
+async fn wire_get_82_error() {
+    run_case("get_82_error").await;
 }
 
 #[tokio::test]
@@ -6676,8 +6726,8 @@ async fn wire_delete_52_error() {
 }
 
 #[tokio::test]
-async fn wire_list_72_error() {
-    run_case("list_72_error").await;
+async fn wire_list_74_error() {
+    run_case("list_74_error").await;
 }
 
 #[tokio::test]
@@ -6686,8 +6736,8 @@ async fn wire_create_66_error() {
 }
 
 #[tokio::test]
-async fn wire_get_82_error() {
-    run_case("get_82_error").await;
+async fn wire_get_83_error() {
+    run_case("get_83_error").await;
 }
 
 #[tokio::test]
@@ -6726,8 +6776,8 @@ async fn wire_convert_6_error() {
 }
 
 #[tokio::test]
-async fn wire_list_73_error() {
-    run_case("list_73_error").await;
+async fn wire_list_75_error() {
+    run_case("list_75_error").await;
 }
 
 #[tokio::test]
@@ -6736,8 +6786,8 @@ async fn wire_create_68_error() {
 }
 
 #[tokio::test]
-async fn wire_get_83_error() {
-    run_case("get_83_error").await;
+async fn wire_get_84_error() {
+    run_case("get_84_error").await;
 }
 
 #[tokio::test]
@@ -6751,13 +6801,13 @@ async fn wire_delete_54_error() {
 }
 
 #[tokio::test]
-async fn wire_list_74_error() {
-    run_case("list_74_error").await;
+async fn wire_list_76_error() {
+    run_case("list_76_error").await;
 }
 
 #[tokio::test]
-async fn wire_get_84_error() {
-    run_case("get_84_error").await;
+async fn wire_get_85_error() {
+    run_case("get_85_error").await;
 }
 
 #[tokio::test]
@@ -6771,13 +6821,13 @@ async fn wire_stream_archive_error() {
 }
 
 #[tokio::test]
-async fn wire_list_75_error() {
-    run_case("list_75_error").await;
+async fn wire_list_77_error() {
+    run_case("list_77_error").await;
 }
 
 #[tokio::test]
-async fn wire_get_85_error() {
-    run_case("get_85_error").await;
+async fn wire_get_86_error() {
+    run_case("get_86_error").await;
 }
 
 #[tokio::test]
@@ -6796,13 +6846,13 @@ async fn wire_create_69_error() {
 }
 
 #[tokio::test]
-async fn wire_get_86_error() {
-    run_case("get_86_error").await;
+async fn wire_get_87_error() {
+    run_case("get_87_error").await;
 }
 
 #[tokio::test]
-async fn wire_list_76_error() {
-    run_case("list_76_error").await;
+async fn wire_list_78_error() {
+    run_case("list_78_error").await;
 }
 
 #[tokio::test]
@@ -6811,8 +6861,8 @@ async fn wire_create_70_error() {
 }
 
 #[tokio::test]
-async fn wire_get_87_error() {
-    run_case("get_87_error").await;
+async fn wire_get_88_error() {
+    run_case("get_88_error").await;
 }
 
 #[tokio::test]
@@ -6841,8 +6891,8 @@ async fn wire_get_default_error() {
 }
 
 #[tokio::test]
-async fn wire_get_88_error() {
-    run_case("get_88_error").await;
+async fn wire_get_89_error() {
+    run_case("get_89_error").await;
 }
 
 #[tokio::test]
@@ -6851,8 +6901,8 @@ async fn wire_update_55_error() {
 }
 
 #[tokio::test]
-async fn wire_get_89_error() {
-    run_case("get_89_error").await;
+async fn wire_get_90_error() {
+    run_case("get_90_error").await;
 }
 
 #[tokio::test]
@@ -6896,11 +6946,6 @@ async fn wire_request_error() {
 }
 
 #[tokio::test]
-async fn wire_get_90_error() {
-    run_case("get_90_error").await;
-}
-
-#[tokio::test]
 async fn wire_get_91_error() {
     run_case("get_91_error").await;
 }
@@ -6911,13 +6956,13 @@ async fn wire_get_92_error() {
 }
 
 #[tokio::test]
-async fn wire_separate_error() {
-    run_case("separate_error").await;
+async fn wire_get_93_error() {
+    run_case("get_93_error").await;
 }
 
 #[tokio::test]
-async fn wire_get_93_error() {
-    run_case("get_93_error").await;
+async fn wire_separate_error() {
+    run_case("separate_error").await;
 }
 
 #[tokio::test]
@@ -6926,23 +6971,28 @@ async fn wire_get_94_error() {
 }
 
 #[tokio::test]
-async fn wire_verify_error() {
-    run_case("verify_error").await;
-}
-
-#[tokio::test]
 async fn wire_get_95_error() {
     run_case("get_95_error").await;
 }
 
 #[tokio::test]
-async fn wire_list_77_error() {
-    run_case("list_77_error").await;
+async fn wire_verify_error() {
+    run_case("verify_error").await;
 }
 
 #[tokio::test]
-async fn wire_list_78_error() {
-    run_case("list_78_error").await;
+async fn wire_get_96_error() {
+    run_case("get_96_error").await;
+}
+
+#[tokio::test]
+async fn wire_list_79_error() {
+    run_case("list_79_error").await;
+}
+
+#[tokio::test]
+async fn wire_list_80_error() {
+    run_case("list_80_error").await;
 }
 
 #[tokio::test]
@@ -6961,8 +7011,8 @@ async fn wire_update_58_error() {
 }
 
 #[tokio::test]
-async fn wire_list_79_error() {
-    run_case("list_79_error").await;
+async fn wire_list_81_error() {
+    run_case("list_81_error").await;
 }
 
 #[tokio::test]
@@ -6991,8 +7041,8 @@ async fn wire_delete_58_error() {
 }
 
 #[tokio::test]
-async fn wire_list_80_error() {
-    run_case("list_80_error").await;
+async fn wire_list_82_error() {
+    run_case("list_82_error").await;
 }
 
 #[tokio::test]
@@ -7011,8 +7061,8 @@ async fn wire_update_usage_limit_1_error() {
 }
 
 #[tokio::test]
-async fn wire_get_96_error() {
-    run_case("get_96_error").await;
+async fn wire_get_97_error() {
+    run_case("get_97_error").await;
 }
 
 #[tokio::test]
@@ -7036,8 +7086,8 @@ async fn wire_get_usage_error() {
 }
 
 #[tokio::test]
-async fn wire_get_97_error() {
-    run_case("get_97_error").await;
+async fn wire_get_98_error() {
+    run_case("get_98_error").await;
 }
 
 #[tokio::test]

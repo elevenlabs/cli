@@ -119,6 +119,7 @@ Full command reference for `elevenlabs`.
 - [`elevenlabs reception billing`](#elevenlabs-reception-billing)
 - [`elevenlabs reception bulk-operations`](#elevenlabs-reception-bulk-operations)
 - [`elevenlabs reception business-profile`](#elevenlabs-reception-business-profile)
+- [`elevenlabs reception conversations`](#elevenlabs-reception-conversations)
 - [`elevenlabs reception email-branding`](#elevenlabs-reception-email-branding)
 - [`elevenlabs reception holidays`](#elevenlabs-reception-holidays)
 - [`elevenlabs reception knowledge-sources`](#elevenlabs-reception-knowledge-sources)
@@ -128,6 +129,7 @@ Full command reference for `elevenlabs`.
 - [`elevenlabs reception products stock`](#elevenlabs-reception-products-stock)
 - [`elevenlabs reception pronunciation-rules`](#elevenlabs-reception-pronunciation-rules)
 - [`elevenlabs reception receptionists`](#elevenlabs-reception-receptionists)
+- [`elevenlabs reception receptionists conversations`](#elevenlabs-reception-receptionists-conversations)
 - [`elevenlabs reception receptionists procedures`](#elevenlabs-reception-receptionists-procedures)
 - [`elevenlabs reception receptionists rules`](#elevenlabs-reception-receptionists-rules)
 - [`elevenlabs reception receptionists transfer-rules`](#elevenlabs-reception-receptionists-transfer-rules)
@@ -711,6 +713,19 @@ Pull changes from a source branch (defaults to main) into this branch as a new v
 | `--source-branch-id` | `string` | No | The ID of the branch to pull changes from. Defaults to the agent's main branch. |
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 | `--json` | `JSON` | No | Request body as JSON (or use individual body-field flags) |
+
+#### `elevenlabs agents branches revert`
+
+Commit a new version on the branch with the content of an earlier version of the agent. The request fails with 409 if the branch tip is no longer `expected_tip_version_id`.
+
+`POST /v1/convai/agents/{agent_id}/branches/{branch_id}/revert`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-id` | `string` | Yes | The id of an agent. This is returned on agent creation. |
+| `--branch-id` | `string` | Yes | Unique identifier for the branch. |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
 #### `elevenlabs agents branches update`
 
@@ -1494,7 +1509,7 @@ Merge other open issues of the same agent into this pending, in-progress, or res
 
 #### `elevenlabs agents issues update`
 
-Update an agent issue's title, comment, status, priority, and/or assignee. Requires viewer access to the issue's agent.
+Update an agent issue's title, comment, status, priority, labels, and/or assignee. Requires viewer access to the issue's agent.
 
 `PATCH /v1/convai/issues/{issue_id}`
 
@@ -3414,7 +3429,7 @@ Merge other open issues of the same agent into this pending, in-progress, or res
 
 #### `elevenlabs agents triage-tickets update` `[DEPRECATED]`
 
-Update an agent issue's title, comment, status, priority, and/or assignee. Requires viewer access to the issue's agent.
+Update an agent issue's title, comment, status, priority, labels, and/or assignee. Requires viewer access to the issue's agent.
 
 `PATCH /v1/convai/triage-tickets/{agentqa_ticket_id}`
 
@@ -4932,9 +4947,9 @@ Returns a list of your generated audio (e.g. text to speech, speech to speech, S
 
 Create a lipsync job, which re-renders the speakers' lip movements in a video to match an audio track: the video's own audio, or separately supplied audio (`audio_file` or `audio_url`) that replaces it.
 
-Returns as soon as the job exists, before the media has been fetched. The job starts `processing`; fetch it until it is `completed`, when `outputs.synced_video` holds the lipsynced video, or `failed`.
+Returns as soon as the job exists, before the media has been fetched. The job starts `preparing`, is `queued` until a lipsync worker picks it up, then `processing`; fetch it until it is `completed`, when `outputs.synced_video` holds the lipsynced video, `rejected` if the source can't be lipsynced, or `failed`.
 
-The video can be at most 60 minutes long. The lipsynced video keeps the source's resolution, up to 4K. Videos above 1080p can be at most 15 minutes long. A workspace can have at most 2 jobs processing at once, or 5 on an enterprise plan.
+The video can be at most 60 minutes long. The lipsynced video keeps the source's resolution, up to 4K. Videos above 1080p can be at most 15 minutes long. A workspace can have at most 2 jobs in progress at once, or 5 on an enterprise plan.
 
 `POST /v1/lipsync`
 
@@ -4956,7 +4971,7 @@ Delete a lipsync job and all of its media, including the lipsynced video. The jo
 
 #### `elevenlabs lipsync get`
 
-Get a lipsync job's status. Once it is `completed`, `outputs.synced_video` holds a signed download URL for the lipsynced video; if it `failed`, `error` says why.
+Get a lipsync job's status. Once it is `completed`, `outputs.synced_video` holds a signed download URL for the lipsynced video; if it `failed` or was `rejected`, `error` says why.
 
 `GET /v1/lipsync/{lipsync_id}`
 
@@ -5591,6 +5606,50 @@ Update the business profile. Every receptionist is updated to match.
 
 ---
 
+### `elevenlabs reception conversations`
+
+#### `elevenlabs reception conversations get`
+
+Read one conversation with its transcript, and the messages and knowledge gaps it left.
+
+`GET /v1/reception/conversations/{conversation_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--conversation-id` | `string` | Yes | ID of the conversation. |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--xi-workspace-id` | `string` | Yes | The customer workspace a reseller's API key acts on. |
+
+#### `elevenlabs reception conversations get-recording`
+
+Stream the conversation's recording.
+
+`GET /v1/reception/conversations/{conversation_id}/recording`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--conversation-id` | `string` | Yes | ID of the conversation. |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--xi-workspace-id` | `string` | Yes | The customer workspace a reseller's API key acts on. |
+
+#### `elevenlabs reception conversations list`
+
+Page through the workspace's receptionist conversations, newest first.
+
+`GET /v1/reception/conversations`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-id` | `string` | No | Only this receptionist's conversations |
+| `--cursor` | `string` | No | Pagination cursor from previous response |
+| `--page-size` | `integer` | No | Number of conversations per page |
+| `--call-start-after-unix` | `string` | No | Only conversations that started after this Unix time |
+| `--call-start-before-unix` | `string` | No | Only conversations that started before this Unix time |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--xi-workspace-id` | `string` | Yes | The customer workspace a reseller's API key acts on. |
+
+---
+
 ### `elevenlabs reception email-branding`
 
 #### `elevenlabs reception email-branding get`
@@ -6024,6 +6083,26 @@ Update a receptionist's display name, config and/or widget appearance.
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 | `--xi-workspace-id` | `string` | Yes | The customer workspace a reseller's API key acts on. |
 | `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
+### `elevenlabs reception receptionists conversations`
+
+#### `elevenlabs reception receptionists conversations list`
+
+Page through one receptionist's conversations, newest first.
+
+`GET /v1/reception/customer-facing-agents/{agent_id}/conversations`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-id` | `string` | Yes | ID of the receptionist. List them with `GET /v1/reception/customer-facing-agents`. |
+| `--cursor` | `string` | No | Pagination cursor from previous response |
+| `--page-size` | `integer` | No | Number of conversations per page |
+| `--call-start-after-unix` | `string` | No | Only conversations that started after this Unix time |
+| `--call-start-before-unix` | `string` | No | Only conversations that started before this Unix time |
+| `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
+| `--xi-workspace-id` | `string` | Yes | The customer workspace a reseller's API key acts on. |
 
 ---
 
@@ -6998,6 +7077,7 @@ Starts conversion of a Studio project and all of its chapters.
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--project-id` | `string` | Yes | The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects. |
+| `--regenerate-outdated` | `boolean` | No | Whether to also regenerate the converted paragraphs whose audio no longer matches the current settings. |
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 
 #### `elevenlabs studio projects create`
@@ -7081,6 +7161,7 @@ Starts conversion of a specific chapter.
 |------|------|----------|-------------|
 | `--project-id` | `string` | Yes | The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects. |
 | `--chapter-id` | `string` | Yes | The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters. |
+| `--regenerate-outdated` | `boolean` | No | Whether to also regenerate the converted paragraphs whose audio no longer matches the current settings. |
 | `--xi-api-key` | `string` | No | Your API key. This is required by most endpoints to access our API programmatically. You can view your xi-api-key using the 'Profile' tab on the website. |
 
 #### `elevenlabs studio projects chapters create`

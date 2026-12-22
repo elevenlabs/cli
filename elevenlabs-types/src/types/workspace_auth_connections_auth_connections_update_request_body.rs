@@ -76,6 +76,21 @@ pub enum AuthConnectionsUpdateRequestBody {
             secret_key: Option<String>,
         },
 
+        #[serde(rename = "mtls")]
+        #[non_exhaustive]
+        Mtls {
+            #[serde(skip_serializing_if = "Option::is_none")]
+            provider: Option<String>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            client_certificate: Option<String>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            client_key: Option<String>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            ca_certificate: Option<String>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            key_passphrase: Option<String>,
+        },
+
         /// Catch-all variant for unrecognized discriminant values.
         /// If the server sends a discriminant not recognized by the current SDK
         /// version, the raw payload is captured here so callers can still inspect it.
@@ -98,6 +113,10 @@ impl AuthConnectionsUpdateRequestBody {
 
     pub fn oauth2jwt() -> Self {
         Self::Oauth2Jwt { provider: None, algorithm: None, key_id: None, issuer: None, audience: None, subject: None, expiration_seconds: None, extra_params: None, scopes: None, token_response_field: None, jwt_usage: None, extra_headers: None, secret_key: None }
+    }
+
+    pub fn mtls() -> Self {
+        Self::Mtls { provider: None, client_certificate: None, client_key: None, ca_certificate: None, key_passphrase: None }
     }
 
     pub fn oauth2client_credentials_with_provider(provider: String, client_id: Option<String>, scopes: Option<Vec<String>>, extra_params: Option<HashMap<String, Option<String>>>, basic_auth_in_header: Option<bool>, client_secret: Option<String>, custom_headers: Option<HashMap<String, Option<String>>>) -> Self {
@@ -198,6 +217,26 @@ impl AuthConnectionsUpdateRequestBody {
 
     pub fn oauth2jwt_with_secret_key(provider: Option<String>, algorithm: Option<UpdateOAuth2JwtRequestAlgorithm>, key_id: Option<String>, issuer: Option<String>, audience: Option<String>, subject: Option<String>, expiration_seconds: Option<i64>, extra_params: Option<HashMap<String, Option<String>>>, scopes: Option<Vec<String>>, token_response_field: Option<UpdateOAuth2JwtRequestTokenResponseField>, jwt_usage: Option<UpdateOAuth2JwtRequestJwtUsage>, extra_headers: Option<HashMap<String, Option<String>>>, secret_key: String) -> Self {
         Self::Oauth2Jwt { provider, algorithm, key_id, issuer, audience, subject, expiration_seconds, extra_params, scopes, token_response_field, jwt_usage, extra_headers, secret_key: Some(secret_key) }
+    }
+
+    pub fn mtls_with_provider(provider: String, client_certificate: Option<String>, client_key: Option<String>, ca_certificate: Option<String>, key_passphrase: Option<String>) -> Self {
+        Self::Mtls { provider: Some(provider), client_certificate, client_key, ca_certificate, key_passphrase }
+    }
+
+    pub fn mtls_with_client_certificate(provider: Option<String>, client_certificate: String, client_key: Option<String>, ca_certificate: Option<String>, key_passphrase: Option<String>) -> Self {
+        Self::Mtls { provider, client_certificate: Some(client_certificate), client_key, ca_certificate, key_passphrase }
+    }
+
+    pub fn mtls_with_client_key(provider: Option<String>, client_certificate: Option<String>, client_key: String, ca_certificate: Option<String>, key_passphrase: Option<String>) -> Self {
+        Self::Mtls { provider, client_certificate, client_key: Some(client_key), ca_certificate, key_passphrase }
+    }
+
+    pub fn mtls_with_ca_certificate(provider: Option<String>, client_certificate: Option<String>, client_key: Option<String>, ca_certificate: String, key_passphrase: Option<String>) -> Self {
+        Self::Mtls { provider, client_certificate, client_key, ca_certificate: Some(ca_certificate), key_passphrase }
+    }
+
+    pub fn mtls_with_key_passphrase(provider: Option<String>, client_certificate: Option<String>, client_key: Option<String>, ca_certificate: Option<String>, key_passphrase: String) -> Self {
+        Self::Mtls { provider, client_certificate, client_key, ca_certificate, key_passphrase: Some(key_passphrase) }
     }
 
     pub fn unknown(value: serde_json::Value) -> Self {

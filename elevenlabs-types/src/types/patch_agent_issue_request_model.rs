@@ -19,6 +19,9 @@ pub struct PatchAgentIssueRequestModel {
     /// If provided, updates how urgently the agent issue needs attention. Pass null to clear it. Omit to leave unchanged.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub priority: Option<AgentIssuePriority>,
+    /// If provided, replaces the agent issue's labels with this list. Pass an empty list to remove them all. Omit to leave unchanged. Each label is trimmed and must be 1 to 50 characters; duplicates are dropped.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub labels: Option<Vec<String>>,
 }
 
 impl PatchAgentIssueRequestModel {
@@ -35,6 +38,7 @@ pub struct PatchAgentIssueRequestModelBuilder {
     status: Option<AgentIssueStatus>,
     assignee_user_id: Option<String>,
     priority: Option<AgentIssuePriority>,
+    labels: Option<Vec<String>>,
 }
 
 impl PatchAgentIssueRequestModelBuilder {
@@ -63,6 +67,11 @@ impl PatchAgentIssueRequestModelBuilder {
         self
     }
 
+    pub fn labels(mut self, value: Vec<String>) -> Self {
+        self.labels = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`PatchAgentIssueRequestModel`].
     pub fn build(self) -> Result<PatchAgentIssueRequestModel, BuildError> {
         Ok(PatchAgentIssueRequestModel {
@@ -71,6 +80,7 @@ impl PatchAgentIssueRequestModelBuilder {
             status: self.status,
             assignee_user_id: self.assignee_user_id,
             priority: self.priority,
+            labels: self.labels,
         })
     }
 }

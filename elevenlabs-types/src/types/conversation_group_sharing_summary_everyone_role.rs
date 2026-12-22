@@ -4,7 +4,7 @@ use super::*;
 
 #[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub enum RealtimeConversationGroupSharingSummaryEveryoneRole {
+pub enum ConversationGroupSharingSummaryEveryoneRole {
     Admin,
     Editor,
     Commenter,
@@ -14,7 +14,7 @@ pub enum RealtimeConversationGroupSharingSummaryEveryoneRole {
     /// it will be captured here with the raw string value.
     __Unknown(String),
 }
-impl Serialize for RealtimeConversationGroupSharingSummaryEveryoneRole {
+impl Serialize for ConversationGroupSharingSummaryEveryoneRole {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         match self {
             Self::Admin => serializer.serialize_str("admin"),
@@ -26,7 +26,7 @@ impl Serialize for RealtimeConversationGroupSharingSummaryEveryoneRole {
     }
 }
 
-impl<'de> Deserialize<'de> for RealtimeConversationGroupSharingSummaryEveryoneRole {
+impl<'de> Deserialize<'de> for ConversationGroupSharingSummaryEveryoneRole {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let value = String::deserialize(deserializer)?;
         match value.as_str() {
@@ -39,7 +39,7 @@ impl<'de> Deserialize<'de> for RealtimeConversationGroupSharingSummaryEveryoneRo
     }
 }
 
-impl fmt::Display for RealtimeConversationGroupSharingSummaryEveryoneRole {
+impl fmt::Display for ConversationGroupSharingSummaryEveryoneRole {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Admin => write!(f, "admin"),
