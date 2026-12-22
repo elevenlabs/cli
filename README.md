@@ -454,6 +454,8 @@ elevenlabs tools delete --all
 elevenlabs tools diagram <tool_config.json|tool_id|name> [--format ascii|mermaid|mermaid-md]
 ```
 
+When updating an existing tool, `tools push` reads the live tool first (`convai_read`) and preserves its server-side `response_mocks`. Local config files map to the API's `tool_config` field only (not top-level `response_mocks`), so `tools push` cannot add, edit, or clear mocks; manage mocks in the dashboard or with `elevenlabs agents tools update`. If the API key has write access without read access, `tools push` warns and falls back to a plain update, which may clear server-side mocks.
+
 #### Drawing a tool
 
 `tools diagram` shows what is inside a tool, which `agents workflow diagram` (tool nodes by name) and `agents graph` (which agents use which tools) don't:

@@ -1,6 +1,8 @@
 //! The `tools` command group: add/delete/push/pull. Ports v0's
 //! `src/tools/`. Tool configs are stored as raw wire JSON and pushed
-//! verbatim (create/update wrap them as `{"tool_config": ...}`).
+//! verbatim (create wraps them as `{"tool_config": ...}`; update also
+//! forwards any existing server-side `response_mocks` so the API does not
+//! clear them).
 
 use std::path::Path;
 
@@ -290,6 +292,15 @@ fn remove_config_file(config_path: &str) -> bool {
 fn push_command() -> clap::Command {
     clap::Command::new("push")
         .about("Push local tool configs to ElevenLabs")
+        .long_about(
+            "Push local tool configs to ElevenLabs.\n\n\
+             Updating an existing tool fetches it first (requiring convai_read) and preserves \
+             its server-side response_mocks. If the API key lacks read permission, push warns \
+             and falls back to a plain update, which may clear server-side mocks. Local config \
+             files map to the API's tool_config field only (not top-level response_mocks), so \
+             tools push cannot add, edit, or clear mocks; manage mocks in the dashboard or via \
+             'elevenlabs agents tools update'.",
+        )
         .arg(
             clap::Arg::new("tool")
                 .long("tool")
@@ -379,17 +390,49 @@ fn handle_push(matches: &clap::ArgMatches, ctx: &AppContext) -> Result<(), CliEr
                     failed += 1;
                 }
             },
-            Some(id) => match api::update_tool(ctx, id, &tool_config) {
-                Ok(response) => {
-                    println!("Updated tool {name} (ID: {id})");
-                    verify::verify_tool_push(&name, &tool_config, &response);
-                    changes_made = true;
+            Some(id) => {
+                let existing = match api::get_tool(ctx, id) {
+                    Ok(tool) => {
+                        if !tool.get("tool_config").is_some_and(Value::is_object) {
+                            println!(
+                                "Error fetching existing tool {name}: unexpected response format (missing tool_config object)"
+                            );
+                            failed += 1;
+                            continue;
+                        }
+                        Some(tool)
+                    }
+                    Err(
+                        ref e @ CliError::Api {
+                            code: 401 | 403,
+                            details: Some(ref body),
+                            ..
+                        },
+                    ) if body["detail"]["status"] == "missing_permissions" => {
+                        eprintln!(
+                            "Warning: Could not read existing tool {name} ({e}); pushing without preserving response_mocks (server-side mocks may be cleared)"
+                        );
+                        None
+                    }
+                    Err(e) => {
+                        println!("Error fetching existing tool {name}: {e}");
+                        failed += 1;
+                        continue;
+                    }
+                };
+                let response_mocks = existing.as_ref().and_then(|t| t.get("response_mocks"));
+                match api::update_tool(ctx, id, &tool_config, response_mocks) {
+                    Ok(response) => {
+                        println!("Updated tool {name} (ID: {id})");
+                        verify::verify_tool_push(&name, &tool_config, &response);
+                        changes_made = true;
+                    }
+                    Err(e) => {
+                        println!("Error processing {name}: {e}");
+                        failed += 1;
+                    }
                 }
-                Err(e) => {
-                    println!("Error processing {name}: {e}");
-                    failed += 1;
-                }
-            },
+            }
         }
     }
 
