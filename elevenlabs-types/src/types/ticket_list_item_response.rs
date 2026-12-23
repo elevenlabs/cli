@@ -11,8 +11,8 @@ pub struct TicketListItemResponse {
     pub status: TicketStatus,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub priority: Option<TicketPriority>,
-    #[serde(default)]
-    pub requester: TicketRequesterResponse,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub requester: Option<TicketRequesterResponse>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub assignee: Option<TicketListItemResponseAssignee>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -126,7 +126,6 @@ impl TicketListItemResponseBuilder {
     /// - [`id`](TicketListItemResponseBuilder::id)
     /// - [`subject`](TicketListItemResponseBuilder::subject)
     /// - [`status`](TicketListItemResponseBuilder::status)
-    /// - [`requester`](TicketListItemResponseBuilder::requester)
     /// - [`subscribers`](TicketListItemResponseBuilder::subscribers)
     /// - [`tag_ids`](TicketListItemResponseBuilder::tag_ids)
     /// - [`created_at_unix_secs`](TicketListItemResponseBuilder::created_at_unix_secs)
@@ -137,7 +136,7 @@ impl TicketListItemResponseBuilder {
             subject: self.subject.ok_or_else(|| BuildError::missing_field("subject"))?,
             status: self.status.ok_or_else(|| BuildError::missing_field("status"))?,
             priority: self.priority,
-            requester: self.requester.ok_or_else(|| BuildError::missing_field("requester"))?,
+            requester: self.requester,
             assignee: self.assignee,
             secondary_assignee: self.secondary_assignee,
             subscribers: self.subscribers.ok_or_else(|| BuildError::missing_field("subscribers"))?,

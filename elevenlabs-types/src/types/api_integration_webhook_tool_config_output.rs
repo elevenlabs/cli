@@ -32,6 +32,9 @@ pub struct ApiIntegrationWebhookToolConfigOutput {
     pub tool_call_sound_behavior: ToolCallSoundBehavior,
     /// Controls how tool errors are processed before being shared with the agent. 'auto' determines handling based on tool type (summarized for native integrations, hide for others), 'summarized' sends an LLM-generated summary, 'passthrough' sends the raw error, 'hide' does not share the error with the agent.
     pub tool_error_handling_mode: ToolErrorHandlingMode,
+    /// How the agent receives a result too large to keep in the conversation. With enabled true, the agent sees a preview of a large result and reads the parts it needs; webhook and API integration tools then accept responses up to 2 MiB when the conversation has read_tool_result. With enabled false, the agent always gets the whole result, and webhook and API integration responses over 256 KiB fail. When omitted or null, a new tool gets enabled true and an update keeps the stored value. A tool returned with null behaves as enabled false.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub large_result_handling: Option<LargeResultHandling>,
     /// Configuration for dynamic variables
     #[serde(default)]
     pub dynamic_variables: DynamicVariablesConfig,
@@ -69,6 +72,7 @@ pub struct ApiIntegrationWebhookToolConfigOutputBuilder {
     tool_call_sound: Option<ToolCallSoundType>,
     tool_call_sound_behavior: Option<ToolCallSoundBehavior>,
     tool_error_handling_mode: Option<ToolErrorHandlingMode>,
+    large_result_handling: Option<LargeResultHandling>,
     dynamic_variables: Option<DynamicVariablesConfig>,
     execution_mode: Option<ToolExecutionMode>,
     tool_version: Option<String>,
@@ -133,6 +137,11 @@ impl ApiIntegrationWebhookToolConfigOutputBuilder {
         self
     }
 
+    pub fn large_result_handling(mut self, value: LargeResultHandling) -> Self {
+        self.large_result_handling = Some(value);
+        self
+    }
+
     pub fn dynamic_variables(mut self, value: DynamicVariablesConfig) -> Self {
         self.dynamic_variables = Some(value);
         self
@@ -193,6 +202,7 @@ impl ApiIntegrationWebhookToolConfigOutputBuilder {
             tool_call_sound: self.tool_call_sound,
             tool_call_sound_behavior: self.tool_call_sound_behavior.ok_or_else(|| BuildError::missing_field("tool_call_sound_behavior"))?,
             tool_error_handling_mode: self.tool_error_handling_mode.ok_or_else(|| BuildError::missing_field("tool_error_handling_mode"))?,
+            large_result_handling: self.large_result_handling,
             dynamic_variables: self.dynamic_variables.ok_or_else(|| BuildError::missing_field("dynamic_variables"))?,
             execution_mode: self.execution_mode.ok_or_else(|| BuildError::missing_field("execution_mode"))?,
             tool_version: self.tool_version.ok_or_else(|| BuildError::missing_field("tool_version"))?,

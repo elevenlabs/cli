@@ -7,7 +7,7 @@ pub struct AgentCallLimits {
     /// The maximum number of concurrent conversations. -1 indicates that there is no maximum
     #[serde(skip_serializing_if = "Option::is_none")]
     pub agent_concurrency_limit: Option<i64>,
-    /// The maximum number of conversations per day
+    /// The maximum number of conversations per day. -1 indicates that there is no maximum
     #[serde(skip_serializing_if = "Option::is_none")]
     pub daily_limit: Option<i64>,
     /// Whether to enable bursting. If true, exceeding workspace concurrency limit will be allowed up to 3 times the limit. Calls will be charged at double rate when exceeding the limit.

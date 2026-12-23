@@ -51,6 +51,9 @@ pub struct McpServerConfigInput {
     /// Determines when and how all tools from this MCP server execute: 'immediate' executes the tool right away when requested by the LLM, 'post_tool_speech' waits for the agent to finish speaking before executing, 'async' runs the tool in the background without blocking - best for long-running operations.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub execution_mode: Option<ToolExecutionMode>,
+    /// How the agent receives a result too large to keep in the conversation. With enabled true, the agent sees a preview and reads the parts it needs; with enabled false, it always gets the whole result. A new server that leaves this out gets enabled true. Applies to every tool from this MCP server unless overridden per tool.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub large_result_handling: Option<LargeResultHandling>,
     /// The maximum time in seconds to wait for each MCP tool call to complete. Must be between 5 and 300 seconds (inclusive).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub response_timeout_secs: Option<i64>,
@@ -88,6 +91,7 @@ pub struct McpServerConfigInputBuilder {
     tool_call_sound: Option<ToolCallSoundType>,
     tool_call_sound_behavior: Option<ToolCallSoundBehavior>,
     execution_mode: Option<ToolExecutionMode>,
+    large_result_handling: Option<LargeResultHandling>,
     response_timeout_secs: Option<i64>,
     tool_config_overrides: Option<Vec<McpToolConfigOverrideInput>>,
     disable_compression: Option<bool>,
@@ -179,6 +183,11 @@ impl McpServerConfigInputBuilder {
         self
     }
 
+    pub fn large_result_handling(mut self, value: LargeResultHandling) -> Self {
+        self.large_result_handling = Some(value);
+        self
+    }
+
     pub fn response_timeout_secs(mut self, value: i64) -> Self {
         self.response_timeout_secs = Some(value);
         self
@@ -217,6 +226,7 @@ impl McpServerConfigInputBuilder {
             tool_call_sound: self.tool_call_sound,
             tool_call_sound_behavior: self.tool_call_sound_behavior,
             execution_mode: self.execution_mode,
+            large_result_handling: self.large_result_handling,
             response_timeout_secs: self.response_timeout_secs,
             tool_config_overrides: self.tool_config_overrides,
             disable_compression: self.disable_compression,

@@ -95,7 +95,7 @@ impl AssetsClient {
     ///     client
     ///         .assets
     ///         .create(
-    ///             &CreateRequest4 {
+    ///             &CreateRequest5 {
     ///                 asset: b"test file content".to_vec(),
     ///                 name: "name".to_string(),
     ///             },

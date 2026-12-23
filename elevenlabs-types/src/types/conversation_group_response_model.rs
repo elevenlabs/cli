@@ -3,7 +3,7 @@ pub use crate::prelude::*;
 use super::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
-pub struct RealtimeConversationGroupResponseModel {
+pub struct ConversationGroupResponseModel {
     #[serde(default)]
     pub id: String,
     #[serde(default)]
@@ -12,29 +12,29 @@ pub struct RealtimeConversationGroupResponseModel {
     pub description: Option<String>,
     pub access_info: ResourceAccessInfo,
     #[serde(default)]
-    pub sharing: RealtimeConversationGroupSharingSummary,
+    pub sharing: ConversationGroupSharingSummary,
     #[serde(default)]
     pub created_at_unix_secs: i64,
 }
 
-impl RealtimeConversationGroupResponseModel {
-    pub fn builder() -> RealtimeConversationGroupResponseModelBuilder {
-        <RealtimeConversationGroupResponseModelBuilder as Default>::default()
+impl ConversationGroupResponseModel {
+    pub fn builder() -> ConversationGroupResponseModelBuilder {
+        <ConversationGroupResponseModelBuilder as Default>::default()
     }
 }
 
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
-pub struct RealtimeConversationGroupResponseModelBuilder {
+pub struct ConversationGroupResponseModelBuilder {
     id: Option<String>,
     title: Option<String>,
     description: Option<String>,
     access_info: Option<ResourceAccessInfo>,
-    sharing: Option<RealtimeConversationGroupSharingSummary>,
+    sharing: Option<ConversationGroupSharingSummary>,
     created_at_unix_secs: Option<i64>,
 }
 
-impl RealtimeConversationGroupResponseModelBuilder {
+impl ConversationGroupResponseModelBuilder {
     pub fn id(mut self, value: impl Into<String>) -> Self {
         self.id = Some(value.into());
         self
@@ -55,7 +55,7 @@ impl RealtimeConversationGroupResponseModelBuilder {
         self
     }
 
-    pub fn sharing(mut self, value: RealtimeConversationGroupSharingSummary) -> Self {
+    pub fn sharing(mut self, value: ConversationGroupSharingSummary) -> Self {
         self.sharing = Some(value);
         self
     }
@@ -65,15 +65,15 @@ impl RealtimeConversationGroupResponseModelBuilder {
         self
     }
 
-    /// Consumes the builder and constructs a [`RealtimeConversationGroupResponseModel`].
+    /// Consumes the builder and constructs a [`ConversationGroupResponseModel`].
     /// This method will fail if any of the following fields are not set:
-    /// - [`id`](RealtimeConversationGroupResponseModelBuilder::id)
-    /// - [`title`](RealtimeConversationGroupResponseModelBuilder::title)
-    /// - [`access_info`](RealtimeConversationGroupResponseModelBuilder::access_info)
-    /// - [`sharing`](RealtimeConversationGroupResponseModelBuilder::sharing)
-    /// - [`created_at_unix_secs`](RealtimeConversationGroupResponseModelBuilder::created_at_unix_secs)
-    pub fn build(self) -> Result<RealtimeConversationGroupResponseModel, BuildError> {
-        Ok(RealtimeConversationGroupResponseModel {
+    /// - [`id`](ConversationGroupResponseModelBuilder::id)
+    /// - [`title`](ConversationGroupResponseModelBuilder::title)
+    /// - [`access_info`](ConversationGroupResponseModelBuilder::access_info)
+    /// - [`sharing`](ConversationGroupResponseModelBuilder::sharing)
+    /// - [`created_at_unix_secs`](ConversationGroupResponseModelBuilder::created_at_unix_secs)
+    pub fn build(self) -> Result<ConversationGroupResponseModel, BuildError> {
+        Ok(ConversationGroupResponseModel {
             id: self.id.ok_or_else(|| BuildError::missing_field("id"))?,
             title: self.title.ok_or_else(|| BuildError::missing_field("title"))?,
             description: self.description,

@@ -34,7 +34,7 @@ pub struct SubmitCampaignRequest {
     /// Policy to snapshot onto the campaign. When set, it wins over the workspace default and any per-agent override; when omitted, the workspace configuration must exist and supplies the policy.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub policy: Option<PolicyConfigInput>,
-    /// `simple` runs one attempt per recipient with always-on calling windows and nothing collected, and cannot be combined with `policy`. `advanced` uses `policy` or the workspace configuration, and is the default for phone campaigns.
+    /// `simple` runs one attempt per recipient with always-on calling windows and nothing collected, and cannot be combined with `policy`. `advanced` uses `policy` or the workspace configuration, and is the default for voice campaigns.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub variant: Option<CampaignVariant>,
     pub channel_config: SubmitCampaignRequestChannelConfig,

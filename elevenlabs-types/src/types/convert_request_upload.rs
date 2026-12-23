@@ -2,7 +2,7 @@ pub use crate::prelude::*;
 #[allow(unused_imports)]
 use super::*;
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ConvertRequest2 {
     #[serde(default)]
     #[serde(with = "crate::core::base64_bytes")]
@@ -17,6 +17,26 @@ pub struct ConvertRequest2 {
     pub remove_background_noise: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub file_format: Option<SpeechToSpeechRequestFileFormat>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub voice_changer_mode: Option<SpeechToSpeechRequestVoiceChangerMode>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::option")]
+    pub pitch_shift_semitones: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::option")]
+    pub accent_strength: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::option")]
+    pub melody_strength: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::option")]
+    pub cadence_strength: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub target_accent: Option<SpeechToSpeechRequestTargetAccent>,
     #[serde(skip)]
     pub enable_logging: Option<bool>,
     #[serde(skip)]
@@ -61,6 +81,42 @@ impl ConvertRequest2 {
         }
     }
 
+    if let Some(ref value) = self.voice_changer_mode {
+        if let Ok(json_str) = serde_json::to_string(value) {
+            form = form.text("voice_changer_mode", json_str);
+        }
+    }
+
+    if let Some(ref value) = self.pitch_shift_semitones {
+        if let Ok(json_str) = serde_json::to_string(value) {
+            form = form.text("pitch_shift_semitones", json_str);
+        }
+    }
+
+    if let Some(ref value) = self.accent_strength {
+        if let Ok(json_str) = serde_json::to_string(value) {
+            form = form.text("accent_strength", json_str);
+        }
+    }
+
+    if let Some(ref value) = self.melody_strength {
+        if let Ok(json_str) = serde_json::to_string(value) {
+            form = form.text("melody_strength", json_str);
+        }
+    }
+
+    if let Some(ref value) = self.cadence_strength {
+        if let Ok(json_str) = serde_json::to_string(value) {
+            form = form.text("cadence_strength", json_str);
+        }
+    }
+
+    if let Some(ref value) = self.target_accent {
+        if let Ok(json_str) = serde_json::to_string(value) {
+            form = form.text("target_accent", json_str);
+        }
+    }
+
     form
 }
 }
@@ -80,6 +136,12 @@ pub struct ConvertRequest2Builder {
     seed: Option<i64>,
     remove_background_noise: Option<bool>,
     file_format: Option<SpeechToSpeechRequestFileFormat>,
+    voice_changer_mode: Option<SpeechToSpeechRequestVoiceChangerMode>,
+    pitch_shift_semitones: Option<f64>,
+    accent_strength: Option<f64>,
+    melody_strength: Option<f64>,
+    cadence_strength: Option<f64>,
+    target_accent: Option<SpeechToSpeechRequestTargetAccent>,
     enable_logging: Option<bool>,
     optimize_streaming_latency: Option<i64>,
     output_format: Option<SpeechToSpeechConvertRequestOutputFormat>,
@@ -116,6 +178,36 @@ impl ConvertRequest2Builder {
         self
     }
 
+    pub fn voice_changer_mode(mut self, value: SpeechToSpeechRequestVoiceChangerMode) -> Self {
+        self.voice_changer_mode = Some(value);
+        self
+    }
+
+    pub fn pitch_shift_semitones(mut self, value: f64) -> Self {
+        self.pitch_shift_semitones = Some(value);
+        self
+    }
+
+    pub fn accent_strength(mut self, value: f64) -> Self {
+        self.accent_strength = Some(value);
+        self
+    }
+
+    pub fn melody_strength(mut self, value: f64) -> Self {
+        self.melody_strength = Some(value);
+        self
+    }
+
+    pub fn cadence_strength(mut self, value: f64) -> Self {
+        self.cadence_strength = Some(value);
+        self
+    }
+
+    pub fn target_accent(mut self, value: SpeechToSpeechRequestTargetAccent) -> Self {
+        self.target_accent = Some(value);
+        self
+    }
+
     pub fn enable_logging(mut self, value: bool) -> Self {
         self.enable_logging = Some(value);
         self
@@ -142,6 +234,12 @@ impl ConvertRequest2Builder {
             seed: self.seed,
             remove_background_noise: self.remove_background_noise,
             file_format: self.file_format,
+            voice_changer_mode: self.voice_changer_mode,
+            pitch_shift_semitones: self.pitch_shift_semitones,
+            accent_strength: self.accent_strength,
+            melody_strength: self.melody_strength,
+            cadence_strength: self.cadence_strength,
+            target_accent: self.target_accent,
             enable_logging: self.enable_logging,
             optimize_streaming_latency: self.optimize_streaming_latency,
             output_format: self.output_format,

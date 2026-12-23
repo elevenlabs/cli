@@ -36,6 +36,8 @@ pub mod billing;
 pub use billing::BillingClient;
 pub mod bulk_operations;
 pub use bulk_operations::BulkOperationsClient;
+pub mod conversations;
+pub use conversations::ConversationsClient2;
 pub mod team;
 pub use team::TeamClient;
 pub struct ReceptionClient {
@@ -58,6 +60,7 @@ pub struct ReceptionClient {
     pub welcome_email: WelcomeEmailClient,
     pub billing: BillingClient,
     pub bulk_operations: BulkOperationsClient,
+    pub conversations: ConversationsClient2,
     pub team: TeamClient,
 }
 
@@ -83,6 +86,7 @@ impl ReceptionClient {
             welcome_email: WelcomeEmailClient::new(config.clone())?,
             billing: BillingClient::new(config.clone())?,
             bulk_operations: BulkOperationsClient::new(config.clone())?,
+            conversations: ConversationsClient2::new(config.clone())?,
             team: TeamClient::new(config.clone())?,
         })
     }

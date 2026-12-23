@@ -37,6 +37,9 @@ pub struct SpeechEngineResponse {
     /// Who may start a conversation with this speech engine
     #[serde(default)]
     pub auth: SpeechEngineAuthConfig,
+    /// Public ML-DSA-44 verification keys (RFC 9964 AKP JWKs) for authenticating inbound Speech Engine WebSocket connections from ElevenLabs via the `X-ElevenLabs-Speech-Engine-Signature` ML-DSA-44 JWT header.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub upstream_auth: Option<SpeechEngineUpstreamAuthConfig>,
     /// ISO language code used by the speech engine (e.g. 'en')
     #[serde(default)]
     pub language: String,
@@ -78,6 +81,7 @@ pub struct SpeechEngineResponseBuilder {
     privacy: Option<PrivacyConfigOutput>,
     call_limits: Option<AgentCallLimits>,
     auth: Option<SpeechEngineAuthConfig>,
+    upstream_auth: Option<SpeechEngineUpstreamAuthConfig>,
     language: Option<String>,
     cascade_timeout_seconds: Option<f64>,
     tags: Option<Vec<String>>,
@@ -142,6 +146,11 @@ impl SpeechEngineResponseBuilder {
         self
     }
 
+    pub fn upstream_auth(mut self, value: SpeechEngineUpstreamAuthConfig) -> Self {
+        self.upstream_auth = Some(value);
+        self
+    }
+
     pub fn language(mut self, value: impl Into<String>) -> Self {
         self.language = Some(value.into());
         self
@@ -203,6 +212,7 @@ impl SpeechEngineResponseBuilder {
             privacy: self.privacy.ok_or_else(|| BuildError::missing_field("privacy"))?,
             call_limits: self.call_limits.ok_or_else(|| BuildError::missing_field("call_limits"))?,
             auth: self.auth.ok_or_else(|| BuildError::missing_field("auth"))?,
+            upstream_auth: self.upstream_auth,
             language: self.language.ok_or_else(|| BuildError::missing_field("language"))?,
             cascade_timeout_seconds: self.cascade_timeout_seconds.ok_or_else(|| BuildError::missing_field("cascade_timeout_seconds"))?,
             tags: self.tags.ok_or_else(|| BuildError::missing_field("tags"))?,

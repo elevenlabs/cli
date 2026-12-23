@@ -8,11 +8,14 @@ pub mod procedures;
 pub use procedures::ProceduresClient2;
 pub mod transfer_rules;
 pub use transfer_rules::TransferRulesClient;
+pub mod conversations;
+pub use conversations::ConversationsClient3;
 pub struct ReceptionistsClient {
     pub http_client: HttpClient,
     pub rules: RulesClient2,
     pub procedures: ProceduresClient2,
     pub transfer_rules: TransferRulesClient,
+    pub conversations: ConversationsClient3,
 }
 
 impl ReceptionistsClient {
@@ -22,6 +25,7 @@ impl ReceptionistsClient {
             rules: RulesClient2::new(config.clone())?,
             procedures: ProceduresClient2::new(config.clone())?,
             transfer_rules: TransferRulesClient::new(config.clone())?,
+            conversations: ConversationsClient3::new(config.clone())?,
         })
     }
 

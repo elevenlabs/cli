@@ -39,7 +39,7 @@ pub struct GetSimulationTestResponseModel {
     /// Configuration for which tools to mock and fallback behavior.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tool_mock_config: Option<SimulationToolMockBehaviorConfig>,
-    /// Test-specific response mocks, keyed by tool ID. Applied ahead of the tool's shared mocks and only within this test. Only take effect for tools that are mocked (see tool_mock_config).
+    /// Test-specific response mocks, keyed by tool ID. Applied ahead of the tool's shared mocks and only within this test. Only take effect for tools that are mocked (see tool_mock_config). For the escalate tool ('__system_escalate'), a mock's is_error picks the outcome (false: the conversation is handed over and ends, true: the escalation fails and the rule's on_failure applies), its mock_result is ignored, and an escalation no mock matches fails. Mocking escalate requires conversation_initiation_source.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tool_mock_overrides: Option<HashMap<String, Vec<ToolResponseMockConfigOutput>>>,
     /// LLM model to use for evaluating simulation results.

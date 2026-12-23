@@ -56,7 +56,7 @@ impl RealtimeClient {
         &self,
         request: &ListConversationGroupsQueryRequest,
         options: Option<RequestOptions>,
-    ) -> Result<RealtimeConversationGroupsResponseModel, ApiError> {
+    ) -> Result<ConversationGroupsResponseModel, ApiError> {
         self.http_client
             .execute_request(
                 Method::GET,
@@ -97,7 +97,7 @@ impl RealtimeClient {
     ///         .agents
     ///         .realtime
     ///         .create_conversation_group(
-    ///             &CreateRealtimeConversationGroupRequestModel {
+    ///             &CreateConversationGroupRequestModel {
     ///                 title: "title".to_string(),
     ///                 description: None,
     ///             },
@@ -108,9 +108,9 @@ impl RealtimeClient {
     /// ```
     pub async fn create_conversation_group(
         &self,
-        request: &CreateRealtimeConversationGroupRequestModel,
+        request: &CreateConversationGroupRequestModel,
         options: Option<RequestOptions>,
-    ) -> Result<RealtimeConversationGroupResponseModel, ApiError> {
+    ) -> Result<ConversationGroupResponseModel, ApiError> {
         self.http_client
             .execute_request(
                 Method::POST,
@@ -155,7 +155,7 @@ impl RealtimeClient {
         &self,
         conversation_group_id: &str,
         options: Option<RequestOptions>,
-    ) -> Result<RealtimeConversationGroupResponseModel, ApiError> {
+    ) -> Result<ConversationGroupResponseModel, ApiError> {
         self.http_client
             .execute_request(
                 Method::GET,
@@ -245,7 +245,7 @@ impl RealtimeClient {
     ///         .realtime
     ///         .update_conversation_group(
     ///             &"conversation_group_id".to_string(),
-    ///             &UpdateRealtimeConversationGroupRequestModel {
+    ///             &UpdateConversationGroupRequestModel {
     ///                 ..Default::default()
     ///             },
     ///             None,
@@ -256,9 +256,9 @@ impl RealtimeClient {
     pub async fn update_conversation_group(
         &self,
         conversation_group_id: &str,
-        request: &UpdateRealtimeConversationGroupRequestModel,
+        request: &UpdateConversationGroupRequestModel,
         options: Option<RequestOptions>,
-    ) -> Result<RealtimeConversationGroupResponseModel, ApiError> {
+    ) -> Result<ConversationGroupResponseModel, ApiError> {
         self.http_client
             .execute_request(
                 Method::PATCH,

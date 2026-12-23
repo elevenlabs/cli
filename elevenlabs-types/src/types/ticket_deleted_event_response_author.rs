@@ -27,6 +27,13 @@ pub enum TicketDeletedEventResponseAuthor {
             data: TicketEventRequesterAuthorResponse,
         },
 
+        #[serde(rename = "third_party")]
+        #[non_exhaustive]
+        ThirdParty {
+            #[serde(flatten)]
+            data: TicketEventThirdPartyAuthorResponse,
+        },
+
         /// Catch-all variant for unrecognized discriminant values.
         /// If the server sends a discriminant not recognized by the current SDK
         /// version, the raw payload is captured here so callers can still inspect it.
@@ -45,6 +52,10 @@ impl TicketDeletedEventResponseAuthor {
 
     pub fn requester(data: TicketEventRequesterAuthorResponse) -> Self {
         Self::Requester { data }
+    }
+
+    pub fn third_party(data: TicketEventThirdPartyAuthorResponse) -> Self {
+        Self::ThirdParty { data }
     }
 
     pub fn unknown(value: serde_json::Value) -> Self {

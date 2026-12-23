@@ -118,14 +118,9 @@ impl TicketsClient {
     ///         .tickets
     ///         .create(
     ///             &CreateTicketRequest {
-    ///                 requester: CreateTicketRequestRequester::Email {
-    ///                     data: TicketRequesterByEmailRequest {
-    ///                         value: "value".to_string(),
-    ///                         ..Default::default()
-    ///                     },
-    ///                 },
     ///                 author: CreateTicketRequestAuthor::human_agent(),
     ///                 subject: "subject".to_string(),
+    ///                 requester: None,
     ///                 description: None,
     ///                 priority: None,
     ///                 deadline_at_unix_secs: None,
@@ -245,50 +240,6 @@ impl TicketsClient {
         self.http_client
             .execute_request(
                 Method::GET,
-                &format!("v1/support/tickets/{}", ticket_id),
-                None,
-                None,
-                options,
-            )
-            .await
-    }
-
-    /// Delete ticket
-    ///
-    /// # Arguments
-    ///
-    /// * `options` - Additional request options such as headers, timeout, etc.
-    ///
-    /// # Returns
-    ///
-    /// Empty response
-    ///
-    /// # Examples
-    ///
-    /// ```no_run
-    /// use elevenlabs_sdk::prelude::*;
-    ///
-    /// #[tokio::main]
-    /// async fn main() {
-    ///     let config = ClientConfig {
-    ///         ..Default::default()
-    ///     };
-    ///     let client = ElevenlabsClient::new(config).expect("Failed to build client");
-    ///     client
-    ///         .customer_support
-    ///         .tickets
-    ///         .delete(&"ticket_id".to_string(), None)
-    ///         .await;
-    /// }
-    /// ```
-    pub async fn delete(
-        &self,
-        ticket_id: &str,
-        options: Option<RequestOptions>,
-    ) -> Result<(), ApiError> {
-        self.http_client
-            .execute_request(
-                Method::DELETE,
                 &format!("v1/support/tickets/{}", ticket_id),
                 None,
                 None,

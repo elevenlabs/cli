@@ -111,14 +111,15 @@ pub fn client(ctx: &AppContext) -> elevenlabs_sdk::api::ApiClient {
                 http_client: http_client.clone(),
                 pronunciation_dictionaries: elevenlabs_sdk::api::resources::studio::projects::PronunciationDictionariesClient2 { http_client: http_client.clone() },
                 content: elevenlabs_sdk::api::resources::studio::projects::ContentClient { http_client: http_client.clone() },
-                snapshots: elevenlabs_sdk::api::resources::studio::projects::SnapshotsClient { http_client: http_client.clone() },
                 chapters: elevenlabs_sdk::api::resources::studio::projects::ChaptersClient {
                     http_client: http_client.clone(),
                     snapshots: elevenlabs_sdk::api::resources::studio::projects::chapters::SnapshotsClient2 { http_client: http_client.clone() },
                 },
+                snapshots: elevenlabs_sdk::api::resources::studio::projects::SnapshotsClient { http_client: http_client.clone() },
             },
         },
         audio_native: elevenlabs_sdk::api::AudioNativeClient { http_client: http_client.clone() },
+        lipsync: elevenlabs_sdk::api::LipsyncClient { http_client: http_client.clone() },
         dubbing: elevenlabs_sdk::api::DubbingClient {
             http_client: http_client.clone(),
             project: elevenlabs_sdk::api::resources::dubbing::ProjectClient {
@@ -160,7 +161,7 @@ pub fn client(ctx: &AppContext) -> elevenlabs_sdk::api::ApiClient {
             invites: elevenlabs_sdk::api::resources::workspace::InvitesClient2 { http_client: http_client.clone() },
             members: elevenlabs_sdk::api::resources::workspace::MembersClient2 { http_client: http_client.clone() },
             resources: elevenlabs_sdk::api::resources::workspace::ResourcesClient { http_client: http_client.clone() },
-            usage: elevenlabs_sdk::api::resources::workspace::UsageClient2 { http_client: http_client.clone() },
+            usage: elevenlabs_sdk::api::resources::workspace::UsageClient3 { http_client: http_client.clone() },
             analytics: elevenlabs_sdk::api::resources::workspace::AnalyticsClient2 {
                 http_client: http_client.clone(),
                 requests: elevenlabs_sdk::api::resources::workspace::analytics::RequestsClient { http_client: http_client.clone() },
@@ -327,6 +328,7 @@ pub fn client(ctx: &AppContext) -> elevenlabs_sdk::api::ApiClient {
                 rules: elevenlabs_sdk::api::resources::reception::receptionists::RulesClient2 { http_client: http_client.clone() },
                 procedures: elevenlabs_sdk::api::resources::reception::receptionists::ProceduresClient2 { http_client: http_client.clone() },
                 transfer_rules: elevenlabs_sdk::api::resources::reception::receptionists::TransferRulesClient { http_client: http_client.clone() },
+                conversations: elevenlabs_sdk::api::resources::reception::receptionists::ConversationsClient3 { http_client: http_client.clone() },
             },
             pronunciation_rules: elevenlabs_sdk::api::resources::reception::PronunciationRulesClient { http_client: http_client.clone() },
             phone_numbers: elevenlabs_sdk::api::resources::reception::PhoneNumbersClient2 { http_client: http_client.clone() },
@@ -336,6 +338,8 @@ pub fn client(ctx: &AppContext) -> elevenlabs_sdk::api::ApiClient {
             knowledge_sources: elevenlabs_sdk::api::resources::reception::KnowledgeSourcesClient { http_client: http_client.clone() },
             workspaces: elevenlabs_sdk::api::resources::reception::WorkspacesClient {
                 http_client: http_client.clone(),
+                usage: elevenlabs_sdk::api::resources::reception::workspaces::UsageClient2 { http_client: http_client.clone() },
+                billing_periods: elevenlabs_sdk::api::resources::reception::workspaces::BillingPeriodsClient { http_client: http_client.clone() },
                 team: elevenlabs_sdk::api::resources::reception::workspaces::TeamClient2 { http_client: http_client.clone() },
             },
             subscriptions: elevenlabs_sdk::api::resources::reception::SubscriptionsClient { http_client: http_client.clone() },
@@ -344,6 +348,7 @@ pub fn client(ctx: &AppContext) -> elevenlabs_sdk::api::ApiClient {
             welcome_email: elevenlabs_sdk::api::resources::reception::WelcomeEmailClient { http_client: http_client.clone() },
             billing: elevenlabs_sdk::api::resources::reception::BillingClient { http_client: http_client.clone() },
             bulk_operations: elevenlabs_sdk::api::resources::reception::BulkOperationsClient { http_client: http_client.clone() },
+            conversations: elevenlabs_sdk::api::resources::reception::ConversationsClient2 { http_client: http_client.clone() },
             team: elevenlabs_sdk::api::resources::reception::TeamClient {
                 http_client: http_client.clone(),
                 members: elevenlabs_sdk::api::resources::reception::team::MembersClient { http_client: http_client.clone() },

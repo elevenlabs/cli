@@ -2,10 +2,9 @@ pub use crate::prelude::*;
 #[allow(unused_imports)]
 use super::*;
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 pub struct UpdateKeyterms {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub message_type: Option<String>,
+    pub message_type: String,
     #[serde(default)]
     pub keyterms: Vec<String>,
 }
@@ -36,10 +35,11 @@ impl UpdateKeytermsBuilder {
 
     /// Consumes the builder and constructs a [`UpdateKeyterms`].
     /// This method will fail if any of the following fields are not set:
+    /// - [`message_type`](UpdateKeytermsBuilder::message_type)
     /// - [`keyterms`](UpdateKeytermsBuilder::keyterms)
     pub fn build(self) -> Result<UpdateKeyterms, BuildError> {
         Ok(UpdateKeyterms {
-            message_type: self.message_type,
+            message_type: self.message_type.ok_or_else(|| BuildError::missing_field("message_type"))?,
             keyterms: self.keyterms.ok_or_else(|| BuildError::missing_field("keyterms"))?,
         })
     }

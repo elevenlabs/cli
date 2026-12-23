@@ -55,7 +55,9 @@ pub struct AgentDefinition {
     pub id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub branch_id: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// Read for files an older CLI wrote, never written: the version this
+    /// checkout last synced now lives in [`super::version_state`].
+    #[serde(default, skip_serializing)]
     pub version_id: Option<String>,
     /// Per-branch configs, keyed by branch name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -68,7 +70,8 @@ pub struct BranchDefinition {
     /// Path to this branch's config file, relative to the project root.
     pub config: String,
     pub branch_id: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// Read but never written; see [`AgentDefinition::version_id`].
+    #[serde(default, skip_serializing)]
     pub version_id: Option<String>,
 }
 
@@ -275,6 +278,20 @@ pub fn read_value_in_project(path_str: &str) -> Result<Value, CliError> {
 /// checks, in the format its extension names.
 pub fn write_config_in_project(path_str: &str, value: &Value) -> Result<(), CliError> {
     write_config(&resolve_in_project(path_str)?, value)
+}
+
+/// Create a text file inside the project unless something is already at its
+/// path, with containment + symlink checks.
+///
+/// "Something" includes a dangling symlink, which `Path::exists` reports as
+/// absent: writing there would follow the link and create its target, outside
+/// the project if that is where it points.
+pub fn create_text_in_project(path_str: &str, text: &str) -> Result<(), CliError> {
+    let path = resolve_in_project(path_str)?;
+    if std::fs::symlink_metadata(&path).is_ok() {
+        return Ok(());
+    }
+    write_text(&path, text)
 }
 
 /// Delete a config file named by an index file, with containment + symlink
