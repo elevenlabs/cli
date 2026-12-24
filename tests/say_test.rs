@@ -17,7 +17,7 @@
 use std::path::Path;
 use std::process::{Command, Output};
 
-use wiremock::matchers::{method, path};
+use wiremock::matchers::{method, path, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 /// A recognizable WAV-ish payload. Only the bytes matter here — nothing
@@ -219,7 +219,7 @@ async fn stored_defaults_drive_the_request() {
         .await;
 
     let home = tempfile::tempdir().expect("tempdir");
-    let out_file = home.path().join("out.wav");
+    let out_file = home.path().join("out.mp3");
 
     assert!(cli(home.path(), &["say", "config", "voice", custom_voice])
         .status
@@ -270,4 +270,43 @@ async fn stored_defaults_drive_the_request() {
     assert_eq!(config["residency"], "eu-residency");
     assert_eq!(config["say"]["model_id"], "eleven_multilingual_v2");
     assert!(config["say"].get("voice_id").is_none());
+}
+
+/// The streaming endpoint answers 400 to every WAV format, so WAV has to come
+/// from the non-streaming one. Only that endpoint is mocked: a request to
+/// `/stream` gets a 404 and fails the test.
+#[tokio::test(flavor = "multi_thread")]
+async fn wav_is_requested_from_the_non_streaming_endpoint() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path(format!("/v1/text-to-speech/{VOICE_ID}")))
+        .and(query_param("output_format", "wav_24000"))
+        .respond_with(ResponseTemplate::new(200).set_body_bytes(AUDIO))
+        .mount(&server)
+        .await;
+
+    let home = tempfile::tempdir().expect("tempdir");
+    let out_file = home.path().join("out.wav");
+
+    let out = cli(
+        home.path(),
+        &[
+            "say",
+            "hello",
+            "--voice",
+            VOICE_ID,
+            "--base-url",
+            &server.uri(),
+            "--output",
+            out_file.to_str().unwrap(),
+        ],
+    );
+
+    assert!(
+        out.status.success(),
+        "say --output out.wav failed: {}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr),
+    );
+    assert_eq!(std::fs::read(&out_file).expect("read output"), AUDIO);
 }

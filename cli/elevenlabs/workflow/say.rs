@@ -39,7 +39,9 @@ pub(super) const DEFAULT_VOICE_ID: &str = "JBFqnCBsd6RMkjVDRZzb";
 pub(super) const DEFAULT_MODEL_ID: &str = "eleven_v4";
 
 pub(super) const MP3_FORMAT: &str = "mp3_44100_128";
-const WAV_FORMAT: &str = "wav_44100";
+/// 24 kHz, not 44.1: the API allows 44.1 kHz WAV only on the Pro tier and
+/// above, and this is what `say` falls back to when nobody named a format.
+const WAV_FORMAT: &str = "wav_24000";
 
 /// Section holding `say`'s settings inside `~/.elevenlabs/config.json`.
 const SECTION: &str = "say";
@@ -130,6 +132,21 @@ fn codec_of(format: &str) -> Option<&'static str> {
             .split('_')
             .all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit()));
     numeric.then_some(codec)
+}
+
+/// Path of the endpoint that can produce `format`.
+///
+/// `/stream` answers WAV with a 400 ("WAV is only supported for
+/// non-streaming requests"). Nothing is lost by not streaming it: the players
+/// that need WAV are the ones that play a finished file.
+fn endpoint_for(voice_id: &str, format: &str) -> String {
+    let voice_id =
+        percent_encoding::utf8_percent_encode(voice_id, percent_encoding::NON_ALPHANUMERIC);
+    let suffix = match codec_of(format) {
+        Some("wav") => "",
+        _ => "/stream",
+    };
+    format!("/v1/text-to-speech/{voice_id}{suffix}")
 }
 
 /// File extension to write for a format, so `afplay` and PowerShell's
@@ -474,9 +491,9 @@ fn start_stream(
 ) -> Result<reqwest::Response, CliError> {
     let base = elevenlabs_sdk::ClientConfig::default().base_url;
     let url = format!(
-        "{}/v1/text-to-speech/{}/stream",
+        "{}{}",
         base.trim_end_matches('/'),
-        percent_encoding::utf8_percent_encode(voice_id, percent_encoding::NON_ALPHANUMERIC),
+        endpoint_for(voice_id, output_format),
     );
     // The executor rewrites scheme/host/port from the resolved base URL, so
     // residency, ELEVENLABS_BASE_URL and --base-url all still win over the
@@ -962,6 +979,27 @@ mod tests {
         assert_eq!(
             output_format_for(None, None, Some(Path::new("out.bin")), Container::Any),
             MP3_FORMAT
+        );
+    }
+
+    #[test]
+    fn only_wav_avoids_the_streaming_endpoint() {
+        assert_eq!(endpoint_for("abc", "wav_24000"), "/v1/text-to-speech/abc");
+        assert_eq!(endpoint_for("abc", "wav_44100"), "/v1/text-to-speech/abc");
+        for format in ["mp3_44100_128", "pcm_24000", "opus_48000_128", "ulaw_8000"] {
+            assert_eq!(
+                endpoint_for("abc", format),
+                "/v1/text-to-speech/abc/stream",
+                "{format} can be streamed"
+            );
+        }
+    }
+
+    #[test]
+    fn a_voice_id_cannot_change_the_path() {
+        assert_eq!(
+            endpoint_for("a/../b", "wav_24000"),
+            "/v1/text-to-speech/a%2F%2E%2E%2Fb"
         );
     }
 
