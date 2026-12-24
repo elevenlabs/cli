@@ -45,7 +45,7 @@ stay in the OS keyring.
 elevenlabs say config                                 # show everything
 elevenlabs say config voice EXAVITQu4vr4xnSDxMaL
 elevenlabs say config model eleven_multilingual_v2
-elevenlabs say config output-format wav_44100
+elevenlabs say config output-format wav_24000
 elevenlabs say config player mpv
 elevenlabs say config voice                           # show just this one
 elevenlabs say config voice --unset                   # back to the built-in
@@ -127,7 +127,8 @@ elevenlabs say "as wav" -o out.wav        # extension picks the format
 ## Audio formats
 
 `output_format` is `codec_samplerate[_bitrate]`, e.g. `mp3_44100_128`,
-`wav_44100`, `pcm_24000`, `opus_48000_128`, `ulaw_8000`. Which one gets used:
+`wav_24000`, `pcm_24000`, `opus_48000_128`, `ulaw_8000`. 44.1 kHz WAV and PCM
+need the Pro tier or above. Which one gets used:
 
 1. `--output-format`, if given.
 2. The `--output` filename's extension (`.mp3`, `.wav`, `.opus`/`.ogg`,
@@ -171,7 +172,7 @@ player is missing. `elevenlabs say config player --unset` returns to
 auto-detection.
 
 **`The 'aplay' player only handles WAV, but the format is 'mp3_44100_128'.`**
-— either `--output-format wav_44100` or switch to a player that decodes MP3.
+— either `--output-format wav_24000` or switch to a player that decodes MP3.
 
 **A 401/422 prints a JSON error envelope and exits non-zero.** The request is
 sent and its status checked *before* any player is spawned or file created,
